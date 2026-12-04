@@ -42,7 +42,7 @@ p{margin:0}
 .prog-num b{color:var(--ink);font-weight:600}
 .bar{height:8px;border-radius:99px;background:var(--beige2);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px;transition:width .3s}
-.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.nav{display:flex;gap:6px;overflow-x:auto;position:relative;padding-top:8px;padding-bottom:10px;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:99px;background:var(--beige);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
 .nav a:hover{background:var(--beige2)}
@@ -83,7 +83,9 @@ section.card,.card{background:var(--white);border-radius:var(--r-lg);padding:28p
 .kachel.z h3{color:#E7DED7}
 .chain{display:flex;align-items:stretch;gap:10px;margin-top:20px}
 .chain .grp{flex:1;border-radius:var(--r-md);padding:12px;background:var(--beige)}
-.chain .grp.on{background:var(--white);box-shadow:inset 0 0 0 3px var(--orange)}
+.chain .grp.on{background:var(--white);box-shadow:inset 0 0 0 3px var(--orange);flex:1}
+.chain .grp.off{flex:1.15}
+@media (min-width:761px){.chain .st.nw{white-space:nowrap}}
 .chain .row{display:flex;align-items:center;gap:8px}
 .chain .st{flex:1;text-align:center;padding:10px 8px;border-radius:99px;background:var(--beige2);font-weight:600;font-size:14px}
 .chain .on .st{background:var(--orange);color:var(--ink)}
@@ -136,7 +138,14 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 @media (max-width:820px){.grid3{grid-template-columns:1fr}}
 @media (max-width:700px){.grid2{grid-template-columns:1fr}}
 .addrow{display:flex;gap:10px;margin-top:10px;align-items:center}
-.addrow input{flex:1}
+.addrow input[type=text]{flex:1}
+.addrow .grpsel{flex:0 0 280px}
+.gcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.gcols{grid-template-columns:1fr}.addrow .grpsel{flex:1 1 auto}}
+.gcol h5{margin:0 0 8px;min-height:40px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:700}
+.gcol h5 small{text-transform:none;letter-spacing:0;font-weight:400;display:block;font-size:13px}
+.gcol .checks{grid-template-columns:1fr}
+.seg.c2{grid-template-columns:1fr 1fr}
 @media (max-width:520px){.addrow{flex-direction:column;align-items:stretch}}
 
 /* Rolle */
@@ -155,6 +164,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .scale{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"l dots r" ". meta .";column-gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--beige2)}
 .scale:first-of-type{border-top:0}
 .scale .end-l{grid-area:l;text-align:right;font-weight:500}
+.scale .ex{display:block;font-weight:400;font-size:13px;color:var(--ink2);margin-top:2px}
 .scale .end-r{grid-area:r;font-weight:500}
 .scale .dots{grid-area:dots;display:flex;gap:6px}
 .scale .meta{grid-area:meta;display:flex;justify-content:center;align-items:center;gap:4px;min-height:24px;font-size:13px;color:var(--ink2)}
@@ -377,14 +387,14 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
       </div>
     </div>
 
-    <div class="chain" role="group" aria-label="Entscheidungslogik: Ambition, Practice-Auftrag, Operating Model, Arbeitspakete">
+    <div class="chain" role="group" aria-label="Entscheidungslogik: Ambition, Practice-Auftrag, Ableitung und Planung Arbeitspakete">
       <div class="grp on">
         <div class="row"><span class="st">1 · Ambition</span><span class="arr" aria-hidden="true">→</span><span class="st">2 · Practice-Auftrag</span></div>
-        <p class="cap">Teil dieser Umfrage (Themenblock 1–3)</p>
+        <p class="cap">Teil dieser Umfrage</p>
       </div>
       <span class="arr" aria-hidden="true">→</span>
-      <div class="grp">
-        <div class="row"><span class="st">3 · Operating Model</span><span class="arr" aria-hidden="true">→</span><span class="st">4 · Arbeitspakete</span></div>
+      <div class="grp off">
+        <div class="row"><span class="st nw">3 · Ableitung &amp; Planung Arbeitspakete</span></div>
         <p class="cap">in der Session</p>
       </div>
     </div>
@@ -435,7 +445,7 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
       <span class="eyebrow">Themenblock 2 · Practice-Auftrag</span>
       <h2 id="h2">Welche Rolle übernimmt die Practice – und welche explizit nicht?</h2>
       <div class="bcols">
-        <div><h3>Was wir herausfinden wollen</h3><p>Wir wollen klären, welche Rollen die Practice übernimmt und welche ausdrücklich nicht. So verhindern wir, dass die Practice erneut zur Sammelstelle für alle denkbaren Insurance-Themen wird.</p></div>
+        <div><h3>Was wir herausfinden wollen</h3><p>Heute liegen in der Practice viele unterschiedliche Themen nebeneinander, ohne klare Priorisierung und Koordination. Mit der Zuordnung klären wir, wo die Practice selbst steuert, wo sie andere unterstützt oder vernetzt und welche Themen an anderer Stelle besser aufgehoben sind.</p></div>
         <div><h3>Was wir von dir brauchen</h3><p>Ordne jedem Thema genau eine Rolle zu, ergänze fehlende Themen und schätze ein, inwieweit der Auftrag auf Deine Leitplanken aus Themenblock 1 einzahlt.</p></div>
       </div>
     </div>
@@ -469,7 +479,7 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
       <h2 id="h3">Wofür ist welcher Termin da?</h2>
       <div class="bcols">
         <div><h3>Was wir herausfinden wollen</h3><p>Rund um Insurance passiert viel in verschiedenen Formaten. Wir wollen klären, welches Thema wo hingehört, wo es Dopplungen gibt und was die Insurance Practice künftig selbst aufgreift.</p></div>
-        <div><h3>Was wir von dir brauchen</h3><p>Ordne jedes Thema dem Format zu, in dem es bespielt werden sollte.</p></div>
+        <div><h3>Was wir von dir brauchen</h3><p>Ordne jedes Thema dem Format zu, in dem es bespielt werden sollte. Die Spalte „Insurance Practice JF“ füllt sich automatisch aus Deiner Zuordnung in Themenblock 2 (alle Rollen außer NOT OUR ROLE).</p></div>
       </div>
     </div>
     <div class="cards5" id="steckbriefe"></div>
@@ -526,28 +536,29 @@ var ROLLEN = ['Partner','Principal','Senior Manager','Manager','Senior Consultan
 
 var DIMS = [
   {id:'kun', bereich:'Kunden', title:'Kunden', q:'Auf welche Kunden richten wir uns aus?',
-   ph:'Welche Kundengruppe sollten wir gezielt angehen und warum?',
+   ph:'Was möchtest du uns zu unseren Kunden noch mitgeben?',
    scales:[
     {id:'TB1_KUN_S1', l:'Key Accounts ausbauen', r:'Weitere Versicherer erschließen'},
     {id:'TB1_KUN_S2', l:'Große Versicherer', r:'Kleine Versicherer'},
     {id:'TB1_KUN_S3', l:'National', r:'International'}]},
   {id:'the', bereich:'Themen', title:'Themen', q:'Breite abbilden oder fokussiert differenzieren?',
-   ph:'Welches Thema fehlt uns heute und warum?', geb:true,
+   ph:'Was möchtest du uns zu den Themen noch mitgeben?', geb:true,
    scales:[
     {id:'TB1_THE_S1', l:'Breite Wertschöpfungskette', r:'Fokussierte strategische Felder'},
-    {id:'TB1_THE_S2', l:'Core Insurance', r:'Funktional (branchenübergreifend skalierbar)'}]},
+    {id:'TB1_THE_S2', l:'Core Insurance', r:'Funktional (branchenübergreifend skalierbar)', exl:'z. B. Schadenmanagement, Versicherungsvertrieb', exr:'z. B. AI-Transformation, PMI'}]},
   {id:'ber', bereich:'Beratungsansatz', title:'Beratungsansatz', q:'Welche Art von Beratungsleistung wollen wir anbieten?',
-   ph:'Welche Art Ergebnis sollen Kunden von uns bekommen?', sp:true,
+   ph:'Was möchtest du uns zum Beratungsansatz noch mitgeben?', sp:true,
    scales:[{id:'TB1_BER_S1', l:'Strategie', r:'Umsetzung'}]},
   {id:'pos', bereich:'Positionierung', title:'Positionierung', q:'Welche Fähigkeiten sollen Kunden klar mit uns verbinden?',
-   ph:'Gedanke, Idee oder Hinweis zur Positionierung', caps:true}
+   ph:'Was möchtest du uns zur Positionierung noch mitgeben?', caps:true}
 ];
+var GRP = {core:'Core Insurance', func:'Funktional'};
 var GEB = [
-  {id:'AI', t:'AI-Transformation'},
-  {id:'IM', t:'Input Management'},
-  {id:'VERT', t:'Vertrieb'},
-  {id:'PMI', t:'PMI'},
-  {id:'TR', t:'Trendradar'}];
+  {id:'SCHAD', t:'Schadenmanagement', g:'core'},
+  {id:'VERTR', t:'Versicherungsvertrieb', g:'core'},
+  {id:'AI',    t:'AI-Transformation', g:'func'},
+  {id:'PMI',   t:'PMI (Post-Merger-Integration)', g:'func'},
+  {id:'IM',    t:'Input Management', g:'func'}];
 var SP = [
   {id:'STRAT', t:'Strategie & Zielbild', s:'„Was und warum?“ Strategie, Ambition, Business Case. Ergebnis ist eine Entscheidung.'},
   {id:'KONZ',  t:'Konzeption & Transformationsdesign', s:'„Wie?“ Operating Model, Prozesse, Roadmap. Ergebnis ist ein umsetzbares Konzept.'},
@@ -561,7 +572,7 @@ var TOPICS = [
   {id:'markt',   t:'Markt verstehen', s:'Marktentwicklungen und Trends beobachten und aufbereiten, z. B. Trendradar'},
   {id:'posit',   t:'Beratungspositionierung entwickeln', s:'Klären, wofür wir im Versicherungsmarkt stehen, und Angebote danach schärfen'},
   {id:'akquise', t:'Akquiseunterlagen erstellen', s:'Pitch-Material, Referenzen und Angebotsbausteine erstellen und aktiv in den Markt bringen'},
-  {id:'proposal',t:'Strukturiertes Proposal-Vorgehen aufbauen', s:'Ein strukturiertes Vorgehen für die Bearbeitung von Proposals aufbauen, angelehnt an die Energy Practice. Heute werden Ausschreibungen und Angebote oft ad hoc durch Kolleginnen und Kollegen „auf der Bank“ bearbeitet.'},
+  {id:'proposal',t:'Eingehende Proposals abarbeiten', s:'Eingehende Angebotsanfragen (Proposals) strukturiert aufnehmen, verteilen und bearbeiten: wer übernimmt, wer liefert zu, bis wann. Vorbild ist die Energy Practice. Heute läuft das oft ad hoc über Kolleginnen und Kollegen „auf der Bank“.'},
   {id:'themen',  t:'Neue Beratungsthemen und Assets entwickeln', s:'Neue Beratungsthemen inhaltlich aufbauen und dafür Wissen, Methoden und Assets entwickeln'},
   {id:'zahlen',  t:'Aufbau einer Zahlenbasis', s:'Konsolidiertes Dashboard mit Versicherungskennzahlen aus unseren Projekten, damit Zahlen griffbereit sind (z. B. Bestandsentwicklung in der PKV)'},
   {id:'netz',    t:'Interne Expertise sichtbar machen und vernetzen', s:'Intern wissen, wer welche Insurance-Expertise hat, und Kolleginnen und Kollegen projektübergreifend zusammenbringen'},
@@ -576,12 +587,15 @@ var LPR = [
   {id:'2', t:'teilweise', cls:'c'},
   {id:'1', t:'kaum', cls:'n'}];
 // Zweck-Sätze: Entwurf – vor dem Versand mit dem Manager abstimmen
+// Zweck-Sätze laut Input Matthias Wölfl; Insurance-Industry-JF und Tribe monthly: Zweck noch offen
 var FORMATS = [
-  {id:'PJF',  t:'Insurance Practice JF', takt:'alle 2 Wochen', derived:true, z:'Arbeitsformat der Practice für die Themen, die sie selbst verantwortet (OWN).'},
-  {id:'TV',   t:'Team Versicherung JF', takt:'jeder 2. Montag', z:'Austausch im Team Versicherung zu laufenden Themen und Projekten.'},
-  {id:'AZ',   t:'AZ-Management-JF', takt:'alle 4 Wochen dienstags', z:'Management-Abstimmung zu Accounts und Steuerung der Insurance-Aktivitäten.'},
-  {id:'IND',  t:'Insurance-Industry-JF', takt:'alle 8 Wochen montags', z:'Austausch zu Markt- und Branchenthemen im Versicherungssektor.'},
-  {id:'CALL', t:'Eraneos Insurance Call', takt:'', z:'Gemeinsamer Austausch zu Insurance über Einheiten hinweg.'}];
+  {id:'PJF',  t:'Insurance Practice JF', takt:'alle 2 Wochen', derived:true, z:'Steuerung und Austausch zu allen Practice-Themen mit den Rollen OWN, ENABLE und CONNECT.'},
+  {id:'TV',   t:'Team Versicherung JF', takt:'jeder 2. Montag', z:'Austausch zu Akquiseansätzen, accountübergreifend.'},
+  {id:'AZ',   t:'AZ-Management-JF', takt:'alle 4 Wochen dienstags', z:'Ausschließlich Allianz-Account: Transparenz über die Projekte dort und interne Themen nur für den AZ-Account (z. B. wie wir was im Account kommunizieren).'},
+  {id:'IND',  t:'Insurance-Industry-JF', takt:'alle 8 Wochen montags', z:''},
+  {id:'CALL', t:'[ERA] Insurance Tribe monthly', takt:'jeden ersten Freitag im Monat, 14–15 Uhr', z:''}];
+function pjRole(key){ var a=state.assign[key]; return (a==='own'||a==='enable'||a==='connect')?a:''; }
+function isDop(key){ var m=manualCount(key); return (state.assign[key]==='own'&&m>=1)||m>=2; }
 var LIST_META = {
   kun:{frage:'Kunden – Post-its', fid:'TB1_KUN_POSTIT', bereich:'Kunden', max:30},
   the:{frage:'Themen – Post-its', fid:'TB1_THE_POSTIT', bereich:'Themen', max:30},
@@ -652,10 +666,10 @@ function scaleHTML(s,dimTitle){
   var dots='';
   for(var i=1;i<=7;i++) dots+='<label class="dot"><input type="radio" name="'+s.id+'" value="'+i+'"><span>'+i+'</span></label>';
   return '<fieldset class="scale" data-scale="'+s.id+'">'+
-    '<legend class="sr">'+esc(dimTitle)+': '+esc(s.l)+' bis '+esc(s.r)+', Skala 1 bis 7</legend>'+
-    '<span class="end-l" aria-hidden="true">'+esc(s.l)+'</span>'+
+    '<legend class="sr">'+esc(dimTitle)+': '+esc(s.l)+' bis '+esc(s.r)+', Skala 1 bis 7'+(s.exl?'. Links '+esc(s.exl)+'. Rechts '+esc(s.exr):'')+'</legend>'+
+    '<span class="end-l" aria-hidden="true">'+esc(s.l)+(s.exl?'<small class="ex">'+esc(s.exl)+'</small>':'')+'</span>'+
     '<div class="dots" role="presentation">'+dots+'</div>'+
-    '<span class="end-r" aria-hidden="true">'+esc(s.r)+'</span>'+
+    '<span class="end-r" aria-hidden="true">'+esc(s.r)+(s.exr?'<small class="ex">'+esc(s.exr)+'</small>':'')+'</span>'+
     '<div class="meta"><span class="st">noch nicht eingeschätzt</span><button type="button" class="link" data-clear="'+s.id+'" hidden>zurücksetzen</button></div>'+
   '</fieldset>';
 }
@@ -668,17 +682,20 @@ function notesHTML(key,label,placeholder){
     '<p class="count"></p></div></div>';
 }
 function pickBlock(kind,title,hintHtml,btn,max){
-  return '<fieldset style="margin-top:14px"><legend class="sub" style="margin-top:6px">'+title+' '+(hintHtml||'')+'</legend>'+
-    '<div class="checks" id="'+kind+'Box"></div>'+
+  var box=kind==='geb'?'<div class="gcols" id="gebBox"></div>':'<div class="checks" id="'+kind+'Box"></div>';
+  var grp=kind==='geb'?'<fieldset class="seg c2 grpsel"><legend class="sr">Wohin soll das neue Themengebiet?</legend>'+
+    '<label class="choice o"><input type="radio" name="gebgrp" value="core" checked><span>Core Insurance</span></label>'+
+    '<label class="choice o"><input type="radio" name="gebgrp" value="func"><span>Funktional</span></label></fieldset>':'';
+  return '<fieldset style="margin-top:14px"><legend class="sub" style="margin-top:6px">'+title+' '+(hintHtml||'')+'</legend>'+box+
     '<p class="count" id="'+kind+'Count"></p>'+
-    '<div class="addrow"><label class="lbl sr" for="'+kind+'In">'+esc(btn)+'</label><input type="text" id="'+kind+'In" data-addin="'+kind+'" maxlength="80" placeholder="'+(kind==='geb'?'Eigenes Themengebiet':'Eigener Schwerpunkt')+'"><button type="button" class="btn btn-ghost" data-addpick="'+kind+'">'+esc(btn)+'</button></div></fieldset>';
+    '<div class="addrow"><label class="lbl sr" for="'+kind+'In">'+esc(btn)+'</label><input type="text" id="'+kind+'In" data-addin="'+kind+'" maxlength="80" placeholder="'+(kind==='geb'?'Eigenes Themengebiet':'Eigener Schwerpunkt')+'">'+grp+'<button type="button" class="btn btn-ghost" data-addpick="'+kind+'">'+esc(btn)+'</button></div></fieldset>';
 }
 function buildTB1(){
   var h='';
   DIMS.forEach(function(d){
     h+='<div class="tile"><h3><span class="pill">'+esc(d.title)+'</span></h3><p class="q">'+esc(d.q)+'</p>';
     (d.scales||[]).forEach(function(s){h+=scaleHTML(s,d.title);});
-    if(d.geb) h+=pickBlock('geb','Auf welche Themengebiete sollten wir uns fokussieren?','','+ Themengebiet');
+    if(d.geb) h+=pickBlock('geb','Auf welche Themengebiete sollten wir uns fokussieren?','<span class="hint" style="font-weight:400">(Mehrfachauswahl)</span>','+ Themengebiet');
     if(d.sp)  h+=pickBlock('sp','Schwerpunkte','<span class="hint" style="font-weight:400">(max. 2)</span>','+ eigener Schwerpunkt');
     if(d.caps){
       h+='<fieldset style="margin-top:6px"><legend class="sub" style="margin-top:6px">Bis zu 3 Kernfähigkeiten, die Kunden mit uns verbinden sollen</legend><div class="grid2" style="grid-template-columns:1fr">';
@@ -693,9 +710,9 @@ function buildTB1(){
     h+='</div>';
   });
   h+='<div class="tile dark" id="tb1-erg"><h3><span class="pill">Ergebnis</span> Insurance Ambition 2027+</h3>'+
-     '<p class="q">Formuliere drei bis fünf Leitplanken als konkrete Aussagen nach dem Muster „Wir wollen/müssen …, damit …“.</p>'+
-     notesHTML('leit','Leitplanke ergänzen','Wir wollen/müssen …, damit …')+
-     '<p class="example"><strong>Beispiel:</strong> „Wir müssen datengetriebener werden, um den Versicherungsmarkt zu verstehen und daraus Angebote zu schneiden.“</p></div>';
+     '<p class="q">Formuliere drei bis fünf Leitplanken als konkrete Aussage: Was tun wir, und was entsteht daraus für unsere Kunden?</p>'+
+     notesHTML('leit','Leitplanke ergänzen','Wir … und …')+
+     '<p class="example"><strong>Beispiel:</strong> „Wir leiten aus quantitativen Marktanalysen konkrete Kundenbedarfe ab und entwickeln darauf zugeschnittene Beratungsangebote für Versicherer.“</p></div>';
   $('#tb1dims').innerHTML=h;
 }
 function segHTML(name,label,opts,c3){
@@ -751,13 +768,20 @@ function renderLP(){
 function renderPicks(kind){
   var base=kind==='geb'?GEB:SP, cust=kind==='geb'?state.gebC:state.spC, sel=kind==='geb'?state.geb:state.sp;
   var act=document.activeElement, keep=act&&act.dataset&&act.dataset.pick===kind?act.dataset.id:null;
-  var all=base.map(function(b){return {id:b.id,t:b.t,s:b.s,c:false};}).concat(cust.map(function(c){return {id:c.id,t:c.t,s:'',c:true};}));
+  var all=base.map(function(b){return {id:b.id,t:b.t,s:b.s,g:b.g,c:false};}).concat(cust.map(function(c){return {id:c.id,t:c.t,s:'',g:c.g,c:true};}));
   var full=kind==='sp'&&sel.length>=2;
-  $('#'+kind+'Box').innerHTML=all.map(function(it){
+  function pill(it){
     var on=sel.indexOf(it.id)>-1;
     return '<div class="pillwrap"><label class="choice chk'+(it.c?' has-x':'')+'"><input type="checkbox" data-pick="'+kind+'" data-id="'+it.id+'"'+(on?' checked':'')+((full&&!on)?' disabled':'')+'><span><b>'+esc(it.t)+'</b>'+(it.s?'<small>'+esc(it.s)+'</small>':'')+'</span></label>'+
       (it.c?'<button type="button" class="x" data-delpick="'+kind+':'+it.id+'" aria-label="'+esc(it.t)+' entfernen">×</button>':'')+'</div>';
-  }).join('');
+  }
+  if(kind==='geb'){
+    $('#gebBox').innerHTML=['core','func'].map(function(g){
+      return '<div class="gcol"><h5>'+GRP[g]+(g==='func'?'<small>über andere Branchen skalierbar</small>':'')+'</h5><div class="checks">'+all.filter(function(i){return i.g===g;}).map(pill).join('')+'</div></div>';
+    }).join('');
+  }else{
+    $('#'+kind+'Box').innerHTML=all.map(pill).join('');
+  }
   $('#'+kind+'Count').textContent=kind==='sp'?(sel.length+' von 2 gewählt'):(sel.length?(sel.length+' gewählt'):'');
   if(keep){var n=$('input[data-pick="'+kind+'"][data-id="'+keep+'"]');if(n)n.focus();}
 }
@@ -769,7 +793,7 @@ function allTopicsForMatrix(){
 function manualCount(key){
   return FORMATS.filter(function(f){return !f.derived&&state.mx[key+'|'+f.id];}).length;
 }
-function tickCount(key){ return manualCount(key)+(state.assign[key]==='own'?1:0); }
+/* Dopplung: siehe isDop() */
 function renderMatrix(){
   var act=document.activeElement, keep=act&&act.dataset&&act.dataset.mx?act.dataset.mx:null;
   var cols=FORMATS.length+1;
@@ -777,13 +801,13 @@ function renderMatrix(){
     return '<th scope="col"'+(f.derived?' class="pjh"':'')+'>'+esc(f.t)+'</th>';}).join('')+'</tr></thead>';
   var dops=0;
   var tb='<tbody>'+allTopicsForMatrix().map(function(t){
-    var own=state.assign[t.key]==='own', not=state.assign[t.key]==='not', n=tickCount(t.key), dop=n>=2; if(dop) dops++;
+    var pj=pjRole(t.key), not=state.assign[t.key]==='not', dop=isDop(t.key); if(dop) dops++;
     var out='<tr class="main'+(not?' is-not':'')+'"><th scope="row">'+esc(t.t)+
       (not?'<br><span class="bdg r-not">NOT OUR ROLE</span>':'')+(dop?'<br><span class="bdg bdg-dop">Dopplung</span>':'')+'</th>';
     FORMATS.forEach(function(f){
       if(f.derived){
-        out+='<td class="pjc"><label class="cell"><input type="checkbox" disabled'+(own?' checked':'')+' aria-label="Insurance Practice JF: '+(own?'Thema wird dort bespielt (automatisch aus Themenblock 2: OWN, nicht änderbar)':'nicht zugeordnet, nur bei Rolle OWN in Themenblock 2 (automatisch, nicht änderbar)')+'"><span aria-hidden="true">✓</span></label>'+
-          (own?'<span class="lockhint">aus Themenblock 2: OWN</span>':'')+'</td>';
+        out+='<td class="pjc"><label class="cell"><input type="checkbox" disabled'+(pj?' checked':'')+' aria-label="Insurance Practice JF: '+(pj?'Thema wird dort bespielt (automatisch aus Themenblock 2: '+roleName(pj)+', nicht änderbar)':'nicht zugeordnet, nur bei Rolle OWN, ENABLE oder CONNECT in Themenblock 2 (automatisch, nicht änderbar)')+'"><span aria-hidden="true">✓</span></label>'+
+          (pj?'<span class="lockhint">aus Themenblock 2: '+roleName(pj)+'</span>':'')+'</td>';
       }else{
         var k=t.key+'|'+f.id;
         out+='<td><label class="cell"><input type="checkbox" data-mx="'+esc(k)+'" aria-label="'+esc(t.t)+' wird bespielt in '+esc(f.t)+'"'+(state.mx[k]?' checked':'')+'><span aria-hidden="true">✓</span></label></td>';
@@ -812,9 +836,9 @@ function renderMatrix(){
 }
 function buildTB3(){
   $('#steckbriefe').innerHTML=FORMATS.map(function(f){
-    return '<div class="sb'+(f.derived?' pj':'')+'"><b>'+esc(f.t)+'</b>'+(f.takt?'<span class="takt">'+esc(f.takt)+'</span>':'')+'<p>'+esc(f.z)+'</p></div>';
+    return '<div class="sb'+(f.derived?' pj':'')+'"><b>'+esc(f.t)+'</b>'+(f.takt?'<span class="takt">'+esc(f.takt)+'</span>':'')+(f.z?'<p>'+esc(f.z)+'</p>':'')+'</div>';
   }).join('');
-  $('#fmtgrid').innerHTML=FORMATS.map(function(f){
+  $('#fmtgrid').innerHTML=FORMATS.filter(function(f){return !f.derived;}).map(function(f){
     return '<div class="f"><label class="lbl" for="f_'+f.id+'">'+esc(f.t)+(f.takt?'<small>'+esc(f.takt)+'</small>':'')+'</label>'+
       '<textarea id="f_'+f.id+'" data-fmt="'+f.id+'" rows="3" maxlength="2000" placeholder="Abgrenzung und Schnittstelle zur Practice"></textarea></div>';
   }).join('');
@@ -837,22 +861,35 @@ function renderList(key){
 
 /* ================= State -> UI ================= */
 function syncUI(){
-  $$('input[name="rolle"]').forEach(function(r){r.checked=(r.value===state.rolle);});
-  $('#name').value=state.name;
-  SCALES.forEach(function(s){
-    $$('input[name="'+s.id+'"]').forEach(function(r){r.checked=(String(state.s[s.id])===r.value);});
-    updateScaleMeta(s.id);
+  safe('Person',function(){
+    $$('input[name="rolle"]').forEach(function(r){r.checked=(r.value===state.rolle);});
+    $('#name').value=state.name;
   });
-  renderPicks('geb'); renderPicks('sp');
-  [0,1,2].forEach(function(i){$('#cap'+i).value=state.caps[i];});
-  ZUS.forEach(function(z){$('#zus_'+z.id).value=state.zus[z.id]||'';});
-  $('#beitrag').value=state.beitrag; $('#absText').value=state.abs;
-  Object.keys(LIST_META).forEach(renderList);
-  TOPICS.forEach(function(t){
-    $$('input[name="a_'+t.id+'"]').forEach(function(r){r.checked=(r.value===state.assign[t.id]);});
+  safe('Skalen',function(){
+    SCALES.forEach(function(s){
+      $$('input[name="'+s.id+'"]').forEach(function(r){r.checked=(String(state.s[s.id])===r.value);});
+      updateScaleMeta(s.id);
+    });
   });
-  renderCustoms(false); renderLP(); renderMatrix();
-  FORMATS.forEach(function(f){$('#f_'+f.id).value=state.fmt[f.id]||'';});
+  safe('Themengebiete',function(){renderPicks('geb');});
+  safe('Schwerpunkte',function(){renderPicks('sp');});
+  safe('Positionierung',function(){
+    [0,1,2].forEach(function(i){$('#cap'+i).value=state.caps[i];});
+    ZUS.forEach(function(z){$('#zus_'+z.id).value=state.zus[z.id]||'';});
+  });
+  safe('Texte',function(){ $('#beitrag').value=state.beitrag; $('#absText').value=state.abs; });
+  safe('Post-its',function(){ Object.keys(LIST_META).forEach(renderList); });
+  safe('Rollen',function(){
+    TOPICS.forEach(function(t){
+      $$('input[name="a_'+t.id+'"]').forEach(function(r){r.checked=(r.value===state.assign[t.id]);});
+    });
+    renderCustoms(false);
+  });
+  safe('Leitplanken-Einordnung',renderLP);
+  safe('Matrix',renderMatrix);
+  safe('Formate',function(){
+    FORMATS.forEach(function(f){var e=$('#f_'+f.id); if(e) e.value=state.fmt[f.id]||'';});
+  });
   refresh();
 }
 function updateScaleMeta(id){
@@ -870,7 +907,7 @@ function sections(){
   var L=state.lists.leit, lpDone=L.length&&L.every(function(l){return state.lp[l.id];})?1:0;
   var u2=TOPICS.filter(function(t){return state.assign[t.id];}).length+lpDone;
   var anyMx=Object.keys(state.mx).some(function(k){return state.mx[k];})||Object.keys(state.ext).some(function(k){return (state.ext[k]||'').trim();});
-  var anyF=FORMATS.some(function(f){return (state.fmt[f.id]||'').trim();});
+  var anyF=FORMATS.some(function(f){return !f.derived&&(state.fmt[f.id]||'').trim();});
   return [
     {id:'start',label:'Einstieg & Person',done:state.rolle?1:0,total:1},
     {id:'tb1',label:'Themenblock 1 · Zielbild',done:u1,total:t1},
@@ -894,7 +931,7 @@ function updateProgress(){
     return '<li><span class="nm">'+esc(s.label)+'</span><span class="st'+(ok&&!s.optional?' ok':'')+'">'+esc(txt)+'</span><a href="#'+s.id+'">Zum Abschnitt</a></li>';
   }).join('');
 }
-function refresh(){ renderSummary(); updateProgress(); save(); }
+function refresh(){ safe('Zusammenfassung',renderSummary); safe('Fortschritt',updateProgress); safe('Speichern',save); }
 
 /* ================= Events ================= */
 function nextId(){ state.ln++; return 'n'+state.ln; }
@@ -935,7 +972,7 @@ function addNote(key){
 }
 function addPick(kind){
   var inp=$('#'+kind+'In'), v=inp.value.trim(); if(!v) return;
-  if(kind==='geb'){ state.gn++; var id='g'+state.gn; state.gebC.push({id:id,t:v}); state.geb.push(id); }
+  if(kind==='geb'){ var gsel=$('input[name="gebgrp"]:checked'); state.gn++; var id='g'+state.gn; state.gebC.push({id:id,t:v,g:gsel?gsel.value:'core'}); state.geb.push(id); }
   else { state.pn++; var pid='p'+state.pn; state.spC.push({id:pid,t:v}); if(state.sp.length<2) state.sp.push(pid); }
   inp.value=''; renderPicks(kind); refresh(); inp.focus();
 }
@@ -1035,7 +1072,7 @@ function buildRows(ts){
   });
   GEB.concat(state.gebC).forEach(function(g){
     if(state.geb.indexOf(g.id)<0) return;
-    add('1','Themen','TB1_THE_GEB','Auf welche Themengebiete sollten wir uns fokussieren?',/^g/.test(g.id)?'eigen':'auswahl',g.t,1);
+    add('1',GRP[g.g]||'Themen','TB1_THE_GEB','Auf welche Themengebiete sollten wir uns fokussieren?',/^g/.test(g.id)?'eigen':'auswahl',g.t,1);
   });
   SP.concat(state.spC).forEach(function(g){
     if(state.sp.indexOf(g.id)<0) return;
@@ -1071,17 +1108,18 @@ function buildRows(ts){
 
   var tm=allTopicsForMatrix();
   tm.forEach(function(t){
-    var own=state.assign[t.key]==='own', not=state.assign[t.key]==='not';
+    var pj=pjRole(t.key), not=state.assign[t.key]==='not';
     FORMATS.forEach(function(f){
-      if(f.derived){ if(own) add('3','Format','TB3_M_'+t.key+'_'+f.id,t.t+' × '+f.t,'abgeleitet',f.t,1); }
+      if(f.derived){ if(pj) add('3','Format','TB3_M_'+t.key+'_'+f.id,t.t+' × '+f.t,'abgeleitet',roleName(pj),1); }
       else if(state.mx[t.key+'|'+f.id]) add('3','Format','TB3_M_'+t.key+'_'+f.id,t.t+' × '+f.t,'matrix',f.t,1);
     });
     var ext=(state.ext[t.key]||'').trim();
     if(not&&ext) add('3','Format','TB3_EXT_'+t.key,'Außerhalb dieser Formate: Wo soll „'+t.t+'“ bespielt werden?','text',ext);
     var dop=(state.dop[t.key]||'').trim();
-    if(tickCount(t.key)>=2&&dop) add('3','Format','TB3_DOP_'+t.key,'Dopplung bei „'+t.t+'“: Was bringt die Behandlung in mehreren Formaten?','text',dop);
+    if(isDop(t.key)&&dop) add('3','Format','TB3_DOP_'+t.key,'Dopplung bei „'+t.t+'“: Was bringt die Behandlung in mehreren Formaten?','text',dop);
   });
   FORMATS.forEach(function(f){
+    if(f.derived) return;
     var v=(state.fmt[f.id]||'').trim();
     if(v) add('3','Format','TB3_FMT_'+f.id,'Abgrenzung und Schnittstelle zur Practice: '+f.t,'text',v);
   });
@@ -1156,11 +1194,13 @@ function makeWorkbook(ts,rows){
   var ans=[HEAD].concat(rows);
   var info=[['Schlüssel','Wert'],
     ['Schema_Version',SCHEMA],['Exportzeitpunkt',ts],['Response_ID',state.id],['Rolle',state.rolle],['Name',state.name.trim()||null],['Anzahl_Antwortzeilen',rows.length],
-    [null,null],['Skalen-Endpunkte (Typ skala, Themenblock 1)',null],['Frage_ID','Bereich','Links (Wert 1)','Rechts (Wert 7)','Min','Max']]
-    .concat(SCALES.map(function(s){return [s.id,s.bereich,s.l,s.r,1,7];}))
+    [null,null],['Skalen-Endpunkte (Typ skala, Themenblock 1)',null],['Frage_ID','Bereich','Links (Wert 1)','Rechts (Wert 7)','Beispiele links','Beispiele rechts','Min','Max']]
+    .concat(SCALES.map(function(s){return [s.id,s.bereich,s.l,s.r,s.exl||null,s.exr||null,1,7];}))
     .concat([[null,null],['Leitplanken-Einordnung (Frage_ID TB2_LP_<nr>, Typ skala)',null],['Wert','Bedeutung'],[3,'zahlt stark ein'],[2,'teilweise'],[1,'kaum']])
-    .concat([[null,null],['Formate (Frage_ID TB3_M_<thema>_<format_id>)',null],['Format_ID','Name','Takt','Zuordnung']])
-    .concat(FORMATS.map(function(f){return [f.id,f.t,f.takt||null,f.derived?'abgeleitet (automatisch: Thema hat Rolle OWN in Themenblock 2)':'manuell'];}))
+    .concat([[null,null],['Formate (Frage_ID TB3_M_<thema>_<format_id>)',null],['Format_ID','Name','Takt','Zuordnung','Zweck (Steckbrief)']])
+    .concat(FORMATS.map(function(f){return [f.id,f.t,f.takt||null,f.derived?'abgeleitet (automatisch: Thema hat in Themenblock 2 die Rolle OWN, ENABLE oder CONNECT; Antwort = Rolle)':'manuell',f.z||null];}))
+    .concat([[null,null],['Themengebiete (Frage_ID TB1_THE_GEB; Spalte Bereich = Gruppe)',null],['Gruppe','Themengebiet']])
+    .concat(GEB.map(function(g){return [GRP[g.g],g.t];}))
     .concat([[null,null],['Themenblöcke (Spalte Themenblock)',null],['0','Einstieg & Person'],['1','Zielbild'],['2','Practice-Auftrag'],['3','Abgrenzung der Formate'],['Abschluss','Abschluss']]);
   var wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Antworten" sheetId="1" r:id="rId1"/><sheet name="Info" sheetId="2" r:id="rId2"/></sheets></workbook>';
   return zip([
@@ -1170,7 +1210,7 @@ function makeWorkbook(ts,rows){
     {name:'xl/_rels/workbook.xml.rels',data:utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
     {name:'xl/styles.xml',data:utf8(STYLES)},
     {name:'xl/worksheets/sheet1.xml',data:utf8(sheetXML(ans,[38,15,26,18,20,13,24,28,60,12,60,8],true))},
-    {name:'xl/worksheets/sheet2.xml',data:utf8(sheetXML(info,[44,40,40,50,8,8],false))}
+    {name:'xl/worksheets/sheet2.xml',data:utf8(sheetXML(info,[44,40,40,50,40,40,8,8],false))}
   ]);
 }
 
@@ -1262,6 +1302,21 @@ async function copyAnswers(){
 }
 
 /* ================= Navigation / Scrollspy ================= */
+function goTo(id){
+  var el=document.getElementById(id); if(!el) return false;
+  var y=el.getBoundingClientRect().top+window.pageYOffset-($('#hdr').offsetHeight+12);
+  y=Math.max(0,y);
+  var near=Math.abs(y-window.pageYOffset)<window.innerHeight*1.5;
+  var calm=!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  try{ window.scrollTo({top:y,behavior:(near&&calm)?'smooth':'instant'}); }catch(e){ window.scrollTo(0,y); }
+  return true;
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a) return;
+  var id=a.getAttribute('href').slice(1); if(!id) return;
+  if(goTo(id)) e.preventDefault();
+});
+function safe(name,fn){ try{ fn(); }catch(err){ if(window.console&&console.error) console.error('Fehler in '+name+': '+(err&&err.message||err)); } }
 function measureHeader(){ document.documentElement.style.setProperty('--hdr',$('#hdr').offsetHeight+'px'); }
 function spy(){
   var ids=['start','tb1','tb2','tb3','abs'], cur=ids[0], y=$('#hdr').offsetHeight+80;
@@ -1269,21 +1324,21 @@ function spy(){
   if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4) cur='abs';
   $$('#nav a').forEach(function(a){
     var on=a.dataset.s===cur; if(on) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
-    if(on&&a.dataset.last!==cur){ var n=$('#nav'); if(n.scrollWidth>n.clientWidth){ n.scrollLeft=a.offsetLeft-16; } }
+    if(on&&a.dataset.last!==cur){ var n=$('#nav'); if(n.scrollWidth>n.clientWidth){ n.scrollLeft=Math.max(0,a.offsetLeft-(n.clientWidth-a.offsetWidth)/2); } }
     a.dataset.last=on?cur:'';
   });
 }
 
 /* ================= Start ================= */
 state=load();
-buildRoles(); buildTB1(); buildTB2(); buildTB3();
+safe('Person',buildRoles); safe('Themenblock 1',buildTB1); safe('Themenblock 2',buildTB2); safe('Themenblock 3',buildTB3);
 $$('[data-mailto]').forEach(function(a){a.href='mailto:'+MAIL+'?subject='+encodeURIComponent('IP2027 Umfrage');});
 if(inFrame()) $('#embedWarn').hidden=false;
-syncUI();
+safe('Anzeige',syncUI);
 if(!storageOK) $('#saved').textContent='Autosave nicht verfügbar';
-measureHeader(); spy();
-window.addEventListener('resize',function(){measureHeader();spy();});
-window.addEventListener('scroll',spy,{passive:true});
+safe('Kopfzeile',measureHeader); safe('Navigation',spy);
+window.addEventListener('resize',function(){safe('Kopfzeile',measureHeader);safe('Navigation',spy);});
+window.addEventListener('scroll',function(){safe('Navigation',spy);},{passive:true});
 if(window.ResizeObserver) new ResizeObserver(measureHeader).observe($('#hdr'));
 })();
 </script>
