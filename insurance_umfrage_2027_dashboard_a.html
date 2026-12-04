@@ -587,13 +587,13 @@ var LPR = [
   {id:'2', t:'teilweise', cls:'c'},
   {id:'1', t:'kaum', cls:'n'}];
 // Zweck-Sätze: Entwurf – vor dem Versand mit dem Manager abstimmen
-// Zweck-Sätze laut Input Matthias Wölfl; Insurance-Industry-JF und Tribe monthly: Zweck noch offen
+// Zweck-Sätze laut Input Matthias Wölfl; Insurance-Industry-JF und Tribe monthly: Zweck IND/CALL aus Entwurf v3, noch nicht bestätigt
 var FORMATS = [
   {id:'PJF',  t:'Insurance Practice JF', takt:'alle 2 Wochen', derived:true, z:'Steuerung und Austausch zu allen Practice-Themen mit den Rollen OWN, ENABLE und CONNECT.'},
   {id:'TV',   t:'Team Versicherung JF', takt:'jeder 2. Montag', z:'Austausch zu Akquiseansätzen, accountübergreifend.'},
-  {id:'AZ',   t:'AZ-Management-JF', takt:'alle 4 Wochen dienstags', z:'Ausschließlich Allianz-Account: Transparenz über die Projekte dort und interne Themen nur für den AZ-Account (z. B. wie wir was im Account kommunizieren).'},
-  {id:'IND',  t:'Insurance-Industry-JF', takt:'alle 8 Wochen montags', z:''},
-  {id:'CALL', t:'[ERA] Insurance Tribe monthly', takt:'jeden ersten Freitag im Monat, 14–15 Uhr', z:''}];
+  {id:'AZ',   t:'AZ-Management-JF', takt:'alle 4 Wochen dienstags', z:'Ausschließlich Allianz-Account: Transparenz über die Projekte dort und interne Themen nur für den AZ-Account.'},
+  {id:'IND',  t:'Insurance-Industry-JF', takt:'alle 8 Wochen montags', z:'Austausch zu Markt- und Branchenthemen im Versicherungssektor.'},
+  {id:'CALL', t:'Eraneos Insurance Tribe monthly', takt:'jeden ersten Freitag im Monat', z:'Gemeinsamer Austausch zu Insurance über Einheiten hinweg.'}];
 function pjRole(key){ var a=state.assign[key]; return (a==='own'||a==='enable'||a==='connect')?a:''; }
 function isDop(key){ var m=manualCount(key); return (state.assign[key]==='own'&&m>=1)||m>=2; }
 var LIST_META = {
