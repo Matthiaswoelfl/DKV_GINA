@@ -214,6 +214,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 @media (max-width:900px){.legend{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.legend{grid-template-columns:1fr}}
 .leg{background:var(--beige);border-radius:var(--r-md);padding:12px 14px;font-size:14px}
+.leg .faust{display:block;margin-top:6px;font-size:13px;color:var(--ink2)}
 .leg b{display:inline-block;font-size:12px;letter-spacing:.08em;padding:2px 10px;border-radius:99px;margin-bottom:4px}
 .r-own{background:var(--orange);color:var(--ink)}
 .r-enable{background:var(--brown);color:#fff}
@@ -268,13 +269,13 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .dopcount{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 14px;border-radius:99px;background:var(--beige);font-size:14px;font-weight:600}
 .dopcount.has{background:var(--orange);color:var(--ink)}
 .mxwrap{overflow-x:auto;border-radius:var(--r-md);background:var(--beige);-webkit-overflow-scrolling:touch}
-table.mx{border-collapse:separate;border-spacing:0;width:100%;min-width:780px}
+table.mx{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;table-layout:fixed}
 .mx th,.mx td{padding:8px 10px;text-align:center}
 .mx thead th{font-size:13px;font-weight:600;vertical-align:bottom;padding-top:14px}
 .mx thead th small{display:block;font-weight:400;color:var(--ink2)}
 .mx thead th.pjh{background:var(--orange);color:var(--ink);border-radius:12px 12px 0 0}
 .mx thead th.pjh small{color:var(--ink)}
-.mx tbody th{text-align:left;font-weight:600;font-size:15px;position:sticky;left:0;background:var(--beige);min-width:190px;z-index:1}
+.mx tbody th{text-align:left;font-weight:600;font-size:15px;position:sticky;left:0;background:var(--beige);z-index:1}
 .mx tbody tr.main:nth-child(odd) td,.mx tbody tr.main:nth-child(odd) th{background:var(--off)}
 .mx td.pjc{background:rgba(255,100,40,.12)!important}
 .mx tr.is-not th{box-shadow:inset 4px 0 0 var(--ink3)}
@@ -393,7 +394,7 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
       <li><b>2 · EXPORTIEREN</b>Am Ende erzeugst Du eine Excel-Datei auf Deinem Rechner.</li>
       <li><b>3 · PER MAIL ZURÜCKSCHICKEN</b>
         <span class="mailline"><strong>Per Mail an Malte schicken:</strong></span>
-        <span class="mailbox"><code>malte.welter@eraneos.com</code> <button type="button" class="btn btn-ghost" data-copymail>Adresse kopieren</button> <a class="link" data-mailto href="#">Mail öffnen</a> <span class="copyfb" aria-live="polite"></span></span>
+        <span class="mailbox"><code>malte.welter@eraneos.com</code> <button type="button" class="btn btn-ghost" data-copymail>Adresse kopieren</button> <span class="copyfb" aria-live="polite"></span></span>
       </li>
     </ol>
   </div>
@@ -409,7 +410,7 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
     </fieldset>
     <div style="margin-top:18px;max-width:440px">
       <label class="lbl" for="name">Name (optional)</label>
-      <input type="text" id="name" data-bind="name" autocomplete="name" maxlength="80" placeholder="z. B. Vorname Nachname – oder leer lassen">
+      <input type="text" id="name" data-bind="name" autocomplete="name" maxlength="80" placeholder="z. B. Vorname Nachname – oder leer lassen">
     </div>
   </section>
   </div>
@@ -439,6 +440,7 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
       </div>
     </div>
     <div class="legend" id="legend"></div>
+    <p class="hint" style="margin-bottom:10px"><strong>Entscheidungshilfe:</strong> Wer trägt die Verantwortung für das Ergebnis? Die Practice selbst → OWN. Andere, mit unseren Bausteinen → ENABLE. Niemand direkt, wir sorgen nur für Überblick und Kontakte → CONNECT. Gehört nicht zu uns → NOT OUR ROLE.</p>
     <div id="topics"></div>
     <h3 class="sub">Eigenes Thema ergänzen</h3>
     <p class="hint">Fehlt Dir ein Thema? Gib ihm einen Namen und eine Rolle.</p>
@@ -487,7 +489,7 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
     <h3 class="sub" style="margin-top:28px">Vollständigkeit</h3>
     <ul class="status-list" id="statusList"></ul>
 
-    <div class="warnbox" id="embedWarn" hidden><strong>Hinweis:</strong> Diese Seite läuft gerade eingebettet (z. B. in einer Vorschau). Downloads werden dort häufig blockiert. Öffne die Datei bitte direkt im Browser (Chrome/Edge) oder nutze „Antworten kopieren“.</div>
+    <div class="warnbox" id="embedWarn" hidden><strong>Hinweis:</strong> Diese Seite läuft gerade eingebettet (z. B. in einer Vorschau). Downloads werden dort häufig blockiert. Öffne die Datei bitte direkt im Browser (Chrome/Edge) oder nutze „Antworten kopieren“.</div>
     <p class="hint" style="margin-top:12px">Bitte im Browser öffnen (Chrome/Edge), nicht in der Outlook- oder Teams-Vorschau.</p>
     <p class="err" id="exportErr" role="alert"></p>
     <div class="actions">
@@ -556,19 +558,19 @@ var ZUS = [
   {id:'erax', fid:'TB1_ZUS_ERAX', t:'Eraneos (EraX)'},
   {id:'ea',   fid:'TB1_ZUS_EA',   t:'Eraneos Analytics'}];
 var TOPICS = [
-  {id:'markt',   t:'Markt verstehen', s:'Marktentwicklungen und Trends beobachten und aufbereiten, z. B. Trendradar'},
+  {id:'markt',   t:'Markt verstehen', s:'Marktentwicklungen und Trends beobachten und aufbereiten, z. B. Trendradar'},
   {id:'posit',   t:'Beratungspositionierung entwickeln', s:'Klären, wofür wir im Versicherungsmarkt stehen, und Angebote danach schärfen'},
   {id:'akquise', t:'Akquiseunterlagen erstellen', s:'Pitch-Material, Referenzen und Angebotsbausteine erstellen und aktiv in den Markt bringen'},
-  {id:'proposal',t:'Proposal-Bearbeitung', s:'Konkrete Ausschreibungen und Angebote bearbeiten. Heute oft ad hoc durch Kolleginnen und Kollegen „auf der Bank“, nicht so strukturiert wie z. B. in Energy'},
-  {id:'themen',  t:'Themenentwicklung', s:'Neue Beratungsthemen inhaltlich aufbauen, Wissen und Assets entwickeln'},
-  {id:'zahlen',  t:'Aufbau einer Zahlenbasis', s:'Konsolidiertes Dashboard mit Versicherungskennzahlen aus unseren Projekten, damit Zahlen griffbereit sind (z. B. Bestandsentwicklung in der PKV)'},
-  {id:'netz',    t:'Expertise vernetzen', s:'Wissen, wer was kann, und Kolleginnen und Kollegen zusammenbringen'},
-  {id:'init',    t:'Initiativen koordinieren', s:'Überblick über laufende Insurance-Initiativen halten und Doppelarbeit vermeiden'}];
+  {id:'proposal',t:'Strukturiertes Proposal-Vorgehen aufbauen', s:'Ein strukturiertes Vorgehen für die Bearbeitung von Proposals aufbauen, angelehnt an die Energy Practice. Heute werden Ausschreibungen und Angebote oft ad hoc durch Kolleginnen und Kollegen „auf der Bank“ bearbeitet.'},
+  {id:'themen',  t:'Neue Beratungsthemen und Assets entwickeln', s:'Neue Beratungsthemen inhaltlich aufbauen und dafür Wissen, Methoden und Assets entwickeln'},
+  {id:'zahlen',  t:'Aufbau einer Zahlenbasis', s:'Konsolidiertes Dashboard mit Versicherungskennzahlen aus unseren Projekten, damit Zahlen griffbereit sind (z. B. Bestandsentwicklung in der PKV)'},
+  {id:'netz',    t:'Interne Expertise sichtbar machen und vernetzen', s:'Intern wissen, wer welche Insurance-Expertise hat, und Kolleginnen und Kollegen projektübergreifend zusammenbringen'},
+  {id:'init',    t:'Laufende Insurance-Initiativen überblicken und abstimmen', s:'Überblick über laufende Insurance-Initiativen halten, Doppelarbeit vermeiden und die Initiativen untereinander abstimmen'}];
 var RL = [
-  {id:'own', t:'OWN', d:'Die Practice verantwortet und steuert selbst.', cls:'o'},
-  {id:'enable', t:'ENABLE', d:'Die Practice unterstützt andere Verantwortliche.', cls:'e'},
-  {id:'connect', t:'CONNECT', d:'Die Practice schafft Transparenz und Vernetzung.', cls:'c'},
-  {id:'not', t:'NOT OUR ROLE', d:'Explizit nicht Aufgabe der Practice.', cls:'n'}];
+  {id:'own', t:'OWN', d:'Die Practice verantwortet und steuert selbst.', f:'Faustregel: Wir liefern das Ergebnis selbst und tragen die Verantwortung.', cls:'o'},
+  {id:'enable', t:'ENABLE', d:'Die Practice unterstützt andere Verantwortliche.', f:'Faustregel: Wir liefern Bausteine, Methoden oder Befähigung – die Verantwortung liegt bei anderen (z. B. Account-Teams).', cls:'e'},
+  {id:'connect', t:'CONNECT', d:'Die Practice schafft Transparenz und Vernetzung.', f:'Faustregel: Wir liefern kein eigenes Ergebnis, sondern schaffen Überblick, Austausch und Kontakte.', cls:'c'},
+  {id:'not', t:'NOT OUR ROLE', d:'Explizit nicht Aufgabe der Practice.', f:'Faustregel: Das gehört woanders hin und wird nicht von der Practice gesteuert.', cls:'n'}];
 var LPR = [
   {id:'3', t:'zahlt stark ein', cls:'o'},
   {id:'2', t:'teilweise', cls:'c'},
@@ -702,7 +704,7 @@ function segHTML(name,label,opts,c3){
 }
 function buildTB2(){
   $('#legend').innerHTML=RL.map(function(r){
-    return '<div class="leg"><b class="r-'+r.id+'">'+r.t+'</b><br>'+esc(r.d)+'</div>';
+    return '<div class="leg"><b class="r-'+r.id+'">'+r.t+'</b><br>'+esc(r.d)+'<span class="faust">'+esc(r.f)+'</span></div>';
   }).join('');
   $('#topics').innerHTML=TOPICS.map(function(t){
     return '<div class="topic"><div class="tname" id="tn_'+t.id+'">'+esc(t.t)+'<small>'+esc(t.s)+'</small></div>'+segHTML('a_'+t.id,'Rolle für „'+t.t+'“',RL)+'</div>';
@@ -771,8 +773,8 @@ function tickCount(key){ return manualCount(key)+(state.assign[key]==='own'?1:0)
 function renderMatrix(){
   var act=document.activeElement, keep=act&&act.dataset&&act.dataset.mx?act.dataset.mx:null;
   var cols=FORMATS.length+1;
-  var th='<thead><tr><th scope="col" style="text-align:left">Thema</th>'+FORMATS.map(function(f){
-    return '<th scope="col"'+(f.derived?' class="pjh"':'')+'>'+esc(f.t)+'<small>'+esc(f.takt||'')+(f.derived?(f.takt?' · ':'')+'automatisch aus Themenblock 2':'')+'</small></th>';}).join('')+'</tr></thead>';
+  var th='<colgroup><col style="width:210px">'+FORMATS.map(function(){return '<col>';}).join('')+'</colgroup><thead><tr><th scope="col" style="text-align:left">Thema</th>'+FORMATS.map(function(f){
+    return '<th scope="col"'+(f.derived?' class="pjh"':'')+'>'+esc(f.t)+'</th>';}).join('')+'</tr></thead>';
   var dops=0;
   var tb='<tbody>'+allTopicsForMatrix().map(function(t){
     var own=state.assign[t.key]==='own', not=state.assign[t.key]==='not', n=tickCount(t.key), dop=n>=2; if(dop) dops++;
@@ -1217,7 +1219,7 @@ async function doExport(){
         showMsg('warn','Speichern abgebrochen','<p>Es wurde keine Datei gespeichert. Starte den Export erneut, wenn Du so weit bist.</p>');
         return;
       }
-      // anderer Fehler (z. B. Sicherheitsrichtlinie): auf Weg B ausweichen
+      // anderer Fehler (z. B. Sicherheitsrichtlinie): auf Weg B ausweichen
     }
   }
   // Weg B: normaler Browser-Download – Ausgang lässt sich nicht bestätigen
