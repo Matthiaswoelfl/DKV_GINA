@@ -31,6 +31,7 @@ p{margin:0}
 
 /* Header */
 .hdr{position:sticky;top:0;z-index:50;background:rgba(252,248,247,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--beige2)}
+.hdr .wrap{max-width:1240px}
 .hdr-top{display:flex;align-items:center;gap:20px;padding-top:12px;padding-bottom:8px;flex-wrap:wrap}
 .logo{height:26px;width:auto;display:block}
 .hdr-title{flex:1 1 260px;min-width:0}
@@ -44,7 +45,7 @@ p{margin:0}
 .bar i{display:block;height:100%;width:0;background:var(--orange);border-radius:99px;transition:width .3s}
 .nav{display:flex;gap:6px;overflow-x:auto;position:relative;padding-top:8px;padding-bottom:10px;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
-.nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:99px;background:var(--beige);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:99px;background:var(--beige);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
 .nav a:hover{background:var(--beige2)}
 .nav a[aria-current=true]{background:var(--ink);color:#fff}
 .nav .tick{width:8px;height:8px;border-radius:50%;background:var(--ink3);opacity:.6}
@@ -53,6 +54,9 @@ p{margin:0}
 
 /* Layout */
 main{padding-bottom:40px}
+main.wrap{max-width:1240px}
+main>*{max-width:1000px;margin-left:auto;margin-right:auto}
+main>#tb3{max-width:none}
 section.card,.card{background:var(--white);border-radius:var(--r-lg);padding:28px;margin-top:24px;scroll-margin-top:calc(var(--hdr) + 12px)}
 @media (max-width:640px){section.card,.card{padding:20px 16px}}
 .eyebrow{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--ink2);margin-bottom:8px}
@@ -445,7 +449,7 @@ noscript{display:block;padding:24px;background:var(--beige);text-align:center}
       <span class="eyebrow">Themenblock 2 · Practice-Auftrag</span>
       <h2 id="h2">Welche Rolle übernimmt die Practice – und welche explizit nicht?</h2>
       <div class="bcols">
-        <div><h3>Was wir herausfinden wollen</h3><p>Heute liegen in der Practice viele unterschiedliche Themen nebeneinander, ohne klare Priorisierung und Koordination. Mit der Zuordnung klären wir, wo die Practice selbst steuert, wo sie andere unterstützt oder vernetzt und welche Themen an anderer Stelle besser aufgehoben sind.</p></div>
+        <div><h3>Was wir herausfinden wollen</h3><p>Heute bearbeiten wir in der Practice viele unterschiedliche Themen nebeneinander, ohne klare Priorisierung und Koordination. Mit der Zuordnung klären wir, wo die Practice selbst steuert, wo sie andere unterstützt oder vernetzt und welche Themen an anderer Stelle besser aufgehoben sind.</p></div>
         <div><h3>Was wir von dir brauchen</h3><p>Ordne jedem Thema genau eine Rolle zu, ergänze fehlende Themen und schätze ein, inwieweit der Auftrag auf Deine Leitplanken aus Themenblock 1 einzahlt.</p></div>
       </div>
     </div>
@@ -542,10 +546,10 @@ var DIMS = [
     {id:'TB1_KUN_S2', l:'Große Versicherer', r:'Kleine Versicherer'},
     {id:'TB1_KUN_S3', l:'National', r:'International'}]},
   {id:'the', bereich:'Themen', title:'Themen', q:'Breite abbilden oder fokussiert differenzieren?',
-   ph:'Was möchtest du uns zu den Themen noch mitgeben?', geb:true,
+   ph:'Was möchtest du uns zu den oben genannten Themengebieten noch mitgeben?', geb:true,
    scales:[
     {id:'TB1_THE_S1', l:'Breite Wertschöpfungskette', r:'Fokussierte strategische Felder'},
-    {id:'TB1_THE_S2', l:'Core Insurance', r:'Funktional (branchenübergreifend skalierbar)', exl:'z. B. Schadenmanagement, Versicherungsvertrieb', exr:'z. B. AI-Transformation, PMI'}]},
+    {id:'TB1_THE_S2', l:'Core Insurance', r:'Funktional (branchenübergreifend skalierbar)'}]},
   {id:'ber', bereich:'Beratungsansatz', title:'Beratungsansatz', q:'Welche Art von Beratungsleistung wollen wir anbieten?',
    ph:'Was möchtest du uns zum Beratungsansatz noch mitgeben?', sp:true,
    scales:[{id:'TB1_BER_S1', l:'Strategie', r:'Umsetzung'}]},
@@ -554,11 +558,12 @@ var DIMS = [
 ];
 var GRP = {core:'Core Insurance', func:'Funktional'};
 var GEB = [
-  {id:'SCHAD', t:'Schadenmanagement', g:'core'},
+  {id:'SCHAD', t:'Schaden- & Leistungsmanagement', g:'core'},
   {id:'VERTR', t:'Versicherungsvertrieb', g:'core'},
+  {id:'IM',    t:'Input Management', g:'core'},
   {id:'AI',    t:'AI-Transformation', g:'func'},
   {id:'PMI',   t:'PMI (Post-Merger-Integration)', g:'func'},
-  {id:'IM',    t:'Input Management', g:'func'}];
+  {id:'OM',    t:'Operating Model', g:'func'}];
 var SP = [
   {id:'STRAT', t:'Strategie & Zielbild', s:'„Was und warum?“ Strategie, Ambition, Business Case. Ergebnis ist eine Entscheidung.'},
   {id:'KONZ',  t:'Konzeption & Transformationsdesign', s:'„Wie?“ Operating Model, Prozesse, Roadmap. Ergebnis ist ein umsetzbares Konzept.'},
@@ -572,7 +577,7 @@ var TOPICS = [
   {id:'markt',   t:'Markt verstehen', s:'Marktentwicklungen und Trends beobachten und aufbereiten, z. B. Trendradar'},
   {id:'posit',   t:'Beratungspositionierung entwickeln', s:'Klären, wofür wir im Versicherungsmarkt stehen, und Angebote danach schärfen'},
   {id:'akquise', t:'Akquiseunterlagen erstellen', s:'Pitch-Material, Referenzen und Angebotsbausteine erstellen und aktiv in den Markt bringen'},
-  {id:'proposal',t:'Eingehende Proposals abarbeiten', s:'Eingehende Angebotsanfragen (Proposals) strukturiert aufnehmen, verteilen und bearbeiten: wer übernimmt, wer liefert zu, bis wann. Vorbild ist die Energy Practice. Heute läuft das oft ad hoc über Kolleginnen und Kollegen „auf der Bank“.'},
+  {id:'proposal',t:'Eingehende Angebotsanfragen abarbeiten', s:'Eingehende Angebotsanfragen (Proposals) strukturiert aufnehmen, innerhalb der Practice verteilen und bearbeiten, angelehnt an das Vorgehen in der Energy Practice.'},
   {id:'themen',  t:'Neue Beratungsthemen und Assets entwickeln', s:'Neue Beratungsthemen inhaltlich aufbauen und dafür Wissen, Methoden und Assets entwickeln'},
   {id:'zahlen',  t:'Aufbau einer Zahlenbasis', s:'Konsolidiertes Dashboard mit Versicherungskennzahlen aus unseren Projekten, damit Zahlen griffbereit sind (z. B. Bestandsentwicklung in der PKV)'},
   {id:'netz',    t:'Interne Expertise sichtbar machen und vernetzen', s:'Intern wissen, wer welche Insurance-Expertise hat, und Kolleginnen und Kollegen projektübergreifend zusammenbringen'},
@@ -1194,8 +1199,8 @@ function makeWorkbook(ts,rows){
   var ans=[HEAD].concat(rows);
   var info=[['Schlüssel','Wert'],
     ['Schema_Version',SCHEMA],['Exportzeitpunkt',ts],['Response_ID',state.id],['Rolle',state.rolle],['Name',state.name.trim()||null],['Anzahl_Antwortzeilen',rows.length],
-    [null,null],['Skalen-Endpunkte (Typ skala, Themenblock 1)',null],['Frage_ID','Bereich','Links (Wert 1)','Rechts (Wert 7)','Beispiele links','Beispiele rechts','Min','Max']]
-    .concat(SCALES.map(function(s){return [s.id,s.bereich,s.l,s.r,s.exl||null,s.exr||null,1,7];}))
+    [null,null],['Skalen-Endpunkte (Typ skala, Themenblock 1)',null],['Frage_ID','Bereich','Links (Wert 1)','Rechts (Wert 7)','Min','Max']]
+    .concat(SCALES.map(function(s){return [s.id,s.bereich,s.l,s.r,1,7];}))
     .concat([[null,null],['Leitplanken-Einordnung (Frage_ID TB2_LP_<nr>, Typ skala)',null],['Wert','Bedeutung'],[3,'zahlt stark ein'],[2,'teilweise'],[1,'kaum']])
     .concat([[null,null],['Formate (Frage_ID TB3_M_<thema>_<format_id>)',null],['Format_ID','Name','Takt','Zuordnung','Zweck (Steckbrief)']])
     .concat(FORMATS.map(function(f){return [f.id,f.t,f.takt||null,f.derived?'abgeleitet (automatisch: Thema hat in Themenblock 2 die Rolle OWN, ENABLE oder CONNECT; Antwort = Rolle)':'manuell',f.z||null];}))
@@ -1210,7 +1215,7 @@ function makeWorkbook(ts,rows){
     {name:'xl/_rels/workbook.xml.rels',data:utf8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
     {name:'xl/styles.xml',data:utf8(STYLES)},
     {name:'xl/worksheets/sheet1.xml',data:utf8(sheetXML(ans,[38,15,26,18,20,13,24,28,60,12,60,8],true))},
-    {name:'xl/worksheets/sheet2.xml',data:utf8(sheetXML(info,[44,40,40,50,40,40,8,8],false))}
+    {name:'xl/worksheets/sheet2.xml',data:utf8(sheetXML(info,[44,40,40,50,40,8,8],false))}
   ]);
 }
 
