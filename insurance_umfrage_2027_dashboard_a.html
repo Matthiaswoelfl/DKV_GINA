@@ -31,7 +31,7 @@ p{margin:0}
 
 /* Header */
 .hdr{position:sticky;top:0;z-index:50;background:rgba(252,248,247,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--beige2)}
-.hdr .wrap{max-width:1240px}
+.hdr .wrap{max-width:1120px}
 .hdr-top{display:flex;align-items:center;gap:20px;padding-top:12px;padding-bottom:8px;flex-wrap:wrap}
 .logo{height:26px;width:auto;display:block}
 .hdr-title{flex:1 1 260px;min-width:0}
@@ -46,6 +46,8 @@ p{margin:0}
 .nav{display:flex;gap:6px;overflow-x:auto;position:relative;padding-top:8px;padding-bottom:10px;scrollbar-width:none}
 .nav::-webkit-scrollbar{display:none}
 .nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:99px;background:var(--beige);color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.nav a:first-child{margin-left:auto}
+.nav a:last-child{margin-right:auto}
 .nav a:hover{background:var(--beige2)}
 .nav a[aria-current=true]{background:var(--ink);color:#fff}
 .nav .tick{width:8px;height:8px;border-radius:50%;background:var(--ink3);opacity:.6}
