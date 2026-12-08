@@ -398,7 +398,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 a.tile{text-decoration:none;color:inherit}a.tile:hover{border-color:var(--az-link);box-shadow:var(--sh-2)}
 a.tile:focus-visible{outline:none;box-shadow:var(--focus)}
 .sec-h{font-size:var(--fs-l);margin:.2rem 0 .5rem;color:var(--az-deep)}
-.ini-table{table-layout:fixed}.ini-table th:nth-child(1){width:55%}.ini-table th:nth-child(2){width:20%}.ini-table td{padding:.4rem .9rem;vertical-align:middle}
+.ini-table{table-layout:fixed}.ini-table th:nth-child(1){width:42%}.ini-table th:nth-child(2){width:33%}.ini-table td{padding:.4rem .9rem;vertical-align:middle}
 .ini-table .row-link{text-decoration:none;color:var(--az-deep)}
 .clickrow{cursor:pointer}.clickrow:hover{background:#F5F9FC}
 .block{display:block}
@@ -419,6 +419,7 @@ a.tile:focus-visible{outline:none;box-shadow:var(--focus)}
 .rm-h{margin:0;font-size:var(--fs-m);color:var(--az-deep)}.rm-mark{color:#003781}.rm-card.past .rm-mark{color:#9AA4B8}
 .rm-themen{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem;font-size:var(--fs-s)}
 .rm-ini{display:block;color:var(--ink-3);font-size:.75rem}
+.status-why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.15rem;line-height:1.3}
 .rm-ohne{margin:.7rem 0 0}
 .hint-placeholder{margin-top:.8rem}
 .g-vosi{position:absolute;top:0;bottom:0;border-left:2px dashed #003781;opacity:.55;pointer-events:none;z-index:1}
@@ -2027,7 +2028,7 @@ a.tile:focus-visible{outline:none;box-shadow:var(--focus)}
       h("tbody", list.map(function (i) {
         return h("tr.portfolio-row.clickrow", { onclick: function (ev) { if (ev.target.tagName !== "A") location.hash = "#/initiative/" + i.id; } },
           h("td", h("a.row-link", { href: "#/initiative/" + i.id }, h("strong", i.titel))),
-          h("td", PMO.statusPill(cfg, i.status)),
+          h("td", PMO.statusPill(cfg, i.status), i.status !== "im-plan" && i.statusBegruendung ? h("span.status-why.small.muted", { title: i.statusBegruendung }, i.statusBegruendung) : null),
           h("td", verantwortlich(i)));
       })))) : PMO.empty("Keine laufenden Initiativen.", "Legen Sie unter „Initiativen“ eine an.", h("a.btn", { href: "#/initiative/neu" }, "Initiative anlegen"));
 

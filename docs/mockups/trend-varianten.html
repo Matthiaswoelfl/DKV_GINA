@@ -1,0 +1,34 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Trend-Varianten (Entwurf)</title>
+<style>
+body{font:15px system-ui,sans-serif;color:#0d2149;background:#f4f6fa;margin:0;padding:24px;max-width:1100px}
+h1{font-size:1.2rem;margin:0 0 4px}h2{font-size:1rem;margin:28px 0 4px}p{margin:2px 0 10px;color:#4a587a}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d5dbe8;border-radius:8px}
+th{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;text-align:left;color:#4a587a;padding:.5rem .9rem;border-bottom:1px solid #d5dbe8}
+td{padding:.55rem .9rem;border-bottom:1px solid #eef1f6;vertical-align:middle}tr:last-child td{border:0}
+.pill{font-weight:700;font-size:.8rem}.ok{color:#0B6B45}.warn{color:#8a5200}.err{color:#A5201A}
+.why{display:block;font-size:.8rem;color:#4a587a;margin-top:2px}
+.tr{display:inline-block;margin-left:.5rem;font-weight:700;font-size:.85rem;padding:1px 7px;border-radius:10px;border:1px solid}
+.tr.up{color:#0B6B45;border-color:#0B6B45}.tr.eq{color:#4a587a;border-color:#9aa5bf}.tr.down{color:#A5201A;border-color:#A5201A}
+.dots{letter-spacing:.2em;font-size:1.05rem}.dots .o{color:#0B6B45}.dots .w{color:#c27a00}.dots .k{color:#A5201A}
+.cap{font-size:.78rem;color:#4a587a}
+</style></head><body>
+<h1>Trend im Status: zwei Entwürfe (Dummy-Werte)</h1>
+<p>Basis: der Status vor der letzten Änderung wird automatisch mitgeführt („Vorheriger Status“). Pfeil und Text sind immer beide da, die Farbe ist nie der einzige Hinweis.</p>
+
+<h2>Variante A: Pfeil am Status</h2>
+<p>Schlank, keine neue Spalte. Zeigt nur die Richtung und das Datum der letzten Änderung.</p>
+<table><thead><tr><th style="width:42%">Bezeichnung</th><th style="width:33%">Status</th><th>Verantwortlichkeit</th></tr></thead><tbody>
+<tr><td><strong>Stabilisierung Beitragsleistung</strong></td><td><span class="pill warn">▲ Beobachten</span><span class="tr down" title="Vorher: Im Plan">↓ schlechter</span><span class="cap"> seit 28.11.</span><span class="why">Datenbasis verzögert, neue Planung bis 15.01.</span></td><td>Platzhalter PM 2<br><span class="cap">Spoke: N. N.</span></td></tr>
+<tr><td><strong>A(I)PKV Rahmeninitiative</strong></td><td><span class="pill ok">● Im Plan</span><span class="tr eq" title="Vorher: Im Plan">→ unverändert</span></td><td>Platzhalter PM 1<br><span class="cap">Spoke: N. N.</span></td></tr>
+<tr><td><strong>(Beispiel) Verbesserung</strong></td><td><span class="pill ok">● Im Plan</span><span class="tr up" title="Vorher: Beobachten">↑ besser</span><span class="cap"> seit 05.12.</span></td><td>Platzhalter PM 3<br><span class="cap">Spoke: N. N.</span></td></tr>
+</tbody></table>
+
+<h2>Variante B: eigene Spalte „Verlauf“ mit den letzten drei Ständen</h2>
+<p>Zeigt, ob es ein Ausreißer oder ein Muster ist (z. B. dreimal hintereinander schlechter). Braucht eine vierte Spalte und eine kleine Historie, also mehr Pflege im Datenmodell.</p>
+<table><thead><tr><th style="width:36%">Bezeichnung</th><th style="width:22%">Status</th><th style="width:20%">Verlauf (letzte 3 Berichte)</th><th>Verantwortlichkeit</th></tr></thead><tbody>
+<tr><td><strong>Stabilisierung Beitragsleistung</strong></td><td><span class="pill warn">▲ Beobachten</span><span class="why">Datenbasis verzögert, neue Planung bis 15.01.</span></td><td><span class="dots" aria-label="Im Plan, Im Plan, Beobachten"><span class="o">●</span><span class="o">●</span><span class="w">▲</span></span> <span class="tr down">↓</span></td><td>Platzhalter PM 2</td></tr>
+<tr><td><strong>A(I)PKV Rahmeninitiative</strong></td><td><span class="pill ok">● Im Plan</span></td><td><span class="dots" aria-label="Im Plan, Im Plan, Im Plan"><span class="o">●</span><span class="o">●</span><span class="o">●</span></span> <span class="tr eq">→</span></td><td>Platzhalter PM 1</td></tr>
+<tr><td><strong>(Beispiel) Erholt</strong></td><td><span class="pill ok">● Im Plan</span></td><td><span class="dots" aria-label="Kritisch, Beobachten, Im Plan"><span class="k">■</span><span class="w">▲</span><span class="o">●</span></span> <span class="tr up">↑</span></td><td>Platzhalter PM 3</td></tr>
+</tbody></table>
+<p class="cap" style="margin-top:14px">Hinweis: Alle Werte sind Platzhalter. „(Beispiel)“-Zeilen gibt es nur in diesem Entwurf, nicht im Dashboard.</p>
+</body></html>
