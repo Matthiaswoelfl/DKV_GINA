@@ -183,19 +183,18 @@ table.t{width:100%;border-collapse:collapse;font-size:.9rem}
 .sc-head{display:flex;justify-content:space-between;gap:20px;font-weight:600;font-size:1rem}
 .sc-head .l{text-align:left}.sc-head .r{text-align:right}
 .sc-marks{position:relative;margin:8px 0 2px}
-.mrow{position:relative;height:30px}
-.mrow .track{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--beige2)}
-.mrow .m{position:absolute;top:4px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.mrow{position:relative;height:56px}
+.mrow .track{position:absolute;left:0;right:0;top:46px;height:2px;background:var(--beige2)}
+.mrow .m{position:absolute;top:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
 .mrow .m i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid var(--c)}
-.mrow .lab{position:absolute;top:3px;white-space:nowrap;font-size:.92rem;font-weight:600}
-.mrow .lab.left{transform:translateX(calc(-100% - 14px))}.mrow .lab.right{transform:translateX(14px)}
+.mrow .lab{position:absolute;top:4px;white-space:nowrap;font-size:.92rem;font-weight:600;transform:translateX(-50%);left:clamp(var(--h,0px),var(--p,50%),calc(100% - var(--h,0px)))}
+.mrow .lab.nodata{transform:none;color:var(--ink2)}
 .dots{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px}
 .dcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:20px}
 .dstack{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:3px;width:60%;min-height:16px}
 .dstack i{width:14px;height:14px;border-radius:50%;background:var(--c,#202020);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink3)}
 .dcol .v{font-size:.92rem;color:var(--ink2);margin-top:4px}
 .dcol .v b{color:var(--ink)}
-.scmeta{font-size:.9rem;color:var(--ink2);margin-top:4px}
 
 /* Balken */
 .brow{display:grid;grid-template-columns:minmax(150px,34%) 1fr;gap:10px;align-items:center;padding:5px 0}
@@ -765,7 +764,7 @@ function computeStatements(list){
     var m=mean(v),s=sd(v),lo=v.filter(function(x){return x<=2;}).length/v.length,hi=v.filter(function(x){return x>=6;}).length/v.length;
     var nm='„'+sc.l+'“ ↔ „'+sc.r+'“';
     var split2=(s>=T.sd)||(lo*100>=T.ends&&hi*100>=T.ends);
-    if(split2)add({id:'gesp:'+sc.fid,rule:'Gespaltenes Bild',tag:'Dissens',cls:'d',pri:1,score:s,view:'tb1',text:'Gespaltenes Bild bei '+nm+': Die Meinungen gehen weit auseinander (σ '+f1(s)+', Ø '+f1(m)+', n='+v.length+').',n:v.length});
+    if(split2)add({id:'gesp:'+sc.fid,rule:'Gespaltenes Bild',tag:'Dissens',cls:'d',pri:1,score:s,view:'tb1',text:'Gespaltenes Bild bei '+nm+': Die Meinungen gehen weit auseinander (Ø '+f1(m)+', n='+v.length+').',n:v.length});
     else if(m<=T.dirLow||m>=T.dirHigh){var pole=m<=T.dirLow?sc.l:sc.r;add({id:'dir:'+sc.fid,rule:'Klare Richtung',tag:'Konsens',cls:'k',pri:3,score:Math.abs(m-4),view:'tb1',text:'Klare Tendenz zu „'+pole+'“ (Ø '+f1(m)+', n='+v.length+').',n:v.length});}
     var rm=[];ROLLEN.forEach(function(ro){var vv=scaleVals(split[ro],sc.fid);if(vv.length>=T.roleMinN)rm.push({r:ro,m:mean(vv),n:vv.length});});
     if(rm.length>=2){rm.sort(function(a,b){return a.m-b.m;});var a=rm[0],b=rm[rm.length-1];
@@ -910,16 +909,16 @@ function scaleHTML(sc,gs,union){
   var gstats=gs.map(function(g){var v=scaleVals(g.resp,sc.fid);return {g:g,v:v,m:mean(v)};});
   var marks='';
   gstats.forEach(function(x){
-    if(!x.v.length){marks+='<div class="mrow"><div class="track"></div><span class="lab right" style="left:0;color:var(--ink2)">'+esc(x.g.label)+': keine Antworten</span></div>';return;}
-    var pos=(x.m-0.5)/7*100,left=pos>58;
-    marks+='<div class="mrow"><div class="track"></div><div class="m" style="left:'+pos+'%;--c:'+x.g.color+'"><i></i></div><span class="lab '+(left?'left':'right')+'" style="left:'+pos+'%">'+esc(x.g.label)+' Ø '+f1(x.m)+' (n='+x.v.length+')</span></div>';
+    if(!x.v.length){marks+='<div class="mrow"><div class="track"></div><span class="lab nodata" style="left:0">'+esc(x.g.label)+': keine Antworten</span></div>';return;}
+    var pos=(x.m-0.5)/7*100,lt=x.g.label+' Ø '+f1(x.m)+' (n='+x.v.length+')',hh=(lt.length*0.29).toFixed(1);
+    marks+='<div class="mrow"><div class="track"></div><div class="m" style="left:'+pos+'%;--c:'+x.g.color+'"><i></i></div><span class="lab" style="--p:'+pos+'%;--h:'+hh+'em">'+esc(x.g.label)+' Ø '+f1(x.m)+' (n='+x.v.length+')</span></div>';
   });
   var cnt=[0,0,0,0,0,0,0,0],cols=[[],[],[],[],[],[],[],[]];
   union.forEach(function(r){var v=r.s[sc.fid];if(v!=null){cnt[v]++;cols[v].push(r.rolle);}});
   var tot=cnt.reduce(function(a,b){return a+b;},0),dots='';
   for(var v=1;v<=7;v++){dots+='<div class="dcol"><div class="dstack">'+cols[v].map(function(rl){return '<i style="--c:'+RCOL[rl]+'" title="'+esc(rl)+'"></i>';}).join('')+'</div><div class="v"><b>'+v+'</b> · '+cnt[v]+'</div></div>';}
   var all=scaleVals(union,sc.fid);
-  return '<div class="scale fx"><div class="sc-head"><span class="l">'+esc(sc.l)+'</span><span class="r">'+esc(sc.r)+'</span></div><div class="sc-marks">'+marks+'</div><div class="dots">'+dots+'</div><div class="scmeta">Gesamt: Ø '+f1(mean(all))+' · Median '+f1(median(all))+' · σ '+f1(sd(all))+' · n='+tot+nBadge(tot)+' · Punktfarbe = Karrierestufe</div></div>';
+  return '<div class="scale fx"><div class="sc-head"><span class="l">'+esc(sc.l)+'</span><span class="r">'+esc(sc.r)+'</span></div><div class="sc-marks">'+marks+'</div><div class="dots">'+dots+'</div>';
 }
 function barsHTML(items,gs,getter,opts){
   // items: [{key,label,eigen}], getter(list)->catCounts result
@@ -1042,7 +1041,7 @@ VIEWFN.tb1=function(){
   var title=dirs.length?('Bei '+dirs.length+' von '+scs.length+' Skalen zeigt sich eine klare Richtung, am deutlichsten: '+dirs[0].text.replace(/^Klare Tendenz zu /,'').replace(/ \(Ø.*$/,'')+'.'):'Beim Zielbild gibt es auf den Skalen noch keine klare Richtung.';
   // ---- quantitativ
   var q='';
-  var sb='<p class="sub">Marken = Mittelwert je Gruppe, Punkte = einzelne Antworten (1 links … 7 rechts). Sortiert nach größtem Unterschied zwischen den Karrierestufen. '+basisTxt(list)+'</p>';
+  var sb='<p class="sub">Marken = Mittelwert je Gruppe, Punkte = einzelne Antworten (1 links … 7 rechts), Punktfarbe = Karrierestufe. Sortiert nach größtem Unterschied zwischen den Karrierestufen. '+basisTxt(list)+'</p>';
   scs.forEach(function(sc){sb+=scaleHTML(sc,gs,list);});
   q+=acc('tb1:skalen','Skalen: Wo positionieren wir uns?',scs.length+' Skalen',sb,true);
   var gebAll=catCounts(list,function(r){return r.geb;});
