@@ -1,0 +1,11 @@
+Input/
+dist/
+tests/
+data/local/
+docs/
+scripts/
+.claude/
+.git/
+__pycache__/
+*.pyc
+.tmp_*

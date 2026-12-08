@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMO-Dashboard</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/app.css">
+<!--DEMO-EMBED-->
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#/uebersicht" aria-label="PMO-Dashboard, zur Übersicht">
+      <img src="assets/allianz-logo-white.svg" alt="Allianz" height="26">
+      <span class="brand-t">PMO-Dashboard</span>
+    </a>
+    <span class="hdr-r"><span id="stand" class="small"></span><span id="user-box" class="user-box"></span></span>
+  </div>
+  <nav class="tabs" aria-label="Hauptnavigation"><div id="tabs" class="tabs-in"></div></nav>
+</header>
+<main id="main" class="main" tabindex="-1"></main>
+<footer id="footer" class="ftr"></footer>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p style="padding:2rem">Für das PMO-Dashboard wird JavaScript benötigt.</p></noscript>
+<!--SCRIPTS-->
+<script src="logic/model.js"></script>
+<script src="logic/store.js"></script>
+<script src="components/ui.js"></script>
+<script src="components/export.js"></script>
+<script src="components/gantt.js"></script>
+<script src="views/plaene.js"></script>
+<script src="views/uebersicht.js"></script>
+<script src="views/initiative.js"></script>
+<script src="views/workstreams.js"></script>
+<script src="views/jira.js"></script>
+<script src="views/risiken.js"></script>
+<script src="views/kpis.js"></script>
+<script src="views/budget.js"></script>
+<script src="views/verlauf.js"></script>
+<script src="views/entscheidungen.js"></script>
+<script src="views/berechtigungen.js"></script>
+<script src="views/projektplan.js"></script>
+<script src="app.js"></script>
+<!--/SCRIPTS-->
+</body>
+</html>

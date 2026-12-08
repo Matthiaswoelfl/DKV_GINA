@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Design tokens – AI-/IT-Governance-Playbook APKV
+   Palette: Allianz Office-Theme (003781 / 122B54 / 006192 / 007AB3 / 13A0D3 / B5DAE6 / DFEFF2)
+   Typeface: Allianz Neo (installiert → local(), sonst gebündelte WOFF2)
+   ========================================================================== */
+@font-face{font-family:"Allianz Neo";font-weight:300;font-style:normal;font-display:swap;
+  src:local("Allianz Neo Light"),local("AllianzNeo-Light"),url("fonts/AllianzNeo-Light.woff2") format("woff2")}
+@font-face{font-family:"Allianz Neo";font-weight:400;font-style:normal;font-display:swap;
+  src:local("Allianz Neo"),local("Allianz Neo Regular"),local("AllianzNeo-Regular"),url("fonts/AllianzNeo-Regular.woff2") format("woff2")}
+@font-face{font-family:"Allianz Neo";font-weight:400;font-style:italic;font-display:swap;
+  src:local("Allianz Neo Italic"),local("AllianzNeo-Italic"),url("fonts/AllianzNeo-Italic.woff2") format("woff2")}
+@font-face{font-family:"Allianz Neo";font-weight:700;font-style:normal;font-display:swap;
+  src:local("Allianz Neo Bold"),local("AllianzNeo-Bold"),url("fonts/AllianzNeo-Bold.woff2") format("woff2")}
+@font-face{font-family:"Allianz Neo";font-weight:700;font-style:italic;font-display:swap;
+  src:local("Allianz Neo Bold Italic"),local("AllianzNeo-BoldItalic"),url("fonts/AllianzNeo-BoldItalic.woff2") format("woff2")}
+
+:root{
+  color-scheme:light;
+  /* Brand */
+  --az-blue:#003781;      /* Allianz Blau – Primär */
+  --az-deep:#122B54;      /* Tiefblau – Überschriften, Header-Flächen */
+  --az-mid:#006192;       /* Mittelblau – Hover, Akzent */
+  --az-link:#00709F;      /* Links (5,5:1 auf Weiß, ≥4,6:1 auf getönten Flächen) */
+  --az-sky:#13A0D3;       /* Himmelblau – nur dekorativ */
+  --az-pale:#B5DAE6;
+  --az-ice:#DFEFF2;       /* Hellblau – Flächen, Aktivzustand */
+  /* Neutral */
+  --ink:#1B2433; --ink-2:#414141; --ink-3:#4B576F; --ink-4:#5F6B85;
+  --line-ui:#7C879E; /* Rahmen von Eingabefeldern: ≥ 3:1 (WCAG 1.4.11) */ --line:#D5DCE6; --line-2:#E6EBF1; --bg:#F5F7FA; --bg-2:#EDF1F6; --white:#FFFFFF;
+  /* Semantik */
+  --ok:#0B6B45;   --ok-bg:#E3F4EC;   --ok-line:#9BD3B7;
+  --warn:#7A4800; --warn-bg:#FFF4E0; --warn-line:#EBC376;
+  --err:#A5201A;  --err-bg:#FDECEA;  --err-line:#E9A9A5;
+  --info:#00507A; --info-bg:#E6F0FA; --info-line:#A9CBE6;
+  --teal:#00786F;
+  /* Belegarten */
+  --ba-R:#003781; --ba-T:#00786F; --ba-P:#56627A; --ba-E:#8A5300; --ba-S:#A5201A;
+  /* Typografie */
+  --font:"Allianz Neo","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --fs-xs:.75rem; --fs-s:.8125rem; --fs-m:.9375rem; --fs-b:1rem; --fs-l:1.125rem; --fs-xl:1.375rem; --fs-2xl:1.75rem; --fs-3xl:2.25rem; --fs-4xl:3rem;
+  --lh-tight:1.2; --lh-snug:1.35; --lh-body:1.6;
+  /* Raum */
+  --sp-1:.25rem; --sp-2:.5rem; --sp-3:.75rem; --sp-4:1rem; --sp-5:1.5rem; --sp-6:2rem; --sp-7:3rem; --sp-8:4rem;
+  --r-s:6px; --r-m:10px; --r-l:16px; --r-pill:999px;
+  --sh-1:0 1px 2px rgba(18,43,84,.06),0 1px 3px rgba(18,43,84,.08);
+  --sh-2:0 4px 14px rgba(18,43,84,.10);
+  --sh-3:0 16px 40px rgba(18,43,84,.18);
+  /* Layout */
+  --header-h:72px; --nav-w:296px; --toc-w:248px; --content-w:900px;
+  --focus:0 0 0 3px rgba(0,122,179,.45);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (max-width:760px){:root{--header-h:60px;--fs-3xl:1.75rem;--fs-4xl:2.25rem}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

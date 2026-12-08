@@ -1,0 +1,128 @@
+{
+  "_hinweis": "Stammwerte [ANNAHME] nach Referenz-Mockup; Bestätigung durch Alina offen (R-05, Handlungsfelder).",
+  "handlungsfelder": [
+    "Kundenzufriedenheit",
+    "Kundenbindung",
+    "Kundendurchdringung"
+  ],
+  "phasen": [
+    {
+      "nr": 1,
+      "name": "Problem erkennen"
+    },
+    {
+      "nr": 2,
+      "name": "Ursachen analysieren"
+    },
+    {
+      "nr": 3,
+      "name": "Lösung konzipieren"
+    },
+    {
+      "nr": 4,
+      "name": "Umsetzen"
+    },
+    {
+      "nr": 5,
+      "name": "Einführen"
+    },
+    {
+      "nr": 6,
+      "name": "Erfolg messen"
+    }
+  ],
+  "status": [
+    {
+      "id": "im-plan",
+      "name": "Im Plan"
+    },
+    {
+      "id": "beobachten",
+      "name": "Beobachten"
+    },
+    {
+      "id": "kritisch",
+      "name": "Kritisch"
+    }
+  ],
+  "meilensteinStatus": [
+    {
+      "id": "offen",
+      "name": "Offen"
+    },
+    {
+      "id": "erreicht",
+      "name": "Erreicht"
+    }
+  ],
+  "horizontMonate": 12,
+  "aufgabenStatus": [
+    {
+      "id": "offen",
+      "name": "Offen"
+    },
+    {
+      "id": "in-arbeit",
+      "name": "In Arbeit"
+    },
+    {
+      "id": "blockiert",
+      "name": "Blockiert"
+    },
+    {
+      "id": "erledigt",
+      "name": "Erledigt"
+    }
+  ],
+  "fortschrittsmodi": [
+    {
+      "id": "aufgaben",
+      "name": "Aus Aufgaben berechnen"
+    },
+    {
+      "id": "manuell",
+      "name": "Manuell schätzen"
+    }
+  ],
+  "schwellen": {
+    "_hinweis": "[ANNAHME] Schwellen für Ampel-Vorschläge, bis Alina sie bestätigt (D-05).",
+    "fortschrittGelb": -10,
+    "fortschrittRot": -25,
+    "ueberfaelligGelb": 1,
+    "ueberfaelligRot": 2,
+    "verschiebungGelbTage": 14,
+    "verschiebungRotTage": 60,
+    "risikoMittelAb": 7,
+    "risikoHochAb": 15,
+    "budgetGelbProzent": 100,
+    "budgetRotProzent": 110,
+    "berichtVeraltetTage": 30
+  },
+  "risikoStatus": [
+    {
+      "id": "offen",
+      "name": "Offen"
+    },
+    {
+      "id": "in-behandlung",
+      "name": "In Behandlung"
+    },
+    {
+      "id": "eingetreten",
+      "name": "Eingetreten"
+    },
+    {
+      "id": "geschlossen",
+      "name": "Geschlossen"
+    }
+  ],
+  "risikoKategorien": [
+    "Termin",
+    "Budget",
+    "Technik",
+    "Organisation",
+    "Recht und Datenschutz",
+    "Extern"
+  ],
+  "waehrung": "EUR"
+}

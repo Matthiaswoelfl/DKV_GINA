@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>AT-01 Abnahmetest</title>
+<style>body{font:14px system-ui;margin:1rem}iframe{width:1200px;height:700px;border:1px solid #999}.ok{color:#0B6B45}.fail{color:#A5201A;font-weight:700}</style></head>
+<body>
+<h1>AT-01 bis AT-03: Meilenstein pflegen, für Management markieren, im Projektplan sehen</h1>
+<p>Start: <code>python -m http.server 8772</code> im Projektordner, dann <code>/tests/acceptance/runner.html?ziel=/pmo-dashboard.html</code> öffnen. Ergebnis steht in <code>#result</code>.</p>
+<ol id="log"></ol><pre id="result">läuft …</pre>
+<iframe id="app"></iframe>
+<script>
+(function () {
+  var TITLE = "AT Testmeilenstein";
+  var ziel = new URLSearchParams(location.search).get("ziel") || "/pmo-dashboard.html";
+  var frame = document.getElementById("app"), log = document.getElementById("log"), fails = 0;
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function check(name, cond, info) {
+    var li = document.createElement("li"); li.className = cond ? "ok" : "fail";
+    li.textContent = (cond ? "OK   " : "FEHLT ") + name + (info ? " – " + info : ""); log.appendChild(li); if (!cond) fails++;
+  }
+  function win() { return frame.contentWindow; }
+  function doc() { return frame.contentDocument; }
+  async function waitFor(fn, what) { for (var i = 0; i < 60; i++) { try { var v = fn(); if (v) return v; } catch (e) {} await sleep(50); } throw new Error("Zeitüberschreitung: " + what); }
+  function go(hash) { win().location.hash = hash; return sleep(120); }
+  function setVal(el, v) { el.value = v; el.dispatchEvent(new (win().Event)("input", { bubbles: true })); el.dispatchEvent(new (win().Event)("change", { bubbles: true })); }
+  function byText(sel, t) { return Array.prototype.filter.call(doc().querySelectorAll(sel), function (e) { return e.textContent.trim() === t; })[0]; }
+  function count() { return win().PMO.ctx.db.meilensteine.filter(function (m) { return m.titel === TITLE; }).length; }
+
+  async function run() {
+    await new Promise(function (r) { frame.onload = r; frame.src = ziel; });
+    try { win().localStorage.removeItem("pmo-dashboard-az-v3"); win().localStorage.removeItem("pmo-ansicht-als"); win().localStorage.removeItem("pmo-dashboard-az-jira"); window.localStorage.removeItem("pmo-dashboard-az-sicht"); } catch (e) {}
+    await new Promise(function (r) { frame.onload = r; frame.contentWindow.location.reload(); });
+    await waitFor(function () { return doc().querySelector(".portfolio-row"); }, "Übersicht");
+    check("1a Übersicht zeigt 5 Initiativen", doc().querySelectorAll(".portfolio-row").length === 5);
+    doc().querySelector(".row-link").click(); await sleep(150);
+    check("1b Klick öffnet die Initiative", doc().querySelector("h1").textContent === "Digitale Schadenmeldung");
+    byText("a.subtab", "Plan").click(); await sleep(150);
+    var before = doc().querySelectorAll(".ms-edit .ms-row").length;
+    check("1c bestehende Meilensteine sichtbar", before === 5, before + " gefunden");
+
+    byText("button", "Meilenstein anlegen").click(); await sleep(100);
+    var form = doc().querySelector(".msform");
+    form.querySelector("button[type=submit]").click(); await sleep(100);
+    check("2a Pflichtfelder werden geprüft", doc().querySelectorAll(".msform .has-err").length >= 2 && !!doc().querySelector(".toast.err:not([hidden])"));
+    setVal(form.querySelector("[data-key=titel]"), TITLE);
+    setVal(form.querySelector("[data-key=termin]"), "2027-01");
+    setVal(form.querySelector("[data-key=phase]"), "5");
+    var cb = form.querySelector("[data-key=managementRelevant]"); cb.click();
+    check("3 Management-Markierung gesetzt", cb.checked === true);
+    form.querySelector("button[type=submit]").click();
+    try { await waitFor(function () { return doc().getElementById("toast").textContent === "Gespeichert"; }, "Toast"); } catch (e) {}
+    check("4a Toast „Gespeichert“", doc().getElementById("toast").textContent === "Gespeichert" && !doc().getElementById("toast").hidden);
+    var server = win().PMO.ctx.store.mode === "server";
+    var prot = server ? await (await win().fetch("api/protokoll", { headers: { "X-PMO-User": "Demo-Nutzer" } })).json() : win().PMO.ctx.db.protokoll;
+    check("4b Eintrag im Protokoll", prot.some(function (p) { return p.neu === TITLE && p.feld === "(neu angelegt)"; }));
+    check("4c Meilenstein erscheint in der Initiative", doc().querySelectorAll(".ms-edit .ms-row").length === before + 1);
+
+    await go("#/projektplan");
+    byText("button.chip", "Monatsraster").click(); await sleep(100);
+    byText("button.chip", "Nur Management").click(); await sleep(100);
+    var cell = Array.prototype.filter.call(doc().querySelectorAll(".tl tbody tr"), function (tr) { return tr.querySelector("th a").textContent === "Digitale Schadenmeldung"; })[0];
+    var tds = cell ? cell.querySelectorAll("td") : [];
+    var hit = Array.prototype.filter.call(tds, function (td) { return td.textContent.indexOf(TITLE) >= 0; })[0];
+    var colIdx = hit ? Array.prototype.indexOf.call(cell.children, hit) : -1;
+    var colHead = colIdx > 0 ? doc().querySelectorAll(".tl thead th")[colIdx].textContent : "";
+    check("5 Projektplan (Nur Management) zeigt ihn bei der Initiative im Monat Jan 2027", !!hit && colHead.indexOf("Jan 2027") === 0, colHead);
+
+    await go("#/uebersicht");
+    check("6 Übersicht listet ihn unter „Nächste Management-Meilensteine“", doc().querySelector(".aside").textContent.indexOf(TITLE) >= 0);
+
+    var json = win().PMO.ctx.store.exportJson();
+    await new Promise(function (r) { frame.onload = r; frame.contentWindow.location.reload(); });
+    await waitFor(function () { return win().PMO && win().PMO.ctx && win().PMO.ctx.db; }, "Neustart");
+    check("7a nach Neuladen weiterhin vorhanden", count() === 1);
+    if (!server) { await win().PMO.ctx.store.importJson(json); win().PMO.ctx.db = win().PMO.ctx.store.db; }
+    check("7b nach Export/Import weiterhin vorhanden", count() === 1, server ? "Server: Import entfällt" : "");
+    check("8 Meilenstein existiert genau einmal", count() === 1 && win().PMO.ctx.db.meilensteine.filter(function (m) { return m.titel === TITLE; })[0].initiativeId === "INI-001");
+
+    await go("#/initiative/INI-001/plan"); await sleep(120);
+    var row = Array.prototype.filter.call(doc().querySelectorAll(".ms-edit .ms-row"), function (r) { return r.textContent.indexOf(TITLE) >= 0; })[0];
+    row.querySelector(".btn.ghost").click(); await sleep(100);
+    var f2 = doc().querySelector(".msform"); var c2 = f2.querySelector("[data-key=managementRelevant]");
+    check("9a Bearbeiten lädt den bestehenden Stand", f2.querySelector("[data-key=titel]").value === TITLE && c2.checked);
+    c2.click(); f2.querySelector("button[type=submit]").click(); await sleep(server ? 700 : 150);
+    check("9b Markierung entfernt und gespeichert", win().PMO.ctx.db.meilensteine.filter(function (m) { return m.titel === TITLE; })[0].managementRelevant === false);
+    check("9c bleibt in der Initiative", doc().querySelector(".ms-edit").textContent.indexOf(TITLE) >= 0);
+    await go("#/projektplan"); await sleep(100);
+    byText("button.chip", "Monatsraster").click(); await sleep(100);
+    var chip = byText("button.chip", "Nur Management"); if (chip.getAttribute("aria-pressed") !== "true") { chip.click(); await sleep(100); }
+    check("9d verschwindet aus „Nur Management“", doc().querySelector(".tl").textContent.indexOf(TITLE) < 0);
+    await go("#/uebersicht");
+    check("9e verschwindet aus der Übersicht", doc().querySelector(".aside").textContent.indexOf(TITLE) < 0);
+    if (server) { var id = win().PMO.ctx.db.meilensteine.filter(function (m) { return m.titel === TITLE; })[0].id; var r = await win().fetch("api/meilensteine/" + id, { method: "DELETE", headers: { "X-PMO-User": "Demo-Nutzer" } }); check("10 Aufräumen (Server)", r.status === 204); }
+  }
+  async function at02() {
+    var P = win().PMO, WSN = "AT Workstream", T1 = "AT Aufgabe 1", T2 = "AT Aufgabe 2";
+    var server = P.ctx.store.mode === "server", wait = server ? 700 : 250;
+    win().confirm = function () { return true; };
+    var db = function () { return P.ctx.db; };
+    var wsNow = function () { return db().workstreams.filter(function (w) { return w.titel === WSN; })[0]; };
+    await go("#/initiative/INI-005/workstreams"); await sleep(150);
+    var p0 = P.iniProgress(db(), "INI-005");
+    byText("button", "Workstream anlegen").click(); await sleep(100);
+    var wf = doc().querySelector("form[aria-label='Workstream anlegen']");
+    wf.querySelector("button[type=submit]").click(); await sleep(100);
+    check("A2-1a Workstream: Pflichtfelder werden geprüft", doc().querySelectorAll("form .has-err").length >= 3);
+    setVal(wf.querySelector("[data-key=titel]"), WSN);
+    setVal(wf.querySelector("[data-key=start]"), "2027-03-31");
+    setVal(wf.querySelector("[data-key=ende]"), "2027-03-01");
+    wf.querySelector("button[type=submit]").click(); await sleep(100);
+    check("A2-1b Ende vor Start wird abgewiesen", !!doc().querySelector("form .has-err [data-key=ende]") && !wsNow());
+    setVal(wf.querySelector("[data-key=start]"), "2027-03-01");
+    setVal(wf.querySelector("[data-key=ende]"), "2027-04-30");
+    wf.querySelector("button[type=submit]").click(); await sleep(wait + 300);
+    check("A2-2 Workstream angelegt, Detail geöffnet", !!wsNow() && doc().querySelector(".tabpanel h2").textContent === WSN);
+    check("A2-3 ohne Aufgaben: kein Fortschritt berechenbar", wsNow() && P.wsProgress(db(), wsNow()).pct === null);
+
+    byText("button", "Aufgabe anlegen").click(); await sleep(100);
+    var tf = doc().querySelector(".taskform");
+    setVal(tf.querySelector("[data-key=titel]"), T1);
+    setVal(tf.querySelector("[data-key=jiraKey]"), "at-1");
+    setVal(tf.querySelector("[data-key=jiraUrl]"), "javascript:alert(1)");
+    tf.querySelector("button[type=submit]").click(); await sleep(100);
+    check("A2-4a unsichere Jira-Adresse wird abgewiesen", !!doc().querySelector(".taskform .has-err [data-key=jiraUrl]") && !db().aufgaben.some(function (a) { return a.titel === T1; }));
+    setVal(tf.querySelector("[data-key=jiraUrl]"), "https://jira.example.invalid/browse/AT-1");
+    tf.querySelector("button[type=submit]").click(); await sleep(wait);
+    byText("button", "Aufgabe anlegen").click(); await sleep(100);
+    tf = doc().querySelector(".taskform");
+    setVal(tf.querySelector("[data-key=titel]"), T2);
+    tf.querySelector("button[type=submit]").click(); await sleep(wait);
+    var mine = db().aufgaben.filter(function (a) { return a.workstreamId === wsNow().id; });
+    check("A2-4b zwei Aufgaben angelegt, Jira-Schlüssel normalisiert", mine.length === 2 && mine[0].jiraKey === "AT-1" && mine[0].quelle === "manuell" && mine[1].quelle === "manuell");
+    var link = doc().querySelector("a[href^='https://jira.example.invalid']");
+    check("A2-4c Jira-Link nur https, mit noopener", !!link && /noopener/.test(link.rel) && !doc().querySelector("a[href^='javascript:']"));
+    check("A2-5a Fortschritt 0 von 2", P.wsProgress(db(), wsNow()).pct === 0);
+
+    var row = Array.prototype.filter.call(doc().querySelectorAll(".tbl tbody tr"), function (r) { return r.textContent.indexOf(T1) >= 0; })[0];
+    setVal(row.querySelector("select.sel-inline"), "erledigt"); await sleep(wait);
+    check("A2-5b Aufgabe erledigt: Workstream 50 %", P.wsProgress(db(), wsNow()).pct === 50);
+    var p1 = P.iniProgress(db(), "INI-005");
+    check("A2-5c Fortschritt der Initiative ändert sich", p1 !== p0, p0 + " → " + p1);
+    await go("#/uebersicht");
+    var rowU = Array.prototype.filter.call(doc().querySelectorAll(".portfolio-row"), function (r) { return r.textContent.indexOf("Kundenfeedback in Echtzeit") >= 0; })[0];
+    check("A2-6 Übersicht zeigt den neuen Fortschritt", !!rowU && +rowU.querySelector("[role=progressbar]").getAttribute("aria-valuenow") === p1);
+
+    await go("#/initiative/INI-005/workstreams/" + wsNow().id); await sleep(200);
+    doc().querySelector(".head-r .btn.danger").click(); await sleep(wait + 200);
+    check("A2-7 Workstream löschen entfernt auch seine Aufgaben", !wsNow() && !db().aufgaben.some(function (a) { return a.titel === T1 || a.titel === T2; }));
+    check("A2-8 Fortschritt wie vorher", P.iniProgress(db(), "INI-005") === p0);
+  }
+
+  async function at03() {
+    var P = win().PMO, server = P.ctx.store.mode === "server", wait = server ? 700 : 250;
+    var db = function () { return P.ctx.db; };
+    var ws = db().workstreams.filter(function (w) { return w.initiativeId === "INI-005"; })[0];
+    var oldEnde = ws.ende, newEnde = "2027-09-30";
+    function barOf() { return doc().querySelector("a.g-bar[href$='/workstreams/" + ws.id + "']"); }
+    await go("#/initiative/INI-005/plan"); await sleep(150);
+    check("A3-1 Plan der Initiative zeigt den Workstream als Balken", !!barOf() && barOf().title.indexOf(P.formatTermin(oldEnde)) >= 0);
+    check("A3-2 Meilensteine als Marken im Plan", doc().querySelectorAll(".g-mk .mk").length >= 1);
+    await P.ctx.store.upsert("workstreams", Object.assign({}, ws, { ende: newEnde }), "Demo-Nutzer");
+    await sleep(wait); P.ctx.rerender(); await sleep(150);
+    check("A3-3 Initiativenplan zeigt die geänderte Zeit", !!barOf() && barOf().title.indexOf(P.formatTermin(newEnde)) >= 0, barOf() && barOf().title);
+
+    await go("#/projektplan"); await sleep(150);
+    byText("button.chip", "Gantt").click(); await sleep(100);
+    check("A3-4 Übergreifender Plan standardmäßig eingeklappt", !barOf());
+    var iniRow = Array.prototype.filter.call(doc().querySelectorAll(".g-ini"), function (r) { return r.textContent.indexOf("Kundenfeedback in Echtzeit") >= 0; })[0];
+    iniRow.querySelector(".g-tog").click(); await sleep(150);
+    check("A3-5 Aufklappen zeigt den Workstream mit der geänderten Zeit (ohne zweite Pflege)", !!barOf() && barOf().title.indexOf(P.formatTermin(newEnde)) >= 0);
+    var n0 = doc().querySelectorAll(".g-ini").length;
+    setVal(doc().getElementById("fl-resp"), ws.verantwortlich); await sleep(150);
+    var n1 = doc().querySelectorAll(".g-ini").length;
+    check("A3-6 Filter „Verantwortlich“ schränkt Initiativen ein", n1 >= 1 && n1 <= n0, n0 + " → " + n1);
+    setVal(doc().getElementById("fl-resp"), ""); await sleep(100);
+    await P.ctx.store.upsert("workstreams", Object.assign({}, db().workstreams.filter(function (w) { return w.id === ws.id; })[0], { ende: oldEnde }), "Demo-Nutzer");
+    await sleep(wait); P.ctx.rerender(); await sleep(150);
+    check("A3-7 Zurückgesetzt, Plan folgt", !!barOf() && barOf().title.indexOf(P.formatTermin(oldEnde)) >= 0);
+  }
+
+  async function at04() {
+    var P = win().PMO, server = P.ctx.store.mode === "server", wait = server ? 700 : 250, cfg = P.ctx.db.stammwerte;
+    var db = function () { return P.ctx.db; };
+    check("A4-1 Soll-Fortschritt rechnet (Jahresmitte ≈ 50 %)", P.sollPct("2026-01-01", "2026-12-31", new (win().Date)(2026, 6, 2)) === 50);
+    check("A4-2 Ampel-Vorschlag aus Abweichung", P.fortschrittAmpel(-5, cfg) === "im-plan" && P.fortschrittAmpel(-15, cfg) === "beobachten" && P.fortschrittAmpel(-30, cfg) === "kritisch" && P.fortschrittAmpel(null, cfg) === null);
+    await go("#/initiative/INI-003/plan"); await sleep(200);
+    check("A4-3 verschobener Meilenstein zeigt Trend in Tagen", !!doc().querySelector(".pill.shift.late") && /^\+\d+ Tage/.test(doc().querySelector(".pill.shift.late").textContent));
+    await go("#/initiative/INI-003"); await sleep(200);
+    check("A4-4 Überblick zeigt Soll und Ampeln", doc().querySelector(".tabpanel").textContent.indexOf("Soll") >= 0 && doc().querySelectorAll(".tabpanel .amp").length === 4);
+    await go("#/uebersicht"); await sleep(150);
+    check("A4-5 Übersicht zeigt Ampeln je Initiative", doc().querySelectorAll(".portfolio-row .amp").length === 20);
+
+    var saved = await P.ctx.store.upsert("meilensteine", { initiativeId: "INI-005", workstreamId: "", titel: "AT Trend", beschreibung: "", termin: "2027-01", phase: 1, status: "offen", managementRelevant: false }, "Demo-Nutzer");
+    await sleep(wait); if (server) await P.ctx.reload();
+    var rec = function () { return db().meilensteine.filter(function (m) { return m.titel === "AT Trend"; })[0]; };
+    check("A4-6 neuer Meilenstein bekommt Basistermin", !!rec() && rec().terminBasis === "2027-01" && P.msShift(rec()) === 0);
+    await P.ctx.store.upsert("meilensteine", Object.assign({}, rec(), { termin: "2027-03" }), "Demo-Nutzer"); await sleep(wait); if (server) await P.ctx.reload();
+    check("A4-7 Verschiebung wird abgeleitet, Basis bleibt", rec().terminBasis === "2027-01" && P.msShift(rec()) === 59, String(P.msShift(rec())));
+    var a = P.ampeln(db(), db().initiativen.filter(function (i) { return i.id === "INI-005"; })[0], cfg);
+    check("A4-8 Zeit-Ampel reagiert auf Verschiebung ≥ 14 Tage", a.zeit !== "im-plan" && a.verschiebung >= 59, a.zeit);
+    if (server) { var r = await win().fetch("api/meilensteine/" + rec().id, { method: "DELETE", headers: { "X-PMO-User": "Demo-Nutzer" } }); check("A4-9 Aufräumen (Server)", r.status === 204); }
+    else { await P.ctx.store.remove("meilensteine", rec().id, "Demo-Nutzer"); check("A4-9 Aufräumen", !rec()); }
+  }
+
+  async function at05() {
+    var P = win().PMO, server = P.ctx.store.mode === "server", wait = server ? 700 : 250, cfg = P.ctx.db.stammwerte, T = "AT Risiko";
+    win().confirm = function () { return true; };
+    var db = function () { return P.ctx.db; };
+    var rec = function () { return (db().risiken || []).filter(function (r) { return r.titel === T; })[0]; };
+    var ini = function () { return db().initiativen.filter(function (i) { return i.id === "INI-005"; })[0]; };
+    var max0 = P.riskSummary(db(), "INI-005", cfg).max;
+    await go("#/initiative/INI-005/risiken"); await sleep(200);
+    check("A5-1 Matrix je Initiative, 25 Felder", doc().querySelectorAll("table.rm tbody td").length === 25);
+    byText("button", "Risiko anlegen").click(); await sleep(100);
+    var f = doc().querySelector("form[aria-label='Risiko anlegen']");
+    f.querySelector("button[type=submit]").click(); await sleep(100);
+    check("A5-2 Pflichtfelder werden geprüft", doc().querySelectorAll("form .has-err").length >= 4);
+    setVal(f.querySelector("[data-key=titel]"), T);
+    setVal(f.querySelector("[data-key=kategorie]"), "Technik");
+    setVal(f.querySelector("[data-key=wahrscheinlichkeit]"), "4");
+    setVal(f.querySelector("[data-key=auswirkung]"), "5");
+    f.querySelector("button[type=submit]").click(); await sleep(wait + 200);
+    check("A5-3 Risiko gespeichert, Score 20 abgeleitet", !!rec() && P.riskScore(rec()) === 20 && rec().score === undefined);
+    var cell = Array.prototype.filter.call(doc().querySelectorAll("table.rm tbody td"), function (td) { return /Wahrscheinlichkeit 4, Auswirkung 5/.test(td.getAttribute("aria-label")); })[0];
+    check("A5-4 Matrix zeigt das Risiko im Feld W4 × A5", !!cell && cell.querySelector(".rm-dot") && cell.getAttribute("aria-label").indexOf("Stufe Hoch") > 0);
+    check("A5-5 Register zeigt Score und Stufe", doc().querySelector("#r-" + rec().id).textContent.indexOf("Hoch (20)") >= 0);
+    await go("#/initiative/INI-005"); await sleep(200);
+    check("A5-6 Überblick: Top-Risiken zeigt es", doc().querySelector(".tabpanel").textContent.indexOf(T) >= 0);
+    await go("#/uebersicht"); await sleep(150);
+    var row = Array.prototype.filter.call(doc().querySelectorAll(".portfolio-row"), function (r) { return r.textContent.indexOf("Kundenfeedback in Echtzeit") >= 0; })[0];
+    check("A5-7 Übersicht zeigt höchsten Score 20 (vorher " + max0 + ")", !!row && row.textContent.indexOf("Höchster Score 20") >= 0);
+    check("A5-8 Keine übergreifende Risikomatrix", !doc().querySelector("table.rm"));
+    await P.ctx.store.upsert("risiken", Object.assign({}, rec(), { status: "geschlossen" }), "Demo-Nutzer"); await sleep(wait); if (server) await P.ctx.reload();
+    check("A5-9 Geschlossenes Risiko zählt nicht mehr", P.riskSummary(db(), "INI-005", cfg).max === max0);
+    if (server) { var r = await win().fetch("api/risiken/" + rec().id, { method: "DELETE", headers: { "X-PMO-User": "Demo-Nutzer" } }); check("A5-10 Aufräumen (Server)", r.status === 204); }
+    else { await P.ctx.store.remove("risiken", rec().id, "Demo-Nutzer"); check("A5-10 Aufräumen", !rec()); }
+  }
+
+  async function at06() {
+    var P = win().PMO, server = P.ctx.store.mode === "server", wait = server ? 800 : 300, cfg = P.ctx.db.stammwerte;
+    var db = function () { return P.ctx.db; };
+    var ini = function () { return db().initiativen.filter(function (i) { return i.id === "INI-004"; })[0]; };
+    var calc = function () { return P.budgetCalc(db(), ini(), cfg); };
+    var c0 = calc();
+    function inp(m, k) { return doc().querySelector("input[data-m='" + m + "'][data-k=" + k + "]"); }
+    function save() { doc().querySelector("form[aria-label='Monatswerte erfassen'] button[type=submit]").click(); return sleep(wait); }
+    await go("#/initiative/INI-004/budget"); await sleep(250);
+    check("A6-1 Kacheln und Burn-Kurve sind da", doc().querySelectorAll(".tiles .tile").length === 5 && !!doc().querySelector("svg.burn") && !!c0 && c0.lastIst === "2026-11", c0 && c0.lastIst);
+    setVal(inp("2026-12", "ist"), "-5"); await save();
+    check("A6-2 negativer Betrag wird abgewiesen", inp("2026-12", "ist").classList.contains("bad") && calc().istSum === c0.istSum);
+    setVal(inp("2026-12", "ist"), "21000"); await save();
+    var c1 = calc();
+    check("A6-3 Monatswert erfasst: Ist kumuliert steigt um 21.000 €", c1.istSum === c0.istSum + 21000 && c1.lastIst === "2026-12", c0.istSum + " → " + c1.istSum);
+    check("A6-4 Verbrauch, Burn-Rate und Reichweite rechnen neu", c1.verbrauch > c0.verbrauch && c1.burn !== c0.burn && c1.reichweite !== c0.reichweite, c0.verbrauch + " % → " + c1.verbrauch + " %");
+    check("A6-5 Anzeige folgt (Kachel Verbraucht)", doc().querySelector(".tiles").textContent.indexOf(P.eur(c1.istSum)) >= 0);
+    await go("#/initiative/INI-004"); await sleep(200);
+    check("A6-6 Überblick: Budgetkarte zeigt den neuen Stand", doc().querySelector(".tabpanel").textContent.indexOf(P.eur(c1.istSum)) >= 0);
+    await go("#/uebersicht"); await sleep(200);
+    var row = Array.prototype.filter.call(doc().querySelectorAll(".portfolio-row"), function (r) { return r.textContent.indexOf(ini().titel) >= 0; })[0];
+    check("A6-7 Übersicht zeigt Budget in %", !!row && row.textContent.indexOf("Budget " + c1.verbrauch + " % verbraucht") >= 0);
+    await go("#/initiative/INI-004/budget"); await sleep(250);
+    setVal(inp("2026-12", "ist"), ""); await save();
+    check("A6-8 Zurückgesetzt: Werte wie vorher", calc().istSum === c0.istSum && calc().lastIst === c0.lastIst);
+  }
+
+  async function at07() {
+    var P = win().PMO, server = P.ctx.store.mode === "server", wait = server ? 800 : 300;
+    var db = function () { return P.ctx.db; };
+    var z = function () { return db().kpizuordnungen.filter(function (x) { return x.initiativeId === "INI-001" && x.kpiId === "KPI-001"; })[0]; };
+    var calc = function () { return P.kpiCalc(db(), z()); };
+    var c0 = calc();
+    function form() { return doc().querySelector("form[aria-label='Messwert erfassen: Kundenzufriedenheit (NPS)']"); }
+    async function messen(monat, wert) { setVal(form().querySelector("[data-key=monat]"), monat); setVal(form().querySelector("[data-key=wert]"), wert); form().querySelector("button[type=submit]").click(); await sleep(wait); }
+    await go("#/initiative/INI-001/kpis"); await sleep(250);
+    check("A7-1 KPI-Karten und Verlauf sind da", doc().querySelectorAll(".kpi-card").length === 2 && !!doc().querySelector("svg.kpi-chart") && c0.ist === 37 && c0.pct === 47, "Ist " + c0.ist + ", " + c0.pct + " %");
+    var n0 = db().kpiwerte.length;
+    await messen("2026-12", "");
+    check("A7-2 leerer Messwert wird abgewiesen", db().kpiwerte.length === n0 && form().querySelector(".has-err") !== null);
+    await messen("2026-12", "42");
+    var c1 = calc();
+    check("A7-3 Messwert erfasst: Ist 42, Zielerreichung 80 %, Trend besser", c1.ist === 42 && c1.pct === 80 && c1.trend === 1 && db().kpiwerte.length === n0 + 1, c1.ist + ", " + c1.pct + " %");
+    check("A7-4 Anzeige folgt (Karte, Abstand zum Ziel)", doc().querySelector("#kpi-KPI-001").textContent.indexOf("42") >= 0 && doc().querySelector("#kpi-KPI-001").textContent.indexOf("Abstand zum Ziel") >= 0);
+    await messen("2026-12", "44");
+    check("A7-5 gleicher Monat ersetzt den Wert", db().kpiwerte.length === n0 + 1 && calc().ist === 44);
+    await messen("2027-01", "46");
+    check("A7-6 Ziel überschritten: Ziel erreicht", calc().erreicht === true && doc().querySelector("#kpi-KPI-001").textContent.indexOf("Ziel erreicht") >= 0);
+    await go("#/initiative/INI-001"); await sleep(250);
+    check("A7-7 Überblick zeigt die KPI mit neuem Ist", doc().querySelector(".tabpanel").textContent.indexOf("Ist 46") >= 0);
+    await go("#/initiative/INI-001/kpis"); await sleep(250);
+    byText("button", "KPI zuordnen").click(); await sleep(150);
+    var opts = doc().querySelectorAll("form[aria-label='KPI zuordnen'] select option").length;
+    check("A7-8 Zuordnung bietet nur noch nicht zugeordnete KPIs an", opts === db().kpis.length - 2 + 1, opts + " Optionen");
+    byText("button", "Abbrechen").click(); await sleep(100);
+    var ids = db().kpiwerte.filter(function (w) { return w.initiativeId === "INI-001" && w.kpiId === "KPI-001" && w.monat >= "2026-12"; }).map(function (w) { return w.id; });
+    for (var i = 0; i < ids.length; i++) await P.ctx.store.remove("kpiwerte", ids[i], "Demo-Nutzer");
+    await P.ctx.reload();
+    check("A7-9 Aufgeräumt: Werte wie vorher", calc().ist === c0.ist && db().kpiwerte.length === n0);
+  }
+
+  async function at08() {
+    var P = win().PMO, server = P.ctx.store.mode === "server", wait = server ? 800 : 300;
+    var db = function () { return P.ctx.db; };
+    var tile = function (t) { return Array.prototype.filter.call(doc().querySelectorAll(".tiles .tile"), function (e) { return e.textContent.indexOf(t) >= 0; })[0]; };
+    function submit(sel) { doc().querySelector(sel + " button[type=submit]").click(); return sleep(wait); }
+    var sb0 = db().statusberichte.length, en0 = db().entscheidungen.length;
+    await go("#/uebersicht"); await sleep(250);
+    var open0 = +tile("Offene Entscheidungen").querySelector(".tile-n").textContent;
+    await go("#/initiative/INI-005/verlauf"); await sleep(250);
+    check("A8-1 Pflegehinweis: noch kein Statusbericht", doc().querySelector(".pflege").textContent.indexOf("Noch kein Statusbericht") >= 0);
+    byText("button", "Statusbericht schreiben").click(); await sleep(150);
+    await submit("form[aria-label='Statusbericht schreiben']");
+    check("A8-2 leere Zusammenfassung wird abgewiesen", db().statusberichte.length === sb0 && !!doc().querySelector("form[aria-label='Statusbericht schreiben'] .has-err"));
+    setVal(doc().querySelector("form[aria-label='Statusbericht schreiben'] [data-key=zusammenfassung]"), "AT-Testbericht"); await submit("form[aria-label='Statusbericht schreiben']");
+    var heute = P.dayKey(P.today());
+    check("A8-3 Statusbericht gespeichert und im Verlauf sichtbar", db().statusberichte.length === sb0 + 1 && doc().querySelector(".timeline").textContent.indexOf("AT-Testbericht") >= 0);
+    check("A8-4 Pflegehinweis zum Bericht verschwindet", doc().querySelector(".pflege") === null || doc().querySelector(".pflege").textContent.indexOf("Statusbericht") < 0);
+    await go("#/initiative/INI-005"); await sleep(250);
+    check("A8-5 Überblick zeigt den letzten Statusbericht", doc().querySelector(".tabpanel").textContent.indexOf("AT-Testbericht") >= 0);
+    await go("#/uebersicht"); await sleep(250);
+    var row = Array.prototype.filter.call(doc().querySelectorAll(".portfolio-row"), function (r) { return r.textContent.indexOf(P.ctx.db.initiativen.filter(function (i) { return i.id === "INI-005"; })[0].titel) >= 0; })[0];
+    check("A8-6 Übersicht zeigt das Datum des Statusberichts", !!row && row.textContent.indexOf("Statusbericht: " + P.formatTermin(heute)) >= 0);
+    await go("#/initiative/INI-005/verlauf"); await sleep(250);
+    byText("button", "Entscheidung anlegen").click(); await sleep(150);
+    await submit("form[aria-label='Entscheidung anlegen']");
+    check("A8-7 Entscheidung ohne Titel wird abgewiesen", db().entscheidungen.length === en0);
+    var ef = "form[aria-label='Entscheidung anlegen']";
+    setVal(doc().querySelector(ef + " [data-key=titel]"), "AT-Entscheidung"); setVal(doc().querySelector(ef + " [data-key=bis]"), "2020-01-01"); await submit(ef);
+    check("A8-8 Entscheidung angelegt, überfällig markiert", db().entscheidungen.length === en0 + 1 && doc().querySelector(".tabpanel").textContent.indexOf("überfällig") >= 0);
+    await go("#/entscheidungen"); await sleep(250);
+    check("A8-9 Liste über alle Initiativen zeigt sie", doc().querySelector("main").textContent.indexOf("AT-Entscheidung") >= 0);
+    await go("#/uebersicht"); await sleep(250);
+    check("A8-10 Kachel Offene Entscheidungen zählt mit", +tile("Offene Entscheidungen").querySelector(".tile-n").textContent === open0 + 1);
+    check("A8-11 Prüfung: entschieden braucht Ergebnis, keine Abhängigkeit auf sich selbst", !!P.validateEntscheidung({ titel: "x", status: "entschieden", ergebnis: "" }).ergebnis && !!P.validateAbhaengigkeit({ initiativeId: "INI-001", aufInitiativeId: "INI-001", titel: "x" }, db()).aufInitiativeId);
+    var sbs = db().statusberichte.filter(function (b) { return b.zusammenfassung === "AT-Testbericht"; }), ens = db().entscheidungen.filter(function (e) { return e.titel === "AT-Entscheidung"; });
+    for (var i = 0; i < sbs.length; i++) await P.ctx.store.remove("statusberichte", sbs[i].id, "Demo-Nutzer");
+    for (var j = 0; j < ens.length; j++) await P.ctx.store.remove("entscheidungen", ens[j].id, "Demo-Nutzer");
+    await P.ctx.reload();
+    check("A8-12 Aufgeräumt", db().statusberichte.length === sb0 && db().entscheidungen.length === en0);
+  }
+
+  async function atExport() {
+    var P = win().PMO;
+    /* Export */
+    var t = P.csvText(["A", "B"], [["x;y", 1.5], ["=SUMME(1)", true], ["-5", null]]);
+    check("AX-1 CSV: Semikolon, Dezimalkomma, Anführung, Formelschutz", t === "A;B\r\n\"x;y\";1,5\r\n'=SUMME(1);ja\r\n-5;\r\n", JSON.stringify(t));
+    await go("#/uebersicht"); await sleep(250);
+    check("AX-2 Übersicht hat CSV-Export und Drucken", !!doc().querySelector("button[data-export=portfolio]") && !!byText("button", "Drucken"));
+    /* Gespeicherte Sicht */
+    var chips = doc().querySelectorAll(".chips .chip"), second = chips[1];
+    second.click(); await sleep(150);
+    var saved = P.sicht.get("hf", "");
+    check("AX-3 Handlungsfeld-Filter wird als Sicht gespeichert", saved !== "" && saved === second.textContent.trim(), saved);
+    await go("#/initiativen"); await go("#/uebersicht"); await sleep(250);
+    check("AX-4 Sicht bleibt nach Seitenwechsel", doc().querySelector(".chips .chip[aria-pressed=true]").textContent.trim() === saved);
+    byText(".chips .chip", "Alle").click(); await sleep(150);
+    check("AX-5 „Alle“ setzt die Sicht zurück", P.sicht.get("hf", "x") === "");
+    /* Druck: Stylesheet enthält Druckregeln */
+    var hasPrint = false; try { Array.prototype.forEach.call(doc().styleSheets, function (ss) { Array.prototype.forEach.call(ss.cssRules, function (r) { if (r.type === 4 && /print/.test(r.conditionText || r.media.mediaText)) hasPrint = true; }); }); } catch (e) {}
+    check("AX-6 Druckregeln vorhanden", hasPrint);
+  }
+
+
+  /* AT-09 Jira-Import: CSV mit 5 Tickets, dann noch einmal mit 2 geänderten Status */
+  async function at09() {
+    var P = win().PMO, db = function () { return P.ctx.db; };
+    win().confirm = function () { return true; };
+    var head = "Issue key,Summary,Status,Assignee,Due date,Epic Link\r\n";
+    var rows1 = ["ATJ-1,Erste Aufgabe,To Do,Anna,2027-03-01,Epic A", "ATJ-2,\"Zweite, mit Komma\",In Progress,Ben,18/Feb/27,Epic A", "ATJ-3,Dritte Aufgabe,To Do,Anna,,Epic B", "ATJ-4,Vierte Aufgabe,Blocked,Cem,01.04.2027,Epic B", "ATJ-5,Fünfte Aufgabe,Done,Dora,2027-01-15,Epic B"];
+    var csv1 = "﻿" + head + rows1.join("\r\n") + "\r\n";
+    var csv2 = "﻿" + head + rows1.join("\r\n").replace("ATJ-1,Erste Aufgabe,To Do", "ATJ-1,Erste Aufgabe,Done").replace("ATJ-3,Dritte Aufgabe,To Do", "ATJ-3,Dritte Aufgabe,In Progress") + "\r\n";
+    async function pick(text, name) {
+      var inp = doc().getElementById("jira-file"), dt = new (win().DataTransfer)();
+      dt.items.add(new (win().File)([text], name, { type: "text/csv" }));
+      inp.files = dt.files; inp.dispatchEvent(new (win().Event)("change", { bubbles: true }));
+      await waitFor(function () { return doc().getElementById("jira-sp-key"); }, "Spaltenzuordnung");
+      await sleep(80);
+    }
+    function pickVal(id, v) { var el = doc().getElementById(id); el.value = v; el.dispatchEvent(new (win().Event)("change", { bubbles: true })); return sleep(100); }
+    var ws = P.workstreamsOf(db(), "INI-001"), wsA = ws[0].id, wsB = ws[1].id;
+    var before = db().aufgaben.length;
+
+    await go("#/initiative/INI-001/workstreams"); await sleep(250);
+    byText("button", "Jira-CSV importieren").click(); await sleep(100);
+    await pick(csv1, "jira1.csv");
+    check("J1 Spalten werden erkannt (Schlüssel, Zusammenfassung, Status, Epic)", doc().getElementById("jira-sp-key").value === "Issue key" && doc().getElementById("jira-sp-summary").value === "Summary" && doc().getElementById("jira-sp-group").value === "Epic Link" && doc().getElementById("jira-sp-status").value === "Status");
+    check("J2 Vorschau vor der Zuordnung: 5 nicht zuordenbar, nichts geschrieben", doc().querySelector(".jira-count").textContent.indexOf("0 neu") === 0 && doc().querySelector(".jira-count").textContent.indexOf("5 nicht zuordenbar") > 0 && db().aufgaben.length === before);
+    await pickVal("jira-ws-0", wsA); await pickVal("jira-ws-1", wsB);
+    await pickVal("jira-basis", "https://jira.example.invalid/browse");
+    check("J3 Vorschau: 5 neu", doc().querySelector(".jira-count").textContent.indexOf("5 neu · 0 geändert · 0 unverändert · 0 nicht zuordenbar") === 0, doc().querySelector(".jira-count").textContent);
+    check("J4 Jira-Status wird vorbelegt (Done → erledigt, Blocked → blockiert)", doc().getElementById("jira-st-0") && Array.prototype.some.call(doc().querySelectorAll("[id^=jira-st-]"), function (e) { return e.value === "erledigt"; }) && Array.prototype.some.call(doc().querySelectorAll("[id^=jira-st-]"), function (e) { return e.value === "blockiert"; }));
+    doc().getElementById("jira-go").click(); await sleep(300);
+    var jt = db().aufgaben.filter(function (a) { return /^ATJ-/.test(a.jiraKey); });
+    check("J5 5 Aufgaben im richtigen Workstream, quelle jira", jt.length === 5 && jt.every(function (a) { return a.quelle === "jira"; }) && jt.filter(function (a) { return a.workstreamId === wsA; }).length === 2 && jt.filter(function (a) { return a.workstreamId === wsB; }).length === 3);
+    var t2 = jt.filter(function (a) { return a.jiraKey === "ATJ-2"; })[0], t4 = jt.filter(function (a) { return a.jiraKey === "ATJ-4"; })[0];
+    check("J6 Felder übernommen (Komma im Titel, Datum 18/Feb/27, Status, Link)", t2 && t2.titel === "Zweite, mit Komma" && t2.faellig === "2027-02-18" && t2.status === "in-arbeit" && t2.jiraUrl === "https://jira.example.invalid/browse/ATJ-2" && t4.status === "blockiert" && t4.faellig === "2027-04-01");
+    await go("#/initiative/INI-001/workstreams/" + wsA); await sleep(250);
+    var rowsUi = Array.prototype.filter.call(doc().querySelectorAll("main tbody tr"), function (tr) { return tr.textContent.indexOf("ATJ-1") >= 0; });
+    check("J7 Importierte Aufgabe ist in der Oberfläche schreibgeschützt", rowsUi.length === 1 && !rowsUi[0].querySelector("select") && !Array.prototype.some.call(rowsUi[0].querySelectorAll("button"), function (b) { return /bearbeiten/.test(b.textContent); }) && rowsUi[0].textContent.indexOf("Schreibgeschützt") >= 0);
+    var rej = null; try { await P.ctx.store.upsert("aufgaben", Object.assign({}, jt[0], { status: "erledigt" }), "Test"); } catch (e) { rej = e; }
+    check("J8 Auch der Speicher weist Änderungen an Jira-Aufgaben ab", !!rej && /schreibgesch/.test(rej.message) && db().aufgaben.filter(function (a) { return a.id === jt[0].id; })[0].status === jt[0].status, rej && rej.message);
+    var logBefore = db().protokoll.length;
+
+    await go("#/initiative/INI-001/workstreams"); await sleep(250);
+    byText("button", "Jira-CSV importieren").click(); await sleep(100);
+    await pick(csv2, "jira2.csv");
+    check("J9 Zuordnung wird gemerkt (Epic → Workstream, Basisadresse)", doc().getElementById("jira-ws-0").value === wsA && doc().getElementById("jira-ws-1").value === wsB && doc().getElementById("jira-basis").value === "https://jira.example.invalid/browse");
+    check("J10 Vorschau: 2 geändert, 3 unverändert", doc().querySelector(".jira-count").textContent.indexOf("0 neu · 2 geändert · 3 unverändert · 0 nicht zuordenbar") === 0, doc().querySelector(".jira-count").textContent);
+    doc().getElementById("jira-go").click(); await sleep(300);
+    var jt2 = db().aufgaben.filter(function (a) { return /^ATJ-/.test(a.jiraKey); });
+    check("J11 Keine Dubletten, 2 Aufgaben aktualisiert", jt2.length === 5 && db().aufgaben.length === before + 5 && jt2.filter(function (a) { return a.jiraKey === "ATJ-1"; })[0].status === "erledigt" && jt2.filter(function (a) { return a.jiraKey === "ATJ-3"; })[0].status === "in-arbeit" && jt2.filter(function (a) { return a.jiraKey === "ATJ-2"; })[0].version === 1);
+    var neu = db().protokoll.slice(logBefore).filter(function (p) { return p.feld === "status"; });
+    check("J12 Protokoll vollständig: genau 2 Statusänderungen", neu.length === 2 && db().protokoll.slice(logBefore).length === 2, JSON.stringify(neu.map(function (p) { return p.alt + ">" + p.neu; })));
+    var d0 = db().aufgaben.length;
+    await go("#/initiative/INI-001/workstreams"); await sleep(200);
+    byText("button", "Jira-CSV importieren").click(); await sleep(100);
+    await pick("Issue key;Summary\nbad key;Nur Text\n", "kaputt.csv");
+    check("J13 Zeile mit ungültigem Schlüssel wird nicht übernommen", doc().querySelector(".jira-count").textContent.indexOf("1 nicht zuordenbar") > 0 && !doc().getElementById("jira-go") || doc().getElementById("jira-go").disabled);
+    byText("button", "Abbrechen").click(); await sleep(100);
+    check("J14 Abbrechen schreibt nichts", db().aufgaben.length === d0);
+  }
+
+  /* AT-11 in der HTML-Datei: Vorschau „Ansicht als“ */
+  async function at11demo() {
+    var P = win().PMO, db = function () { return P.ctx.db; }, full = function () { return P.ctx.store.full; };
+    function als(k) { var s = doc().getElementById("ansicht-als"); s.value = k; s.dispatchEvent(new (win().Event)("change", { bubbles: true })); return sleep(250); }
+    function tabs() { return Array.prototype.map.call(doc().querySelectorAll("#tabs a"), function (a) { return a.textContent; }); }
+    function sub() { return Array.prototype.map.call(doc().querySelectorAll(".subtabs a"), function (a) { return a.textContent; }); }
+    function stand() { return doc().getElementById("stand").textContent; }
+    check("A11-1 Standard: „Demo: alle Rechte“ in der Kopfzeile, Umschalter „Ansicht als“", stand().indexOf("Demo: alle Rechte") >= 0 && !!doc().getElementById("ansicht-als") && tabs().indexOf("Berechtigungen") >= 0);
+    await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-2 Alle Rechte: Reiter Budget vorhanden", sub().indexOf("Budget") >= 0);
+
+    await als("lesend.test"); await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-3 Lesend ohne Budget: Rolle in der Kopfzeile, kein Reiter Budget, keine Berechtigungen", stand().indexOf("(Lesend)") >= 0 && sub().indexOf("Budget") < 0 && tabs().indexOf("Berechtigungen") < 0, stand());
+    check("A11-4 Keine Budgetzahl in den Daten der Ansicht", db().budgets.length === 0 && db().budgetwerte.length === 0 && full().budgets.length === 5);
+    check("A11-5 Überblick ohne Karte Budget, Ampel „nicht sichtbar“", doc().querySelector("main").textContent.indexOf("nicht sichtbar") >= 0 && !Array.prototype.some.call(doc().querySelectorAll("main h3"), function (e) { return e.textContent === "Budget"; }));
+    await go("#/initiative/INI-001/plan"); await sleep(250);
+    check("A11-6 Lesend: keine Formulare und Änderungsknöpfe, Hinweis „Nur lesen“", !doc().querySelector("main form") && !byText("button", "Meilenstein anlegen") && doc().querySelector("main").textContent.indexOf("Nur lesen") >= 0);
+    await go("#/initiative/INI-001/budget"); await sleep(250);
+    check("A11-7 Budget-Adresse: „nicht sichtbar“, keine Kurve", doc().querySelector("main").textContent.indexOf("nicht sichtbar") >= 0 && !doc().querySelector("svg.burn"));
+    await go("#/uebersicht"); await sleep(250);
+    check("A11-8 Übersicht: keine Budgetkachel, keine Budget-Prozentzahl", doc().querySelector(".tiles").textContent.indexOf("Budget verbraucht") < 0 && doc().querySelector(".portfolio-row").textContent.indexOf("verbraucht") < 0 && doc().querySelector(".portfolio-row").textContent.indexOf("nicht sichtbar") >= 0);
+    var cap = null; var orig = P.csvDownload; P.csvDownload = function (n, hd, rows) { cap = { n: n, hd: hd, rows: rows }; };
+    doc().querySelector("button[data-export=portfolio]").click(); P.csvDownload = orig; await sleep(50);
+    check("A11-9 CSV ohne Budgetspalten", !!cap && !cap.hd.some(function (x) { return /Budget/.test(x); }), cap && cap.hd.join("|"));
+    var rej = null; try { await P.ctx.store.upsert("meilensteine", { initiativeId: "INI-001", titel: "AT-Recht", beschreibung: "", termin: "2027-01", phase: 5, status: "offen", managementRelevant: false }, "Test"); } catch (e) { rej = e; }
+    check("A11-10 Lesend: Schreiben wird im Speicher abgewiesen", !!rej && /Lesend/.test(rej.message) && !full().meilensteine.some(function (m) { return m.titel === "AT-Recht"; }), rej && rej.message);
+
+    await als("pflege.test"); await go("#/initiative/INI-001/plan"); await sleep(250);
+    check("A11-11 Pflegend: eigene Initiative änderbar", !!byText("button", "Meilenstein anlegen") && doc().querySelector("main").textContent.indexOf("Nur lesen") < 0);
+    await go("#/initiative/INI-002/plan"); await sleep(250);
+    check("A11-12 Pflegend: fremde Initiative nur lesend", !byText("button", "Meilenstein anlegen") && doc().querySelector("main").textContent.indexOf("Nur lesen") >= 0);
+    rej = null; try { await P.ctx.store.upsert("meilensteine", { initiativeId: "INI-002", titel: "AT-Recht", beschreibung: "", termin: "2027-01", phase: 5, status: "offen", managementRelevant: false }, "Test"); } catch (e) { rej = e; }
+    check("A11-13 Pflegend: fremde Initiative im Speicher gesperrt", !!rej && /nicht zur Pflege/.test(rej.message), rej && rej.message);
+    await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-14 Pflegend ohne Budgetsicht: kein Reiter Budget", sub().indexOf("Budget") < 0);
+
+    await als("budget.test"); await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-15 Lesend mit Budgetsicht: Budget sichtbar", sub().indexOf("Budget") >= 0 && db().budgets.length === 5);
+
+    await als("");
+    var lp = full().personen.filter(function (p) { return p.kennung === "lesend.test"; })[0];
+    await P.ctx.store.upsert("personen", Object.assign({}, lp, { budgetSicht: true }), "Demo");
+    await als("lesend.test"); await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-16 PMO vergibt Budget-Kennzeichen: die Person sieht danach das Budget", sub().indexOf("Budget") >= 0 && db().budgets.length === 5);
+    await als("");
+    lp = full().personen.filter(function (p) { return p.kennung === "lesend.test"; })[0];
+    await P.ctx.store.upsert("personen", Object.assign({}, lp, { budgetSicht: false }), "Demo");
+    var r1 = null, r2 = null;
+    try { await P.ctx.store.remove("personen", "PER-001", "Demo"); } catch (e) { r1 = e; }
+    try { await P.ctx.store.upsert("personen", Object.assign({}, full().personen[0], { rolle: "lesend" }), "Demo"); } catch (e) { r2 = e; }
+    check("A11-17 Letzte PMO-Person lässt sich weder entfernen noch herabstufen", !!r1 && !!r2 && full().personen.some(function (p) { return p.id === "PER-001" && p.rolle === "pmo"; }), (r1 && r1.message) + " / " + (r2 && r2.message));
+    await go("#/berechtigungen"); await sleep(250);
+    check("A11-18 Seite Berechtigungen mit Hinweis „Vorschau“ und Personenliste", doc().querySelector("main").textContent.indexOf("In dieser Datei sind Rechte nicht geschützt") >= 0 && doc().querySelectorAll("main tbody tr").length === full().personen.length);
+  }
+
+  /* Barrierefreiheit (Stichprobe über alle Ansichten): Namen, Überschrift, Ids, Tabellenköpfe, Grafiken */
+  async function at10() {
+    var P = win().PMO, routes = ["#/uebersicht", "#/initiativen", "#/projektplan", "#/entscheidungen", "#/initiative/neu"];
+    ["", "/plan", "/workstreams", "/workstreams/WS-001", "/risiken", "/kpis", "/budget", "/verlauf"].forEach(function (t) { routes.push("#/initiative/INI-001" + t); });
+    var problems = [];
+    for (var i = 0; i < routes.length; i++) {
+      await go(routes[i]); await sleep(300);
+      var d = doc(), m = d.getElementById("main"), r = routes[i], p = [];
+      if (m.querySelectorAll("h1").length !== 1) p.push("h1 x" + m.querySelectorAll("h1").length);
+      Array.prototype.forEach.call(m.querySelectorAll("input:not([type=hidden]),select,textarea"), function (c) {
+        var ok = (c.labels && c.labels.length) || c.getAttribute("aria-label") || c.getAttribute("aria-labelledby");
+        if (!ok) p.push("Feld ohne Name: " + (c.getAttribute("data-key") || c.id || c.type));
+      });
+      Array.prototype.forEach.call(m.querySelectorAll("button,a[href]"), function (c) {
+        if (!(c.textContent.trim() || c.getAttribute("aria-label") || c.getAttribute("title"))) p.push("Schaltfläche/Link ohne Name: " + c.className);
+      });
+      var ids = {}; Array.prototype.forEach.call(d.querySelectorAll("[id]"), function (e) { if (ids[e.id]) p.push("doppelte Id " + e.id); ids[e.id] = 1; });
+      Array.prototype.forEach.call(m.querySelectorAll("table"), function (tb) { if (!tb.querySelector("th")) p.push("Tabelle ohne Kopf"); });
+      Array.prototype.forEach.call(m.querySelectorAll("svg"), function (sv) { if (!sv.getAttribute("aria-label") && sv.getAttribute("aria-hidden") !== "true") p.push("Grafik ohne Text"); });
+      Array.prototype.forEach.call(m.querySelectorAll("img"), function (im) { if (!im.hasAttribute("alt")) p.push("Bild ohne alt"); });
+      if (p.length) problems.push(r + ": " + p.slice(0, 4).join("; "));
+    }
+    check("A10 Barrierefreiheit: Namen, Überschrift, Ids, Tabellen, Grafiken in " + routes.length + " Ansichten", problems.length === 0, problems.join(" | "));
+  }
+
+  async function at11() {
+    var P = win().PMO, server = P.ctx.store.mode === "server", wait = server ? 800 : 300;
+    var db = function () { return P.ctx.db; };
+    if (!server) { await at11demo(); return; }
+    function als(k) { var i = doc().getElementById("user-name"); i.value = k; return P.ctx.reload().then(function () { return sleep(150); }); }
+    function api(method, path, body, k) { return win().fetch(path, { method: method, headers: { "Content-Type": "application/json", "X-PMO-User": encodeURIComponent(k) }, body: body ? JSON.stringify(body) : undefined }); }
+    function tabs() { return Array.prototype.map.call(doc().querySelectorAll("#tabs a"), function (a) { return a.textContent; }); }
+    function sub() { return Array.prototype.map.call(doc().querySelectorAll(".subtabs a"), function (a) { return a.textContent; }); }
+    function stand() { return doc().getElementById("stand").textContent; }
+    var ms = { initiativeId: "INI-002", titel: "AT-Recht", beschreibung: "", termin: "2027-01", phase: 5, status: "offen", managementRelevant: false };
+
+    await als("Demo-Nutzer"); await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-1 PMO: Rolle in der Kopfzeile, Reiter Budget und Seite Berechtigungen", stand().indexOf("(PMO)") >= 0 && sub().indexOf("Budget") >= 0 && tabs().indexOf("Berechtigungen") >= 0, stand());
+    await go("#/berechtigungen"); await sleep(250);
+    check("A11-2 Berechtigungen listet die Personen", doc().querySelectorAll("main tbody tr").length === db().personen.length && db().personen.length >= 4);
+
+    await als("lesend.test"); await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-3 Lesend: kein Budget in den Daten, kein Reiter Budget, keine Berechtigungen", db().budgets.length === 0 && db().budgetwerte.length === 0 && sub().indexOf("Budget") < 0 && tabs().indexOf("Berechtigungen") < 0 && stand().indexOf("(Lesend)") >= 0, stand());
+    await go("#/initiative/INI-001/plan"); await sleep(250);
+    check("A11-4 Lesend: Plan ohne Formulare und Änderungsknöpfe, Hinweis „Nur lesen“", !doc().querySelector("main form") && !byText("button", "Meilenstein anlegen") && !byText("a.btn", "Meilenstein anlegen") && doc().querySelector("main").textContent.indexOf("Nur lesen") >= 0);
+    await go("#/initiative/INI-001/budget"); await sleep(250);
+    check("A11-5 Lesend: Budget-Adresse zeigt „nicht sichtbar“", doc().querySelector("main").textContent.indexOf("nicht sichtbar") >= 0 && !doc().querySelector("svg.burn"));
+    await go("#/uebersicht"); await sleep(250);
+    check("A11-6 Übersicht: Budget-Ampel „nicht sichtbar“, keine Budgetkachel", doc().querySelector(".portfolio-row").textContent.indexOf("nicht sichtbar") >= 0 && doc().querySelector(".tiles").textContent.indexOf("Budget verbraucht") < 0);
+    var r1 = await api("POST", "api/meilensteine", ms, "lesend.test");
+    check("A11-7 Lesend: Schreiben wird vom Server mit 403 abgewiesen", r1.status === 403, r1.status);
+    var pr = await (await api("GET", "api/protokoll", null, "lesend.test")).text();
+    check("A11-8 Protokoll ohne Budgeteinträge", pr.indexOf("Budget") < 0);
+
+    await als("pflege.test"); await go("#/initiative/INI-001/plan"); await sleep(250);
+    check("A11-9 Pflegend: eigene Initiative änderbar", !!doc().querySelector("main button") && !!byText("button", "Meilenstein anlegen") && doc().querySelector("main").textContent.indexOf("Nur lesen") < 0);
+    await go("#/initiative/INI-002/plan"); await sleep(250);
+    check("A11-10 Pflegend: fremde Initiative nur lesend", !byText("button", "Meilenstein anlegen") && doc().querySelector("main").textContent.indexOf("Nur lesen") >= 0);
+    var r2 = await api("POST", "api/meilensteine", ms, "pflege.test");
+    check("A11-11 Pflegend: fremde Initiative vom Server gesperrt", r2.status === 403, r2.status);
+    var r3 = await api("POST", "api/budgetwerte", { initiativeId: "INI-001", titel: "x", monat: "2029-01", plan: 1, ist: null }, "pflege.test");
+    check("A11-12 Pflegend ohne Budgetsicht: Budget gesperrt", r3.status === 403, r3.status);
+
+    await als("budget.test"); await go("#/initiative/INI-001"); await sleep(250);
+    check("A11-13 Lesend mit Budgetsicht: Budget sichtbar, aber nicht änderbar", db().budgets.length === 5 && sub().indexOf("Budget") >= 0);
+    var r4 = await api("POST", "api/budgetwerte", { initiativeId: "INI-001", titel: "x", monat: "2029-01", plan: 1, ist: null }, "budget.test");
+    check("A11-14 … Schreiben gesperrt", r4.status === 403, r4.status);
+
+    await als("Demo-Nutzer");
+    var lp = db().personen.filter(function (p) { return p.kennung === "lesend.test"; })[0];
+    await P.ctx.store.upsert("personen", Object.assign({}, lp, { budgetSicht: true }), "Demo-Nutzer");
+    await als("lesend.test");
+    check("A11-15 PMO vergibt Budgetsicht: Person sieht danach das Budget", db().budgets.length === 5);
+    await als("Demo-Nutzer");
+    lp = db().personen.filter(function (p) { return p.kennung === "lesend.test"; })[0];
+    await P.ctx.store.upsert("personen", Object.assign({}, lp, { budgetSicht: false }), "Demo-Nutzer");
+    var r5 = await api("DELETE", "api/personen/PER-001", null, "Demo-Nutzer");
+    check("A11-16 Die letzte PMO-Person lässt sich nicht entfernen", r5.status === 422, r5.status);
+    doc().getElementById("user-name").value = "";
+    await P.ctx.reload();
+  }
+
+  run().then(function () { return at02(); }).then(function () { return at03(); }).then(function () { return at04(); }).then(function () { return at05(); }).then(function () { return at06(); }).then(function () { return at07(); }).then(function () { return at08(); }).then(function () { return atExport(); }).then(function () { return at09(); }).then(function () { return at10(); }).then(function () { return at11(); }).catch(function (e) { check("Lauf ohne Abbruch", false, e.message); }).then(function () {
+    document.getElementById("result").textContent = (fails ? "FEHLGESCHLAGEN: " + fails + " Prüfung(en)" : "BESTANDEN: alle Prüfungen") + " (" + log.children.length + " Prüfungen)";
+    document.title = fails ? "AT-01 FEHLER" : "AT-01 OK";
+  });
+})();
+</script></body></html>

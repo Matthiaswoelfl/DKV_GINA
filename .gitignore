@@ -1,0 +1,22 @@
+# Operative Projektdaten nicht versionieren
+data/local/*
+
+# Input: nur Anleitung und Log versionieren
+Input/**
+!Input/
+!Input/README.md
+!Input/INPUT-LOG.md
+
+# Gebaute Dateien
+dist/*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets und lokale Einstellungen
+.env
+config/*.local.*
+.claude/settings.local.json
