@@ -41,9 +41,9 @@ def build(stichtag: date) -> dict:
 
     # ---------- Initiativen ----------
     def ini(i, titel, status, grund, phase, pm, fertig):
-        return meta({"id": f"INI-{i:03d}", "titel": titel, "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung mit Alina.",
-                     "ziel": "[Dummy] Ziel folgt nach Abstimmung mit Alina.", "status": status, "statusBegruendung": grund, "phase": phase,
-                     "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung mit Alina.", "spoke": "N. N.", "projektmanager": pm,
+        return meta({"id": f"INI-{i:03d}", "titel": titel, "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung.",
+                     "ziel": "[Dummy] Ziel folgt nach Abstimmung.", "status": status, "statusBegruendung": grund, "phase": phase,
+                     "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung.", "spoke": "N. N.", "projektmanager": pm,
                      "bereiche": ["[Dummy] Bereich"], "abhaengigkeiten": "[Dummy] Abhängigkeiten folgen.", "fertigstellung": fertig, "aktiv": True})
 
     initiativen = [

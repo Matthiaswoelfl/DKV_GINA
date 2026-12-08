@@ -81,7 +81,7 @@
     }
   ],
   "schwellen": {
-    "_hinweis": "[ANNAHME] Schwellen für Ampel-Vorschläge, bis Alina sie bestätigt (D-05).",
+    "_hinweis": "[ANNAHME] Schwellen für Ampel-Vorschläge, bis sie bestätigt sind (D-05).",
     "fortschrittGelb": -10,
     "fortschrittRot": -25,
     "ueberfaelligGelb": 1,

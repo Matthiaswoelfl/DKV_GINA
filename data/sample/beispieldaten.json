@@ -5,12 +5,12 @@
   {
    "id": "INI-001",
    "titel": "A(I)PKV Rahmeninitiative",
-   "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung mit Alina.",
-   "ziel": "[Dummy] Ziel folgt nach Abstimmung mit Alina.",
+   "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung.",
+   "ziel": "[Dummy] Ziel folgt nach Abstimmung.",
    "status": "im-plan",
    "statusBegruendung": "",
    "phase": 3,
-   "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung mit Alina.",
+   "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung.",
    "spoke": "N. N.",
    "projektmanager": "Platzhalter PM 1",
    "bereiche": [
@@ -26,12 +26,12 @@
   {
    "id": "INI-002",
    "titel": "Stabilisierung Beitragsleistung",
-   "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung mit Alina.",
-   "ziel": "[Dummy] Ziel folgt nach Abstimmung mit Alina.",
+   "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung.",
+   "ziel": "[Dummy] Ziel folgt nach Abstimmung.",
    "status": "beobachten",
    "statusBegruendung": "[Dummy] Platzhalter für die Demo",
    "phase": 2,
-   "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung mit Alina.",
+   "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung.",
    "spoke": "N. N.",
    "projektmanager": "Platzhalter PM 2",
    "bereiche": [
