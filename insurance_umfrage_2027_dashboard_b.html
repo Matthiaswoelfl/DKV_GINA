@@ -85,6 +85,28 @@ main{padding-bottom:60px;min-width:0}
 .acc .at{font-size:1.2rem;font-weight:600;flex:1}
 .acc .am{font-size:.95rem;color:var(--ink2);white-space:nowrap}
 .acc .ab{padding:0 22px 22px}
+.acc.top{border-left:10px solid var(--orange)}
+.acc.top.qual{border-left-color:var(--brown)}
+.acc.top>summary .at{font-size:1.45rem}
+.acc .acc{background:var(--off);box-shadow:none}
+.kband.qual{border-left-color:#E7DED7}
+.kband .kb-q{font-size:1rem;font-style:italic;color:#F3ECE6;margin-bottom:10px;max-width:80ch}
+.th{border-top:1px solid var(--beige2)}
+.th>summary{display:flex;gap:16px;align-items:center;min-height:52px;cursor:pointer;list-style:none}
+.th>summary::-webkit-details-marker{display:none}
+.th .thn{flex:0 0 min(300px,34%);font-weight:600}
+.th>summary .bar{flex:1}
+.th[open]>summary{margin-bottom:8px}
+.th .val{white-space:normal}
+@media (max-width:700px){.th>summary{flex-wrap:wrap;gap:4px}.th .thn{flex:1 1 100%}.th>summary .bar{flex:1 1 100%}}
+.pc .lab{display:block;font-size:.8rem;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.pc.is-hidden{opacity:.45;border-top-style:dashed}
+.hidebtn{display:block;margin-top:8px;min-height:36px;padding:0 12px;border-radius:99px;border:2px solid var(--ink3);background:transparent;cursor:pointer;font-size:.8rem;font-weight:600}
+.isynth{background:var(--white);border-radius:var(--r-md);padding:14px 18px;margin-top:10px;border-left:6px solid var(--brown)}
+.isynth h4{font-size:1.05rem;margin-bottom:4px}
+.isynth .q{font-style:italic;color:var(--ink2);font-size:.95rem;margin-top:6px}
+.warnline{color:#9b1c00;font-weight:600}
+
 .acc .at{min-width:0}
 @media (max-width:700px){.acc>summary{flex-wrap:wrap;padding:12px 16px}.acc .am{white-space:normal;flex-basis:100%;padding-left:23px}.acc .ab{padding:0 14px 16px}}
 .acc .ab .sub{color:var(--ink2);font-size:.9rem;margin-bottom:12px}
@@ -92,6 +114,8 @@ main{padding-bottom:60px;min-width:0}
 .kband{margin-top:16px;background:var(--brown);color:#fff;border-radius:var(--r-lg);padding:20px 26px;border-left:10px solid var(--orange)}
 .kband .kb-l{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#F3ECE6}
 .kband .kb-t{font-size:1.45rem;font-weight:600;line-height:1.3;margin:6px 0 10px;max-width:70ch}
+.kband .kb-t,.vtitle,.stmt .tx,.acc .at{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:700px){.kband{padding:16px}.kband .kb-t{font-size:1.15rem}.vtitle{font-size:1.35rem}}
 .kband .kb-f{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .kband .kb-n{font-size:.9rem;color:#F3ECE6}
 .kband .mk{border-color:#F3ECE6;color:#fff}
@@ -278,6 +302,10 @@ footer p{font-size:.85rem;color:var(--ink2);max-width:80ch}
     <button class="chip" id="bCmp" type="button" aria-pressed="false">Vergleich A vs. B</button>
   </div>
   <p class="small" id="nInfo"></p>
+  <p class="small warnline" id="nWarn" hidden></p>
+  <hr class="no-pm">
+  <label class="small no-pm" style="display:flex;gap:8px;align-items:flex-start;min-height:44px"><input type="checkbox" id="chkHidden" style="width:22px;height:22px;flex:none"><span>Ausgeblendete Karten anzeigen (<span id="hidN">0</span>)</span></label>
+  <label class="small no-pm" style="display:flex;gap:8px;align-items:flex-start;min-height:44px"><input type="checkbox" id="chkNA" style="width:22px;height:22px;flex:none"><span>Texte ohne Aussage anzeigen („n.a.“ …)</span></label>
 </aside>
 <main id="main">
   <div id="bannerBox"></div>
@@ -336,8 +364,8 @@ var VIEWS=[
   {id:'import',t:'Import & Datenbasis'},{id:'over',t:'Auf einen Blick'},{id:'tb1',t:'Themenblock 1 · Zielbild'},
   {id:'leit',t:'Leitplanken'},{id:'tb2',t:'Themenblock 2 · Practice-Auftrag'},{id:'tb3',t:'Themenblock 3 · Formate'},
   {id:'mit',t:'Mitgaben'},{id:'sess',t:'Session-Ergebnisse'}];
-var THR_DEF={dirLow:2.5,dirHigh:5.5,sd:1.8,ends:30,roleMean:1.5,rolePct:30,roleMinN:2,cons:60,cont:40,home:30,fmt:30,smallN:5};
-var THR_LAB={dirLow:'Klare Richtung: Mittelwert ≤',dirHigh:'Klare Richtung: Mittelwert ≥',sd:'Gespaltenes Bild: Standardabweichung ≥',ends:'Gespaltenes Bild: beide Enden je ≥ (%)',roleMean:'Rollen-Unterschied: Mittelwert-Abstand ≥',rolePct:'Rollen-Unterschied: Anteils-Abstand ≥ (Prozentpunkte)',roleMinN:'Rollen-Unterschied: Rollen mit n ≥',cons:'Konsens: häufigste Rolle ≥ (%)',cont:'Strittig: häufigste Rolle < (%)',home:'Thema ohne Zuhause / Dopplung: Anteil ≥ (%)',fmt:'(reserviert)',smallN:'Hinweis „vorläufig“ bei n gesamt <'};
+var THR_DEF={dirLow:2.5,dirHigh:5.5,sd:1.8,ends:30,roleMean:1.5,rolePct:30,roleMinN:2,cons:60,cont:40,home:30,fmt:30,smallN:5,minRole:3};
+var THR_LAB={dirLow:'Klare Richtung: Mittelwert ≤',dirHigh:'Klare Richtung: Mittelwert ≥',sd:'Gespaltenes Bild: Standardabweichung ≥',ends:'Gespaltenes Bild: beide Enden je ≥ (%)',roleMean:'Rollen-Unterschied: Mittelwert-Abstand ≥',rolePct:'Rollen-Unterschied: Anteils-Abstand ≥ (Prozentpunkte)',roleMinN:'Rollen-Unterschied: Rollen mit n ≥',cons:'Konsens: häufigste Rolle ≥ (%)',cont:'Strittig: häufigste Rolle < (%)',home:'Thema ohne Zuhause / Dopplung: Anteil ≥ (%)',fmt:'(reserviert)',smallN:'Hinweis „vorläufig“ bei n gesamt <',minRole:'Rolle an Freitexten erst ab Antwortenden je Rolle ≥'};
 var SESS_KEY='ip2027_b_session_v1';
 
 /* ================= Helfer ================= */
@@ -359,13 +387,14 @@ function nBadge(n){return n===1?' <span class="basis">Einzelmeinung</span>':(n==
 function roleChip(r){return '<span class="who" style="background:'+RCOL[r]+';color:'+RTXT[r]+'">'+esc(r)+'</span>';}
 
 /* ================= Zustand ================= */
-var D={mode:'empty',resp:[],log:[]};   // mode: empty | real | demo
-var S={acc:{},view:'import',sel:[],byRole:false,compare:false,gA:['Partner'],gB:['Consultant'],pm:false,cardSel:[]};
+var D={mode:'empty',resp:[],log:[],qual:[],qualFile:'',qualMsg:''};
+var RN={};   // mode: empty | real | demo
+var S={showHidden:false,showNA:false,acc:{},view:'import',sel:[],byRole:false,compare:false,gA:['Partner'],gB:['Consultant'],pm:false,cardSel:[]};
 var P=loadSess();
 var MARKTXT={};   // id -> {text,view}
 var vcache=0;
 
-function defSess(){return {notes:{},marks:[],done:{},clusters:[],cards:{},auftrag:{},open:[],thr:JSON.parse(JSON.stringify(THR_DEF)),wallRole:false};}
+function defSess(){return {notes:{},marks:[],done:{},hidden:{},clusters:[],cards:{},auftrag:{},open:[],thr:JSON.parse(JSON.stringify(THR_DEF)),wallRole:false};}
 function loadSess(){
   var d=defSess();
   try{var r=localStorage.getItem(SESS_KEY);if(r){var o=JSON.parse(r);Object.keys(d).forEach(function(k){if(o[k]!==undefined)d[k]=o[k];});Object.keys(THR_DEF).forEach(function(k){if(typeof d.thr[k]!=='number')d.thr[k]=THR_DEF[k];});}}catch(e){}
@@ -441,10 +470,17 @@ function buildResp(id,rows,meta){
   Object.keys(r.ext).forEach(function(tk){var k=/^c\d+$/.test(tk)&&r.custMap[tk]?'x:'+norm(r.custMap[tk]):tk;ex2[k]=r.ext[tk];});
   Object.keys(r.dop).forEach(function(tk){var k=/^c\d+$/.test(tk)&&r.custMap[tk]?'x:'+norm(r.custMap[tk]):tk;dp2[k]=r.dop[tk];});
   r.ext=ex2;r.dop=dp2;
+  // Hinweise zur Antwortqualität
+  r.flags=[];
+  var stdRoles=Object.keys(r.roles).filter(function(k){return !r.roles[k].custom&&r.roles[k].role;}).map(function(k){return r.roles[k].role;});
+  if(stdRoles.length>=6&&stdRoles.every(function(x){return x===stdRoles[0];}))r.flags.push('Rollen undifferenziert (alle '+RL.filter(function(z){return z.id===stdRoles[0];})[0].t+')');
+  var t3=[];[r.dop,r.ext,r.fmt].forEach(function(m){Object.keys(m).forEach(function(k){t3.push(m[k]);});});
+  r.skip3=t3.some(function(t){return REFUSE_RE.test(t);});
+  if(r.skip3)r.flags.push('Themenblock 3 laut Freitext nicht beantwortet (aus Block 3 ausgenommen)');
   // Insurance Practice JF folgt der Rolle: OWN, ENABLE, CONNECT
   Object.keys(r.roles).forEach(function(k){var ro3=r.roles[k].role;if(ro3==='own'||ro3==='enable'||ro3==='connect'){if(!r.mx[k])r.mx[k]={};r.mx[k].PJF=1;}});
   // Block 3 bearbeitet? (manuelle Formate, Freitexte)
-  r.engaged3=Object.keys(r.mx).some(function(k){return Object.keys(r.mx[k]).some(function(fm){return fm!=='PJF';});})||Object.keys(r.ext).length>0||Object.keys(r.dop).length>0||Object.keys(r.fmt).length>0;
+  r.engaged3=!r.skip3&&(Object.keys(r.mx).some(function(k){return Object.keys(r.mx[k]).some(function(fm){return fm!=='PJF';});})||Object.keys(r.ext).length>0||Object.keys(r.dop).length>0||Object.keys(r.fmt).length>0);
   // Vollständigkeit analog zum Fragebogen (21 Punkte)
   var scales=Object.keys(r.s).length,topics=Object.keys(r.roles).filter(function(k){return r.roles[k].role&&!r.roles[k].custom;}).length;
   var lpDone=r.leit.length>0&&r.lp.length>=r.leit.length?1:0;
@@ -454,6 +490,7 @@ function buildResp(id,rows,meta){
 }
 
 /* ---- Datei einlesen ---- */
+var REFUSE_RE=/nicht (beantworten|ausfüllen)|beantworte.{0,25}nicht|keine antwort/i;
 var REQ_COLS=['Response_ID','Schema_Version','Rolle','Frage_ID','Typ','Antwort','Wert'];
 function addLog(e){D.log.push(e);}
 function pad(n){return ('0'+n).slice(-2);}
@@ -490,6 +527,7 @@ async function ingestFile(file){
     }
     D.resp.push(resp);added++;L.ids.push(id);L.rolle=rolle;L.n+=rows.length;L.name=resp.name;L.comp=resp.comp;
     if(resp.comp<0.5)warns.push('unvollständig ('+pc(resp.comp)+' %)');
+    resp.flags.forEach(function(f){warns.push('Hinweis: '+f);});
   }
   if(!added&&warns.length){L.status='warn';L.reason=warns.join('; ');L.rolle=L.rolle||'–';addLog(L);return;}
   if(order.length>1){L.rolle=order.length+' Fragebögen';}
@@ -498,7 +536,7 @@ async function ingestFile(file){
 }
 async function handleFiles(list){
   var files=Array.prototype.slice.call(list||[]);if(!files.length)return;
-  if(D.mode==='demo'){D.resp=[];D.log=[];D.mode='empty';}
+  if(D.mode==='demo'){D.resp=[];D.log=[];D.qual=[];D.qualFile='';D.mode='empty';}
   var box=$('#impProg');if(box)box.textContent='Lese 0 von '+files.length+' Dateien …';
   for(var i=0;i<files.length;i++){
     await safe('Import',function(){return ingestFile(files[i]);});
@@ -507,6 +545,39 @@ async function handleFiles(list){
   D.mode=D.resp.length?'real':'empty';
   afterData();
   if(box)box.textContent='';
+}
+async function handleQual(list){
+  var file=list&&list[0];if(!file)return;
+  D.qualMsg='';
+  if(D.mode==='demo'){D.qualMsg='Bitte zuerst die Demo-Daten entfernen. Echte und Demo-Daten werden nicht gemischt.';renderView();return;}
+  if(!/\.xlsx$/i.test(file.name)){D.qualMsg='Nur .xlsx-Dateien werden akzeptiert.';renderView();return;}
+  if(typeof XLSX==='undefined'){D.qualMsg='Excel-Bibliothek (SheetJS) nicht geladen.';renderView();return;}
+  var wb;try{wb=XLSX.read(await file.arrayBuffer(),{type:'array'});}catch(e){D.qualMsg='Datei nicht lesbar.';renderView();return;}
+  var ws=wb.Sheets['Qualitativ']||wb.Sheets[wb.SheetNames[0]];
+  var rows=XLSX.utils.sheet_to_json(ws,{defval:null});
+  function g(o,names){for(var i=0;i<names.length;i++){for(var k in o){if(norm(k)===norm(names[i]))return o[k];}}return null;}
+  var out=[],bad=0,BL={'1':'1','2':'2','3':'3','abschluss':'Abschluss','quer':'Quer','querschnitt':'Quer','leitplanken':'Leitplanken'};
+  rows.forEach(function(o){
+    var block=BL[str(g(o,['Block','Themenblock'])).toLowerCase()],text=str(g(o,['Aussage','Text']));
+    if(!block||!text){bad++;return;}
+    var typ=str(g(o,['Typ'])),ty=/spann/i.test(typ)?'Spannung':(/thema/i.test(typ)?'Thema':'Kernaussage');
+    out.push({block:block,typ:ty,titel:str(g(o,['Titel'])),text:text,belege:str(g(o,['Belege','Zitate'])).split('|').map(function(x){return x.trim();}).filter(Boolean),n:Number(g(o,['n','Anzahl']))||0,ok:/^(ja|j|yes|true|1|x)$/i.test(str(g(o,['Geprüft','Geprueft']))),stand:str(g(o,['Stand']))});
+  });
+  if(!out.length){D.qualMsg='Keine gültigen Zeilen gefunden (Spalten „Block“ und „Aussage“ sind Pflicht).';renderView();return;}
+  D.qual=out;D.qualFile=file.name;D.qualMsg=bad?(bad+' Zeile'+(bad>1?'n':'')+' ohne gültigen Block oder Aussage übersprungen.'):'';
+  renderAll();
+}
+function qualTemplate(){
+  var wb=XLSX.utils.book_new();
+  var ws=XLSX.utils.aoa_to_sheet([['Block','Typ','Titel','Aussage','Belege','n','Geprüft','Stand'],
+    ['1','Kernaussage','Beispiel','Hier steht die zentrale qualitative Aussage zu Themenblock 1 (ein bis zwei Sätze).','Zitat 1 | Zitat 2',8,'nein','2026-12-09'],
+    ['1','Thema','Beispiel-Thema','Kurze Beschreibung eines wiederkehrenden Themas.','Zitat | Zitat',5,'nein','2026-12-09'],
+    ['3','Spannung','Beispiel-Spannung','Zwei gegensätzliche Positionen in einem Satz.','',4,'nein','2026-12-09']]);
+  ws['!cols']=[8,14,26,80,60,6,10,12].map(function(w){return {wch:w};});
+  XLSX.utils.book_append_sheet(wb,ws,'Qualitativ');
+  var hw=XLSX.utils.aoa_to_sheet([['Spalte','Bedeutung'],['Block','1, 2, 3, Abschluss, Quer (Querschnitt) oder Leitplanken'],['Typ','Kernaussage (erscheint im Band), Thema oder Spannung'],['Titel','optional, Kurzbezeichnung'],['Aussage','Pflicht: der Text'],['Belege','optional: Zitate, getrennt durch |'],['n','optional: Anzahl Antwortende'],['Geprüft','ja = geprüft und freigegeben; alles andere = Entwurf'],['Stand','optional: Datum']]);
+  hw['!cols']=[{wch:12},{wch:80}];XLSX.utils.book_append_sheet(wb,hw,'Hinweise');
+  return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 function removeFile(name){
   D.resp=D.resp.filter(function(r){return r.file!==name;});
@@ -528,7 +599,7 @@ function genDemo(){
   var spAll=['Strategie & Zielbild','Konzeption & Transformationsdesign','Umsetzungsbegleitung','End-to-End'];
   var caps=['Regulatorik und Technologie verbinden','regulatorik & technologie verbinden','Datenbasierte Beratung','Umsetzungsstärke','Zielbild und Strategie für Versicherer','Datengetriebene Beratung','Transformationsbegleitung'];
   var zusT={DK:['Wissen austauschen, gemeinsame Angebote prüfen','Enger Austausch bei Kundenprojekten'],ERAX:['Gemeinsame Assets nutzen','Klare Schnittstellen im Vertrieb'],EA:['Analytics als Baustein in Insurance-Projekten','Zahlenbasis gemeinsam aufbauen']};
-  var posts={KUN:['Fokus auf Top-5-Versicherer, dort Wachstum sichern','Mittelständische Versicherer sind unterschätzt','Internationalisierung erst nach Kernmarkt'],THE:['Fokus statt Breite','Daten- und AI-Themen sind Eintrittskarte','Wir sollten Regulatorik nicht vernachlässigen'],BER:['Kunden wollen Ergebnisse, nicht Konzepte','Umsetzung ist unser Differenzierungsmerkmal'],POS:['Klarer Satz, wofür wir stehen','Sichtbarkeit im Markt erhöhen']};
+  var posts={KUN:['Fokus auf Top-5-Versicherer, dort Wachstum sichern','Mittelständische Versicherer sind unterschätzt','Internationalisierung erst nach Kernmarkt','Insurance und Banking enger zusammendenken (Financial Services)'],THE:['Fokus statt Breite','Daten- und AI-Themen sind Eintrittskarte','Wir sollten Regulatorik nicht vernachlässigen','AI ist ein Querschnitt und kein Themengebiet daneben'],BER:['Kunden wollen Ergebnisse, nicht Konzepte','Umsetzung ist unser Differenzierungsmerkmal','Strategie ist nur mit Umsetzung glaubwürdig'],POS:['Klarer Satz, wofür wir stehen','Sichtbarkeit im Markt erhöhen']};
   var leitPool=['Wir leiten aus quantitativen Marktanalysen konkrete Kundenbedarfe ab und entwickeln darauf zugeschnittene Beratungsangebote für Versicherer.','Wir fokussieren uns auf drei strategische Felder und bauen dort sichtbare Expertise auf.','Wir begleiten Kunden von der Strategie bis zur Umsetzung aus einer Hand.','Wir bauen eine gemeinsame Zahlenbasis auf, damit wir schneller argumentieren können.','Wir bearbeiten Proposals strukturiert und mit klaren Zuständigkeiten.','Wir wachsen zuerst in bestehenden Key Accounts und erschließen dann weitere Versicherer.','Wir machen Wissen und Assets für alle Kolleginnen und Kollegen auffindbar.','Wir setzen auf wenige, dafür verbindliche Initiativen.'];
   var tprob={markt:{own:.8,enable:.1,connect:.1},posit:{own:.3,enable:.3,connect:.2,not:.2},akquise:{not:.45,enable:.35,connect:.2},proposal:{own:.35,enable:.3,connect:.2,not:.15},themen:{own:.5,enable:.3,connect:.2},zahlen:{own:.55,enable:.25,connect:.2},netz:{connect:.7,enable:.2,own:.1}};
   function draw(p){var x=rnd(),s=0,k;for(k in p){s+=p[k];if(x<=s)return k;}return Object.keys(p)[0];}
@@ -561,12 +632,13 @@ function genDemo(){
         for(var q=0;q<nl;q++){var z=Math.floor(rnd()*pool.length);mine.push(pool.splice(z,1)[0]);}
         mine.forEach(function(t,q){add('1','Ergebnis Ambition 2027+','TB1_ERG_LP','Insurance Ambition 2027+ – Leitplanke','postit',t,q+1);});
         mine.forEach(function(t,q){var bias=p.ri<2?3:(p.ri>3?(chance(.5)?1:2):2);add('2','Leitplanken','TB2_LP_'+(q+1),'Einordnung Leitplanke '+(q+1),'skala',t,chance(.25)?Math.ceil(rnd()*3):bias);});
-        if(chance(.5))add('2','Leitplanken','TB2_BEITRAG','Begründung','text',pick(['Zahlt vor allem auf Sichtbarkeit ein.','Der Auftrag ist noch zu breit.','Passt gut zu den Leitplanken zu Daten und Fokus.']));
+        if(chance(.5))add('2','Leitplanken','TB2_BEITRAG','Begründung','text',pick(['Zahlt vor allem auf Sichtbarkeit ein.','Der Auftrag ist noch zu breit.','Passt gut zu den Leitplanken zu Daten und Fokus.','Versicherungswissen muss in der Breite im Team ankommen, nicht nur bei der Führung.']));
       }
       var items=[];
       Object.keys(TOPIC_LABEL).forEach(function(tk){
         var role;
-        if(tk==='init')role=p.ri<2?(chance(.85)?'own':'enable'):(chance(.75)?'connect':'enable');
+        if(i===1)role='own';
+        else if(tk==='init')role=p.ri<2?(chance(.85)?'own':'enable'):(chance(.75)?'connect':'enable');
         else role=draw(tprob[tk]);
         if(sparse&&chance(.5))return;
         items.push([tk,role]);
@@ -574,7 +646,8 @@ function genDemo(){
       });
       if(i===2||i===8){var cr=i===2?'own':'enable';add('2','Rollen-Zuordnung','TB2_C_c1','Rolle der Practice beim eigenen Thema „Cyber-Resilienz“','rolle',RL.filter(function(r){return r.id===cr;})[0].t);items.push(['x:cyberresilienz',cr]);}
       if(i===11){add('2','Rollen-Zuordnung','TB2_C_c1','Rolle der Practice beim eigenen Thema „Cyber Resilienz“','rolle','CONNECT');items.push(['x:cyberresilienz','connect']);}
-      if(!sparse){
+      if(i===1){add('3','Format','TB3_DOP_markt','Dopplung','text','Ich werde diesen Block nicht beantworten, weil sich die Themen nicht einzelnen Formaten zuordnen lassen.');}
+      else if(!sparse){
         items.forEach(function(it){
           var tk=it[0],role=it[1],isC=/^x:/.test(tk),tid=isC?'c1':tk,fmts=[];
           if(role==='not'){ if(tk==='akquise'&&chance(.4))add('3','Format','TB3_EXT_'+tid,'Außerhalb dieser Formate','text','Im Vertrieb, nicht in der Practice');}
@@ -588,20 +661,33 @@ function genDemo(){
           var own=role==='own';
           if(((own&&fmts.length>=1)||fmts.length>=2)&&chance(.7))add('3','Format','TB3_DOP_'+tid,'Dopplung','text',pick(['Beide Formate haben einen anderen Fokus.','Sollte nur in einem Format laufen.']));
         });
-        FORMATS.forEach(function(f){if(!f.derived&&chance(.25))add('3','Format','TB3_FMT_'+f.id,'Abgrenzung '+f.t,'text',pick(['Klar trennen: Practice JF steuert, hier wird informiert.','Nur Account-spezifische Themen hier.','Mehr Zeit für Austausch statt Berichte.']));});
+        FORMATS.forEach(function(f){if(!f.derived&&chance(.25))add('3','Format','TB3_FMT_'+f.id,'Abgrenzung '+f.t,'text',pick(['Klar trennen: Practice JF steuert, hier wird informiert.','Nur Account-spezifische Themen hier.','Mehr Zeit für Austausch statt Berichte.','N.a.','Keine Meinung, da bisher wenig Kontakt']));});
       }
-      if(chance(.4))add('Abschluss','Abschluss','ABS_TEXT','Mitgabe','text',pick(['Bitte klare Verantwortliche je Thema benennen.','Weniger Themen, mehr Wirkung.','Auf Verbindlichkeit achten.','Gute Vorbereitung, danke.']));
+      if(chance(.4))add('Abschluss','Abschluss','ABS_TEXT','Mitgabe','text',pick(['Bitte klare Verantwortliche je Thema benennen.','Weniger Themen, mehr Wirkung.','Auf Verbindlichkeit achten.','Gute Vorbereitung, danke.','Die Jour Fixes brauchen Vorbereitung und klare Ergebnisse.','Wir brauchen für Whitepaper und Posts zu lange – der Output muss schneller kommen.']));
     }
     var id='DEMO-'+(i+1<10?'0':'')+(i+1);
     out.push(buildResp(id,rows,{rolle:p.rolle,name:'',ts:'2026-12-0'+(1+i%7)+'T10:00:00Z',schema:'IP2027-v2',file:'Demo-Daten',demo:true}));
   });
   return out;
 }
+function genDemoQual(){
+  var d='2026-12-09';
+  return [
+    {block:'1',typ:'Kernaussage',titel:'',text:'AI wird als Querschnittsthema gesehen und weniger als eigenes Themengebiet; viele wünschen sich, Insurance und Banking gemeinsam zu denken.',belege:['AI ist ein Querschnitt und kein Themengebiet daneben','Insurance und Banking enger zusammendenken'],n:12,ok:true,stand:d},
+    {block:'1',typ:'Thema',titel:'Strategie nur mit Umsetzung',text:'Strategie wird nur dann als glaubwürdig gesehen, wenn die Umsetzung mitgeliefert wird – teils über die Gruppe.',belege:['Strategie ist nur mit Umsetzung glaubwürdig'],n:9,ok:true,stand:d},
+    {block:'1',typ:'Spannung',titel:'„Wir“ = Eve oder Gruppe?',text:'Ob der Fokus auf Strategie liegt oder die gesamte Wertschöpfungskette abgedeckt wird, hängt davon ab, ob mit „Wir“ Eve oder die Gruppe gemeint ist.',belege:[],n:5,ok:true,stand:d},
+    {block:'2',typ:'Kernaussage',titel:'',text:'Das Rollenverständnis der Practice ist uneinheitlich: Einige ordnen fast alles OWN zu, andere differenzieren stark; Wissen in der Breite wird als Voraussetzung genannt.',belege:['Versicherungswissen muss in der Breite im Team ankommen'],n:10,ok:true,stand:d},
+    {block:'3',typ:'Kernaussage',titel:'',text:'Die Wirksamkeit der bestehenden Formate wird kritisch gesehen: wenig Vorbereitung, geringe Beteiligung, kein erkennbarer Output für Juniors.',belege:['Die Jour Fixes brauchen Vorbereitung und klare Ergebnisse'],n:8,ok:true,stand:d},
+    {block:'3',typ:'Thema',titel:'Entwurf: Abgrenzung Industry-JF',text:'Das Insurance-Industry-JF findet selten statt und ist deshalb kaum abgrenzbar (noch nicht geprüft).',belege:[],n:3,ok:false,stand:d},
+    {block:'Quer',typ:'Kernaussage',titel:'',text:'Quer durch alle Blöcke zieht sich die Frage nach Wirkung und Tempo: Formate, Output und Verbindlichkeit sollen sich verbessern, bevor weitere Themen dazukommen.',belege:['Wir brauchen für Whitepaper und Posts zu lange'],n:11,ok:true,stand:d},
+    {block:'Abschluss',typ:'Kernaussage',titel:'',text:'Die Mitgaben bündeln sich um klare Verantwortliche, Verbindlichkeit und schnelleren Output.',belege:['Bitte klare Verantwortliche je Thema benennen'],n:7,ok:true,stand:d}];
+}
 function loadDemo(){
+  D.qual=genDemoQual();D.qualFile='Demo (fiktiv)';D.qualMsg='';
   if(D.mode==='real'&&D.resp.length&&!window.confirm('Die echten Daten werden entfernt und durch Demo-Daten ersetzt. Echte und Demo-Daten werden nie gemischt. Fortfahren?'))return;
   D.resp=genDemo();D.log=[{file:'Demo-Daten (fiktiv)',status:'ok',reason:'20 fiktive Fragebögen',rolle:'alle',n:D.resp.reduce(function(s,r){return s+r.rows.length;},0),comp:null,name:'',ids:[]}];D.mode='demo';afterData();
 }
-function clearDemo(){D.resp=[];D.log=[];D.mode='empty';afterData();}
+function clearDemo(){D.resp=[];D.log=[];D.qual=[];D.qualFile='';D.qualMsg='';D.mode='empty';afterData();}
 
 /* ================= Auswertung ================= */
 function allResp(){return D.resp;}
@@ -654,7 +740,7 @@ function topicStat(list,k){
 }
 function fmtShare(list,k,fm){
   var base=0,hit=0;
-  if(fm==='PJF'){list.forEach(function(r){var x=r.roles[k];if(x&&x.role){base++;if(x.role==='own'||x.role==='enable'||x.role==='connect')hit++;}});}
+  if(fm==='PJF'){list.forEach(function(r){if(r.skip3)return;var x=r.roles[k];if(x&&x.role){base++;if(x.role==='own'||x.role==='enable'||x.role==='connect')hit++;}});}
   else{list.forEach(function(r){if(r.engaged3){base++;if(r.mx[k]&&r.mx[k][fm])hit++;}});}
   return {base:base,hit:hit,share:base?hit/base:0};
 }
@@ -740,9 +826,9 @@ function pickOverview(st){
 var VIEWFN={};
 function mark(id,text,view){MARKTXT[id]={text:text,view:view};var on=P.marks.some(function(m){return m.id===id;});return '<button class="mk no-pm" type="button" data-mark="'+esc(id)+'" aria-pressed="'+on+'">'+(on?'★ markiert':'☆ Markieren')+'</button>';}
 var ACCS={};
-function acc(id,title,meta,body,defOpen){
+function acc(id,title,meta,body,defOpen,cls){
   var open=(S.acc[id]===undefined)?!!defOpen:S.acc[id];
-  return '<details class="acc" data-acc="'+id+'"'+(open?' open':'')+'><summary><span class="chev" aria-hidden="true"></span><span class="at">'+esc(title)+'</span><span class="am">'+(meta==null?'':meta)+'</span></summary><div class="ab">'+body+'</div></details>';
+  return '<details class="acc'+(cls?' '+cls:'')+'" data-acc="'+id+'"'+(open?' open':'')+'><summary><span class="chev" aria-hidden="true"></span><span class="at">'+esc(title)+'</span><span class="am">'+(meta==null?'':meta)+'</span></summary><div class="ab">'+body+'</div></details>';
 }
 document.addEventListener('toggle',function(e){var d=e.target;if(d&&d.dataset&&d.dataset.acc)S.acc[d.dataset.acc]=d.open;},true);
 function stmtCard(s,noGo){
@@ -750,9 +836,10 @@ function stmtCard(s,noGo){
 }
 function kernHTML(view,list,custom){
   var st=custom||computeStatements(list).filter(function(x){return x.view===view;});
-  if(!st.length)return '<div class="kband"><div class="kb-l">Kernaussage</div><div class="kb-t">Mit den aktuellen Schwellenwerten ergibt sich hier noch keine eindeutige Kernaussage.</div></div>';
+  var lbl=(view==='leit')?'Kernaussage':'Kernaussage · quantitativ';
+  if(!st.length)return '<div class="kband"><div class="kb-l">'+lbl+'</div><div class="kb-t">Mit den aktuellen Schwellenwerten ergibt sich hier noch keine eindeutige Kernaussage.</div></div>';
   var s=st[0];
-  var h='<div class="kband fx"><div class="kb-l">Kernaussage</div><div class="kb-t">'+esc(s.text)+'</div><div class="kb-f"><span class="tag '+(s.cls||'')+'">'+esc(s.tag)+'</span><span class="kb-n">n='+s.n+'</span>'+mark(s.id,s.text,view)+'</div></div>';
+  var h='<div class="kband fx"><div class="kb-l">'+lbl+'</div><div class="kb-t">'+esc(s.text)+'</div><div class="kb-f"><span class="tag '+(s.cls||'')+'">'+esc(s.tag)+'</span><span class="kb-n">n='+s.n+'</span>'+mark(s.id,s.text,view)+'</div></div>';
   if(st.length>1)h+=acc('kern:'+view,'Weitere Kernaussagen',String(st.length-1),'<div class="grid g2">'+st.slice(1).map(function(x){return stmtCard(x,true);}).join('')+'</div>',false);
   return h;
 }
@@ -774,6 +861,9 @@ VIEWFN.import=function(){
     '<input type="file" id="fileIn" accept=".xlsx" multiple class="sr" tabindex="-1">'+
     '<p class="small" style="margin-top:10px"><strong>Datenschutz:</strong> Alle Daten bleiben in diesem Browser. Es gibt keinen Upload auf einen Server. Namen erscheinen nur in der Protokolltabelle unten, nie in den Auswertungen.</p>'+
     '<p style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-act="demo">Demo-Daten laden</button>'+(D.mode==='demo'?'<button class="btn btn-ghost" type="button" data-act="cleardemo">Demo-Daten entfernen</button>':'')+'<button class="btn btn-ghost" type="button" data-act="thr">Schwellenwerte …</button></p></div>';
+  h+='<div class="card no-pm"><h3>Qualitative Auswertung (optional)</h3><p class="sub">Vorbereitete Interpretation der Freitexte (Excel, Blatt „Qualitativ“). Zeilen mit „Geprüft = ja“ erscheinen als „Interpretiert · geprüft“, alle anderen als Entwurf. Ohne Datei zeigt das Dashboard nur die regelbasierte Stichwortauswertung.</p>'+
+    (D.qual.length?'<p><strong>'+esc(D.qualFile)+'</strong>: '+D.qual.length+' Zeilen, davon '+D.qual.filter(function(q){return q.ok;}).length+' geprüft.</p>':'<p class="small">Noch keine Datei geladen.</p>')+(D.qualMsg?'<p class="warnline">'+esc(D.qualMsg)+'</p>':'')+
+    '<input type="file" id="qualIn" accept=".xlsx" class="sr" tabindex="-1"><p style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-act="qualpick">Qualitative Auswertung laden</button><button class="btn btn-ghost" type="button" data-act="qualtpl">Vorlage herunterladen</button>'+(D.qual.length?'<button class="btn btn-ghost" type="button" data-act="qualrm">Entfernen</button>':'')+'</p></div>';
   if(n){
     var tb='<p class="sub">n gesamt: '+n+' · Anteil weitgehend vollständiger Fragebögen: '+pcs(comp/n)+'</p>';
     ROLLEN.forEach(function(r){tb+='<div class="brow"><div class="lb">'+esc(r)+'</div><div class="bar"><div class="fill" style="width:'+(rc[r]/maxc*70)+'%;--c:'+RCOL[r]+'"></div><span class="val">'+rc[r]+'</span>'+(rc[r]&&rc[r]<3?'<span class="basis">'+(rc[r]===1?'Einzelmeinung':'geringe Basis')+'</span>':'')+'</div></div>';});
@@ -801,6 +891,10 @@ VIEWFN.over=function(){
   h+='<div class="grid g2" style="margin-top:18px">'+pick.map(function(s){return stmtCard(s,false);}).join('')+'</div>';
   if(!pick.length)h+='<div class="empty">Mit den aktuellen Schwellenwerten ergeben sich keine Kernaussagen.</div>';
   h+='<p class="no-pm" style="margin-top:14px"><button class="btn" type="button" data-act="copystm">Kernaussagen kopieren</button></p>';
+  var fl=list.filter(function(r){return r.flags.length;});
+  if(fl.length)h+='<div class="banner warn" style="margin-top:14px">'+fl.length+' Antwort'+(fl.length>1?'en':'')+' mit Hinweis zur Antwortqualität: '+fl.map(function(r){return esc(r.rolle)+': '+esc(r.flags.join('; '));}).join(' · ')+'</div>';
+  var allT=freeTexts(list);
+  h+=acc('over:quer','Querschnittsthemen aus den Freitexten',distinctN(usable(allT).filter(function(i){return i.sub;}))+' Antwortende',qualBand('over',usable(allT))+qualItemsAcc('over')+themeBlock(allT,true),true,'top qual');
   var sp=byRoleSplit(list),kp='<div class="kpis"><div class="kpi"><b>'+list.length+'</b><span>Antworten (Auswahl)</span></div><div class="kpi"><b>'+(list.length?pc(list.filter(function(r){return r.comp>=0.9;}).length/list.length):0)+' %</b><span>weitgehend vollständig</span></div>';
   ROLLEN.forEach(function(r){kp+='<div class="kpi" style="border-bottom:6px solid '+RCOL[r]+'"><b>'+sp[r].length+'</b><span>'+esc(r)+'</span></div>';});
   kp+='</div>';
@@ -839,11 +933,103 @@ function barsHTML(items,gs,getter,opts){
   });
   return h||'<p class="small">Keine Nennungen.</p>';
 }
-function wall(texts,withRole){
-  if(!texts.length)return '<p class="small">Keine Einträge.</p>';
-  return '<div class="wall">'+texts.map(function(t){return '<div class="pc fx">'+esc(t.t)+(withRole&&P.wallRole?'<br>'+roleChip(t.r):'')+'</div>';}).join('')+'</div>';
+var NA_RE=/^(n\.?\s?a\.?|k\.?\s?a\.?|keine meinung|keine ahnung|keine|nichts|nix|spricht für sich( selbst)?|siehe oben|s\.\s?o\.|-+|–|\/)(\s+(für|fuer|bei|zu)\b.{0,25})?[.!\s]*$/i;
+function isSub(t){var x=String(t||'').trim();if(x.length<4)return false;if(x.length<32&&NA_RE.test(x))return false;return true;}
+var THEMES=[
+  {id:'ai',t:'AI / KI',w:'ai|ki|genai|llm',s:'künstliche intelligenz'},
+  {id:'bank',t:'Banking / Financial Services',w:'bank|banken|fs',s:'banking|financial services|finanzdienst'},
+  {id:'umsetz',t:'Umsetzung / Wirkung',s:'umsetz|in-wirkung|in wirkung|implementier|pmo|operationalisier'},
+  {id:'strat',t:'Strategie',s:'strateg'},
+  {id:'format',t:'Formate / Jour Fixe',w:'jf|call',s:'jour fixe|termin|meeting|tribe|runde'},
+  {id:'wissen',t:'Wissen / Know-how',s:'wissen|know-how|knowhow|kompetenz|expertise|qualifi|schulung|training|erfahrung'},
+  {id:'tempo',t:'Tempo / Output',s:'output|dauer|monate|schleife|zu lange|schnell|tempo|durchlauf'},
+  {id:'vertrieb',t:'Vertrieb / Akquise',s:'vertrieb|akquise|sales|pitch|proposal|angebot|tagessatz|tagessätz'},
+  {id:'daten',t:'Daten / Analytics',w:'data',s:'daten|analytics|kennzahl|zahlenbasis'},
+  {id:'gruppe',t:'Gruppe / andere Einheiten',w:'eve',s:'gruppe|eraneos|erax|dänemark|cross-staffing|einheit'},
+  {id:'kunden',t:'Kundengruppen / Accounts',s:'key account|großkunde|grosskunde|kleine versicherer|große versicherer|mittelständ|kundenbedarf|kundengruppe|kam '},
+  {id:'ressourcen',t:'Beteiligung / Vorbereitung',s:'vorbereitung|beteiligung|teilnahme|kapazit|ressourc'},
+  {id:'transp',t:'Transparenz / Kontakt',s:'kein kontakt|wenig kontakt|kein einblick|transparenz|abstimmung|vernetz'}];
+THEMES.forEach(function(th){th.re=new RegExp('(?:^|[^a-zäöüß])(?:'+(th.w?'(?:'+th.w+')(?=$|[^a-zäöüß])':'(?!)')+'|'+(th.s?'(?:'+th.s+')':'(?!)')+')','i');});
+function themeTags(t){var x=String(t||'').toLowerCase();return THEMES.filter(function(th){return th.re.test(x);}).map(function(th){return th.id;});}
+function whoHTML(role){if(!P.wallRole||(RN[role]||0)<P.thr.minRole)return '';return '<br>'+roleChip(role);}
+function visible(it){return !P.hidden[it.k]||(S.showHidden&&!S.pm);}
+function mkT(r,field,block,lab,t){return {t:t,r:r.rolle,rid:r.id,f:field,b:block,lab:lab,k:r.id+'|'+field+'|'+norm(t).slice(0,50),sub:isSub(t)};}
+function freeTexts(list){
+  var out=[];
+  function add(r,f,b,lab,t){if(t)out.push(mkT(r,f,b,lab,t));}
+  list.forEach(function(r){
+    DIMS.forEach(function(d){r.posts[d.id].forEach(function(t,i){add(r,'post'+d.id+i,'tb1','Post-it '+d.t,t);});});
+    r.caps.forEach(function(t,i){add(r,'cap'+i,'tb1','Kernfähigkeit',t);});
+    ZUS.forEach(function(z){if(r.zus[z.id])add(r,'zus'+z.id,'tb1','Zusammenspiel: '+z.t,r.zus[z.id]);});
+    r.leit.forEach(function(l){add(r,'leit'+l.nr,'tb1','Leitplanke',l.t);});
+    if(r.beitrag)add(r,'beitrag','tb2','Begründung zum Beitrag',r.beitrag);
+    Object.keys(r.dop).forEach(function(k){add(r,'dop'+k,'tb3','Zu Dopplung: '+topicLabel(k,[r]),r.dop[k]);});
+    Object.keys(r.ext).forEach(function(k){add(r,'ext'+k,'tb3','Außerhalb der Formate: '+topicLabel(k,[r]),r.ext[k]);});
+    FORMATS.forEach(function(f){if(r.fmt[f.id])add(r,'fmt'+f.id,'tb3','Abgrenzung: '+f.t,r.fmt[f.id]);});
+    if(r.abs)add(r,'abs','mit','Mitgabe',r.abs);
+  });
+  return out;
 }
-function roleToggle(){return '<label class="small no-pm" style="display:inline-flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" data-wallrole '+(P.wallRole?'checked':'')+' style="width:22px;height:22px"> Rolle an Freitexten einblenden</label>';}
+// Auswahl für Auswertung/Anzeige: ohne ausgeblendete und (standardmäßig) ohne Texte ohne Aussage
+function usable(items){return items.filter(function(it){return visible(it)&&(it.sub||S.showNA);});}
+function distinctN(items){var m={};items.forEach(function(it){m[it.rid]=1;});return Object.keys(m).length;}
+function themeStats(items){
+  var map={};items.filter(function(it){return it.sub;}).forEach(function(it){themeTags(it.t).forEach(function(id){var m=map[id]||(map[id]={id:id,texts:[],resp:{},blocks:{}});m.texts.push(it);m.resp[it.rid]=1;m.blocks[it.b]=1;});});
+  return Object.keys(map).map(function(id){var m=map[id];m.n=Object.keys(m.resp).length;m.t=THEMES.filter(function(x){return x.id===id;})[0].t;return m;}).sort(function(a,b){return b.n-a.n||b.texts.length-a.texts.length;});
+}
+function localQual(items){
+  var subs=items.filter(function(it){return it.sub;}),N=distinctN(subs);
+  if(N<2)return {text:'Für eine Aussage liegen noch zu wenige Freitexte vor (n='+N+').',n:N,quote:''};
+  var ts=themeStats(subs),need=N>=4?Math.max(2,Math.ceil(N*0.25)):2,top=ts.filter(function(t){return t.n>=need&&!(N>=5&&t.n/N>=0.9);}).slice(0,3);
+  if(!top.length)return {text:'Im Freitext gibt es keine wiederkehrenden Stichworte ('+N+' Antwortende) – die Rückmeldungen sind sehr unterschiedlich.',n:N,quote:''};
+  var q=top[0].texts.filter(function(x){return x.t.length>=40&&x.t.length<=220;}).sort(function(a,b){return a.t.length-b.t.length;})[0];
+  return {text:'Im Freitext am häufigsten angesprochen: '+top.map(function(t){return t.t+' ('+t.n+' von '+N+' Antwortenden)';}).join(', ')+'.',n:N,quote:q?q.t:''};
+}
+var QBLOCK={tb1:'1',tb2:'2',tb3:'3',mit:'Abschluss',over:'Quer',leit:'Leitplanken'};
+function qualData(view){return D.qual.filter(function(q){return q.block===QBLOCK[view];});}
+function qualBand(view,items){
+  var q=qualData(view),kern=q.filter(function(x){return x.typ==='Kernaussage'&&x.ok;}),h='';
+  if(kern.length){
+    kern.forEach(function(k,i){var id='kq:'+view+':'+i;h+='<div class="kband qual fx"><div class="kb-l">Kernaussage · qualitativ</div><div class="kb-t">'+esc(k.text)+'</div>'+(k.belege.length?'<div class="kb-q">'+k.belege.slice(0,3).map(function(b){return '„'+esc(b)+'“';}).join(' · ')+'</div>':'')+'<div class="kb-f"><span class="tag o">Interpretiert · geprüft</span>'+(k.stand?'<span class="kb-n">Stand '+esc(k.stand)+'</span>':'')+(k.n?'<span class="kb-n">n='+k.n+'</span>':'')+mark(id,k.text,view)+'</div></div>';});
+    return h;
+  }
+  var lq=localQual(items),id2='kq:'+view+':lokal';
+  h='<div class="kband qual fx"><div class="kb-l">Kernaussage · qualitativ</div><div class="kb-t">'+esc(lq.text)+'</div>'+(lq.quote?'<div class="kb-q">Beispiel: „'+esc(lq.quote)+'“</div>':'')+'<div class="kb-f"><span class="tag">Regelbasiert (Stichworte)</span><span class="kb-n">n='+lq.n+'</span>'+mark(id2,lq.text,view)+'</div></div>';
+  if(q.length)h+='<p class="small" style="margin-top:8px">Es liegt eine interpretierte Auswertung vor, aber noch nicht als „geprüft“ markiert (siehe unten).</p>';
+  return h;
+}
+function qualItemsAcc(view){
+  var q=qualData(view).filter(function(x){return !(x.typ==='Kernaussage'&&x.ok);});
+  if(!q.length)return '';
+  return acc(view+':interp','Interpretierte Themen & Spannungen',String(q.length),q.map(function(x){
+    return '<div class="isynth fx"><h4>'+esc(x.titel||x.typ)+' <span class="tag '+(x.ok?'o':'')+'">'+esc(x.typ)+(x.ok?' · geprüft':' · Entwurf')+'</span></h4><p>'+esc(x.text)+'</p>'+(x.belege.length?'<div class="q">'+x.belege.map(function(b){return '„'+esc(b)+'“';}).join(' · ')+'</div>':'')+'</div>';}).join(''),true);
+}
+function wall(texts,withRole,opts){
+  opts=opts||{};
+  var hid=function(t){return t.k&&P.hidden[t.k];},show=S.showHidden&&!S.pm;
+  var vis=texts.filter(function(t){return !hid(t)||show;});
+  if(!vis.length)return '<p class="small">Keine Einträge.</p>';
+  return '<div class="wall">'+vis.map(function(t){var h=hid(t);
+    return '<div class="pc fx'+(h?' is-hidden':'')+'">'+(opts.lab&&t.lab?'<span class="lab">'+esc(t.lab)+'</span>':'')+esc(t.t)+(withRole?whoHTML(t.r):'')+(t.k?'<button class="hidebtn no-pm" type="button" data-hide="'+esc(t.k)+'">'+(h?'wieder einblenden':'ausblenden')+'</button>':'')+'</div>';}).join('')+'</div>';
+}
+function roleToggle(){return '<label class="small no-pm" style="display:inline-flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" data-wallrole '+(P.wallRole?'checked':'')+' style="width:22px;height:22px"> Rolle an Freitexten einblenden (erst ab '+P.thr.minRole+' Antwortenden je Rolle)</label>';}
+function themeBlock(items,showBlocks){
+  var subs=items.filter(function(it){return it.sub&&visible(it);}),ts=themeStats(subs),N=distinctN(subs);
+  var na=items.filter(function(it){return !it.sub&&visible(it);}).length;
+  var h='<p class="sub">Stichworterkennung im Freitext (regelbasiert, keine Interpretation). Anteil = Antwortende, die das Thema mindestens einmal erwähnen. n='+N+(na&&!S.showNA?' · '+na+' Texte ohne Aussage ausgeblendet':'')+'</p>';
+  if(!ts.length)return h+'<p class="small">Keine wiederkehrenden Stichworte erkannt.</p>';
+  var BL={tb1:'Block 1',tb2:'Block 2',tb3:'Block 3',mit:'Mitgaben'};
+  ts.forEach(function(t){
+    h+='<details class="th fx"><summary><span class="thn">'+esc(t.t)+'</span><span class="bar"><span class="fill" style="width:'+(t.n/(N||1)*60)+'%"></span><span class="val">'+t.n+' von '+N+' <span class="basis">('+t.texts.length+' Texte'+(showBlocks?' · '+Object.keys(t.blocks).map(function(b){return BL[b];}).join(', '):'')+')</span></span></span></summary>'+wall(t.texts,true,{lab:true})+'</details>';
+  });
+  return h;
+}
+function qualTop(view,items,inner){
+  var us=usable(items);
+  return acc(view+':qual','Qualitativ',distinctN(us.filter(function(i){return i.sub;}))+' Antwortende · '+us.length+' Texte',qualBand(view,us)+qualItemsAcc(view)+inner,true,'top qual');
+}
+function quantTop(view,kern,inner,meta){return acc(view+':quant','Quantitativ',meta,kern+inner,true,'top');}
+
 VIEWFN.tb1=function(){
   if(!D.resp.length)return shell('tb1','Themenblock 1 · Zielbild','Noch keine Daten – lade Fragebögen hoch.',noData(),'Wo sind wir uns einig, wo müssen wir uns entscheiden?');
   var gs=groups(),list=gs.length>1?uniqueUnion(gs):selResp(),st=computeStatements(list);
@@ -852,45 +1038,41 @@ VIEWFN.tb1=function(){
   scs.sort(function(a,b){return b.gap-a.gap;});
   var dirs=st.filter(function(s){return s.rule==='Klare Richtung';});
   var title=dirs.length?('Bei '+dirs.length+' von '+scs.length+' Skalen zeigt sich eine klare Richtung, am deutlichsten: '+dirs[0].text.replace(/^Klare Tendenz zu /,'').replace(/ \(Ø.*$/,'')+'.'):'Beim Zielbild gibt es auf den Skalen noch keine klare Richtung.';
-  var h='';
+  // ---- quantitativ
+  var q='';
   var sb='<p class="sub">Marken = Mittelwert je Gruppe, Punkte = einzelne Antworten (1 links … 7 rechts). Sortiert nach größtem Unterschied zwischen den Karrierestufen. '+basisTxt(list)+'</p>';
   scs.forEach(function(sc){sb+=scaleHTML(sc,gs,list);});
-  h+=acc('tb1:skalen','Skalen: Wo positionieren wir uns?',scs.length+' Skalen',sb,true);
-  // Themengebiete
+  q+=acc('tb1:skalen','Skalen: Wo positionieren wir uns?',scs.length+' Skalen',sb,true);
   var gebAll=catCounts(list,function(r){return r.geb;});
   var items=Object.keys(gebAll.items).map(function(k){return gebAll.items[k];}).sort(function(a,b){return b.count-a.count||a.label.localeCompare(b.label);});
   var coreN=0,funN=0;items.forEach(function(it){if(it.grp==='core')coreN+=it.count;else if(it.grp==='func')funN+=it.count;});
   var gget=function(l){return catCounts(l,function(r){return r.geb;});};
-  var gb='<p class="sub">Anteil der Antwortenden, die das Gebiet nennen. '+basisTxt(list)+'</p>';
-  gb+='<div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>'+(coreN+funN?pc(coreN/(coreN+funN)):0)+' : '+(coreN+funN?pc(funN/(coreN+funN)):0)+'</b><span>Core Insurance : Funktional (Anteil der Nennungen)</span></div></div><div class="grid g2">';
-  [['core','Core Insurance'],['func','Funktional (über andere Branchen skalierbar)']].forEach(function(c){
-    gb+='<div class="tile"><h4 style="margin-bottom:8px">'+c[1]+'</h4>'+barsHTML(items.filter(function(i){return i.grp===c[0];}),gs,gget)+'</div>';});
+  var gb='<p class="sub">Anteil der Antwortenden, die das Gebiet nennen. '+basisTxt(list)+'</p><div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>'+(coreN+funN?pc(coreN/(coreN+funN)):0)+' : '+(coreN+funN?pc(funN/(coreN+funN)):0)+'</b><span>Core Insurance : Funktional (Anteil der Nennungen)</span></div></div><div class="grid g2">';
+  [['core','Core Insurance'],['func','Funktional (über andere Branchen skalierbar)']].forEach(function(c){gb+='<div class="tile"><h4 style="margin-bottom:8px">'+c[1]+'</h4>'+barsHTML(items.filter(function(i){return i.grp===c[0];}),gs,gget)+'</div>';});
   gb+='</div>';
   var ungr=items.filter(function(i){return !i.grp;});if(ungr.length)gb+='<div class="tile" style="margin-top:12px"><h4>Ohne Zuordnung</h4>'+barsHTML(ungr,gs,gget)+'</div>';
-  h+=acc('tb1:geb','Themengebiete: Worauf sollen wir uns fokussieren?',items.length+' Gebiete · '+gebAll.n+' Antwortende',gb,false);
-  // Schwerpunkte
+  q+=acc('tb1:geb','Themengebiete: Worauf sollen wir uns fokussieren?',items.length+' Gebiete · '+gebAll.n+' Antwortende',gb,false);
   var spAll=catCounts(list,function(r){return r.sp;});
   var spItems=Object.keys(spAll.items).map(function(k){return spAll.items[k];}).sort(function(a,b){return b.count-a.count;});
-  h+=acc('tb1:sp','Beratungsschwerpunkte (max. 2 je Person)',spItems.length+' Schwerpunkte',
-    '<p class="sub">'+basisTxt(list)+'</p>'+barsHTML(spItems,gs,function(l){return catCounts(l,function(r){return r.sp;});}),false);
-  // Fähigkeiten
+  q+=acc('tb1:sp','Beratungsschwerpunkte (max. 2 je Person)',spItems.length+' Schwerpunkte','<p class="sub">'+basisTxt(list)+'</p>'+barsHTML(spItems,gs,function(l){return catCounts(l,function(r){return r.sp;});}),false);
+  // ---- qualitativ
+  var all=freeTexts(list).filter(function(x){return x.b==='tb1';}),us=usable(all);
   var capAll=catCounts(list,function(r){return r.caps.map(function(t){return {t:t};});});
   var capItems=Object.keys(capAll.items).map(function(k){return capAll.items[k];}).sort(function(a,b){return b.count-a.count||a.label.localeCompare(b.label);});
-  var origs=[];list.forEach(function(r){r.caps.forEach(function(t){origs.push({t:t,r:r.rolle});});});
-  h+=acc('tb1:cap','Kernfähigkeiten: Wofür sollen Kunden uns kennen?',origs.length+' Nennungen',
-    '<p class="sub">Normalisierte Begriffe (Schreibvarianten zusammengefasst), darunter alle Originalnennungen. '+basisTxt(list)+'</p>'+
-    '<div class="tile">'+capItems.slice(0,10).map(function(it){var vs=Object.keys(it.variants).length>1?' <span class="basis">('+Object.keys(it.variants).join(' / ')+')</span>':'';return '<div class="brow fx"><div class="lb">'+esc(it.label)+vs+'</div><div class="bar"><div class="fill" style="width:'+(it.count/(capAll.n||1)*70)+'%"></div><span class="val">'+it.count+'× <span class="basis">('+pcs(it.count/(capAll.n||1))+')</span></span></div></div>';}).join('')+'</div>'+
-    '<div style="margin-top:12px">'+roleToggle()+'</div>'+wall(origs,true),false);
-  // Zusammenspiel
-  var zb='<div class="grid g3">',zn=0;
-  ZUS.forEach(function(z){var tx=[];list.forEach(function(r){if(r.zus[z.id])tx.push({t:r.zus[z.id],r:r.rolle});});zn+=tx.length;zb+='<div class="tile"><h4 style="margin-bottom:8px">'+esc(z.t)+' <span class="basis">('+tx.length+')</span></h4>'+wall(tx,true).replace('class="wall"','class="sw-wall"')+'</div>';});
-  zb+='</div>';
-  h+=acc('tb1:zus','Zusammenspiel: Wie arbeiten wir mit anderen Einheiten zusammen?',zn+' Antworten',zb,false);
-  // Post-its
+  var ql='';
+  ql+=acc('tb1:themen','Themen im Freitext',null,themeBlock(all,false),true);
   var pb='',pn=0;
-  DIMS.forEach(function(d){var tx=[];list.forEach(function(r){r.posts[d.id].forEach(function(t){tx.push({t:t,r:r.rolle});});});pn+=tx.length;pb+='<details open class="tile" style="margin-top:10px"><summary>'+esc(d.t)+' <span class="basis">&nbsp;('+tx.length+')</span></summary>'+wall(tx,true)+'</details>';});
-  h+=acc('tb1:post','Post-its je Dimension',pn+' Post-its',pb,false);
-  return shell('tb1','Themenblock 1 · Zielbild',title,h,'Wo sind wir uns einig, wo müssen wir uns entscheiden?',kernHTML('tb1',list));
+  DIMS.forEach(function(d){var tx=us.filter(function(x){return x.f.indexOf('post'+d.id)===0;});pn+=tx.length;pb+='<details open class="tile" style="margin-top:10px"><summary>'+esc(d.t)+' <span class="basis">&nbsp;('+tx.length+')</span></summary>'+wall(tx,true)+'</details>';});
+  ql+=acc('tb1:post','Post-its je Dimension',pn+' Post-its','<div style="margin-bottom:6px">'+roleToggle()+'</div>'+pb,false);
+  var ctx=us.filter(function(x){return x.f.indexOf('cap')===0;});
+  ql+=acc('tb1:cap','Kernfähigkeiten: Wofür sollen Kunden uns kennen?',ctx.length+' Nennungen',
+    '<p class="sub">Normalisierte Begriffe (Schreibvarianten zusammengefasst), darunter alle Originalnennungen. '+basisTxt(list)+'</p><div class="tile">'+capItems.slice(0,10).map(function(it){var vs=Object.keys(it.variants).length>1?' <span class="basis">('+Object.keys(it.variants).join(' / ')+')</span>':'';return '<div class="brow fx"><div class="lb">'+esc(it.label)+vs+'</div><div class="bar"><div class="fill" style="width:'+(it.count/(capAll.n||1)*70)+'%"></div><span class="val">'+it.count+'× <span class="basis">('+pcs(it.count/(capAll.n||1))+')</span></span></div></div>';}).join('')+'</div><div style="margin-top:12px">'+wall(ctx,true)+'</div>',false);
+  var zb='<div class="grid g3">',zn=0;
+  ZUS.forEach(function(z){var tx=us.filter(function(x){return x.f==='zus'+z.id;});zn+=tx.length;zb+='<div class="tile"><h4 style="margin-bottom:8px">'+esc(z.t)+' <span class="basis">('+tx.length+')</span></h4>'+wall(tx,true).replace('class="wall"','class="sw-wall"')+'</div>';});
+  zb+='</div>';
+  ql+=acc('tb1:zus','Zusammenspiel: Wie arbeiten wir mit anderen Einheiten zusammen?',zn+' Antworten',zb,false);
+  var h=quantTop('tb1',kernHTML('tb1',list),q,scs.length+' Skalen · '+items.length+' Gebiete')+qualTop('tb1',all,ql);
+  return shell('tb1','Themenblock 1 · Zielbild',title,h,'Wo sind wir uns einig, wo müssen wir uns entscheiden?');
 };
 function uniqueUnion(gs){var seen={},out=[];gs.forEach(function(g){g.resp.forEach(function(r){if(!seen[r.id]){seen[r.id]=1;out.push(r);}});});return out;}
 
@@ -914,7 +1096,7 @@ VIEWFN.leit=function(){
   var title=cards.length?(cards.length+' Leitplanken von '+list.filter(function(r){return r.leit.length;}).length+' Fragebögen liegen vor, '+cl.length+' Cluster gebildet, '+adopt+' zur Übernahme markiert.'):'Für diese Auswahl liegen keine Leitplanken vor.';
   function cardHTML(c){
     var st=(P.cards[c.id]||{}).st||'';
-    return '<div class="pc fx st-'+esc(st)+(sel.indexOf(c.id)>-1?' sel':'')+'" draggable="true" data-card="'+esc(c.id)+'">'+esc(c.t)+(P.wallRole?'<br>'+roleChip(c.r):'')+
+    return '<div class="pc fx st-'+esc(st)+(sel.indexOf(c.id)>-1?' sel':'')+'" draggable="true" data-card="'+esc(c.id)+'">'+esc(c.t)+whoHTML(c.r)+
       '<div class="ctl"><button type="button" data-pickcard="'+esc(c.id)+'" aria-pressed="'+(sel.indexOf(c.id)>-1)+'">'+(sel.indexOf(c.id)>-1?'✓ gewählt':'auswählen')+'</button>'+['übernehmen','diskutieren','verwerfen'].map(function(s){return '<button type="button" data-cst="'+esc(c.id)+'" data-v="'+s+'" aria-pressed="'+(st===s)+'">'+s+'</button>';}).join('')+'</div></div>';
   }
   var cb='<p class="sub no-pm">Karte über „auswählen“ markieren (Mehrfachauswahl) und dann einem Cluster zuordnen oder per Drag &amp; Drop ziehen. Cluster werden zu Kandidaten für die gemeinsamen 3–5 Leitplanken. '+roleToggle()+'</p>';
@@ -947,40 +1129,34 @@ VIEWFN.tb2=function(){
   var T=P.thr,best=sts[0];
   var title=best?(best.topShare*100>=T.cons?('Die Mehrheit sieht die Practice bei „'+best.label+'“ in der Rolle '+RL.filter(function(x){return x.id===best.top;})[0].t+'.'):'Bei keinem Thema gibt es bisher eine klare Mehrheit für eine Rolle.'):'Für diese Auswahl liegen keine Rollen-Zuordnungen vor.';
   var rb='<p class="sub">Sortiert nach Konsens. '+basisTxt(list)+'</p><div class="legend">'+RL.map(function(r){return '<span><i style="background:'+r.col+'"></i>'+r.t+'</span>';}).join('')+'</div>';
+  var uni=list.filter(function(r){return r.flags.some(function(f){return /undifferenziert/.test(f);});}).length;
+  if(uni)rb+='<p class="small warnline">Hinweis: '+uni+' Antwort'+(uni>1?'en':'')+' mit undifferenzierter Zuordnung (alle Themen gleiche Rolle) – in den Werten enthalten.</p>';
   sts.forEach(function(s){
     var tag=s.topShare*100>=T.cons?'<span class="tag k">Konsens</span>':(s.topShare*100<T.cont?'<span class="tag d">Strittig</span>':'');
     var big='';
-    if(gs.length>1){
-      var ps=gs.map(function(g){var t2=topicStat(g.resp,s.key);return t2.n?t2.c.own/t2.n:null;}).filter(function(x){return x!=null;});
-      if(ps.length>1&&(Math.max.apply(null,ps)-Math.min.apply(null,ps))*100>=T.rolePct)big='<span class="tag r">großer Unterschied</span>';
-    }
-    rb+='<div class="trow fx"><div class="tn">'+esc(s.label)+'<br><span class="basis">n='+s.n+'</span></div><div class="gstack">'+
-      gs.map(function(g){var t3=topicStat(g.resp,s.key);return (gs.length>1?'<div class="gl">'+esc(g.label)+' (n='+t3.n+')'+nBadge(t3.n)+'</div>':'')+stackHTML(t3);}).join('')+'</div><div>'+tag+' '+big+'</div></div>';
+    if(gs.length>1){var ps=gs.map(function(g){var t2=topicStat(g.resp,s.key);return t2.n?t2.c.own/t2.n:null;}).filter(function(x){return x!=null;});if(ps.length>1&&(Math.max.apply(null,ps)-Math.min.apply(null,ps))*100>=T.rolePct)big='<span class="tag r">großer Unterschied</span>';}
+    rb+='<div class="trow fx"><div class="tn">'+esc(s.label)+'<br><span class="basis">n='+s.n+'</span></div><div class="gstack">'+gs.map(function(g){var t3=topicStat(g.resp,s.key);return (gs.length>1?'<div class="gl">'+esc(g.label)+' (n='+t3.n+')'+nBadge(t3.n)+'</div>':'')+stackHTML(t3);}).join('')+'</div><div>'+tag+' '+big+'</div></div>';
   });
-  var h=acc('tb2:rollen','Rolle der Practice je Thema',sts.length+' Themen',rb,true);
-  // Auftrag
+  var q=acc('tb2:rollen','Rolle der Practice je Thema',sts.length+' Themen',rb,true);
   var cols={own:[],enable:[],connect:[],not:[],offen:[]};
   sts.forEach(function(s){var ov=P.auftrag[s.key];var colId=ov||(s.topShare*100>=T.cont?s.top:'offen');cols[colId].push({s:s,adj:!!ov});});
   var ab='<p class="sub">Automatisch aus der häufigsten Rolle je Thema abgeleitet. Strittige Themen stehen unter „zu klären“. Thema anklicken, um es in die nächste Spalte zu verschieben (OWN → ENABLE → CONNECT → NOT → zu klären).</p><div class="grid g5">';
-  RL.concat([{id:'offen',t:'ZU KLÄREN',col:'#FFD9CB',txt:'#202020'}]).forEach(function(c){
-    ab+='<div class="acol"><h4><span class="tag" style="background:'+c.col+';color:'+c.txt+';box-shadow:inset 0 0 0 1px var(--ink3)">'+c.t+'</span><span>'+cols[c.id].length+'</span></h4>'+cols[c.id].map(function(x){return '<button class="achip fx" type="button" data-auf="'+esc(x.s.key)+'">'+esc(x.s.label)+(x.adj?'<em>angepasst</em>':'')+'</button>';}).join('')+'</div>';});
+  RL.concat([{id:'offen',t:'ZU KLÄREN',col:'#FFD9CB',txt:'#202020'}]).forEach(function(c){ab+='<div class="acol"><h4><span class="tag" style="background:'+c.col+';color:'+c.txt+';box-shadow:inset 0 0 0 1px var(--ink3)">'+c.t+'</span><span>'+cols[c.id].length+'</span></h4>'+cols[c.id].map(function(x){return '<button class="achip fx" type="button" data-auf="'+esc(x.s.key)+'">'+esc(x.s.label)+(x.adj?'<em>angepasst</em>':'')+'</button>';}).join('')+'</div>';});
   ab+='</div>';
-  h+=acc('tb2:auftrag','Vorschlag Practice-Auftrag',cols.offen.length?(cols.offen.length+' zu klären'):'alle Themen zugeordnet',ab,false);
-  // Eigene Themen
+  q+=acc('tb2:auftrag','Vorschlag Practice-Auftrag',cols.offen.length?(cols.offen.length+' zu klären'):'alle Themen zugeordnet',ab,false);
   var cust=keys.filter(function(k){return /^x:/.test(k);});
-  h+=acc('tb2:eigen','Eigene Themen',String(cust.length),cust.length?cust.map(function(k){var s=topicStat(list,k);return '<div class="brow"><div class="lb">'+esc(topicLabel(k,D.resp))+' <span class="basis">'+s.n+' Nennung'+(s.n>1?'en':'')+'</span></div><div>'+stackHTML(s)+'</div></div>';}).join(''):'<p class="small">Keine eigenen Themen genannt.</p>',false);
-  // Leitplanken-Beitrag
+  q+=acc('tb2:eigen','Eigene Themen',String(cust.length),cust.length?cust.map(function(k){var s=topicStat(list,k);return '<div class="brow"><div class="lb">'+esc(topicLabel(k,D.resp))+' <span class="basis">'+s.n+' Nennung'+(s.n>1?'en':'')+'</span></div><div>'+stackHTML(s)+'</div></div>';}).join(''):'<p class="small">Keine eigenen Themen genannt.</p>',false);
   var lpg=gs.map(function(g){var c={1:0,2:0,3:0},n=0;g.resp.forEach(function(r){r.lp.forEach(function(l){if(c[l.v]!=null){c[l.v]++;n++;}});});return {g:g,c:c,n:n};});
   var lpTot=lpg.reduce(function(s,x){return s+x.n;},0);
   var lb='<p class="sub">Einordnung der eigenen Leitplanken: Zahlt der Practice-Auftrag darauf ein?</p><div class="legend"><span><i style="background:'+ALLCOL+'"></i>zahlt stark ein</span><span><i style="background:#D9CDC3"></i>teilweise</span><span><i style="background:#584F4A"></i>kaum</span></div>';
-  lpg.forEach(function(x){
-    var segs=[[3,ALLCOL,'#202020'],[2,'#D9CDC3','#202020'],[1,'#584F4A','#fff']].map(function(q){var v=x.n?x.c[q[0]]/x.n:0;return v>0?'<div style="width:'+(v*100)+'%;background:'+q[1]+';color:'+q[2]+'">'+(v>=.08?pc(v)+' %':'')+'</div>':'';}).join('');
-    lb+='<div class="trow fx"><div class="tn">'+esc(x.g.label)+'<br><span class="basis">n='+x.n+' Einordnungen'+(x.n<P.thr.smallN?' · geringe Basis':'')+'</span></div><div><div class="stack">'+segs+'</div></div><div></div></div>';
-  });
-  var beit=[];list.forEach(function(r){if(r.beitrag)beit.push({t:r.beitrag,r:r.rolle});});
-  lb+='<h4 style="margin-top:14px">Begründungen</h4><div style="margin:6px 0">'+roleToggle()+'</div>'+wall(beit,true);
-  h+=acc('tb2:lp','Beitrag zu den Leitplanken',lpTot+' Einordnungen',lb,false);
-  return shell('tb2','Themenblock 2 · Practice-Auftrag',title,h,'Wofür ist die Practice da, und was lassen wir bewusst los?',kernHTML('tb2',list));
+  lpg.forEach(function(x){var segs=[[3,ALLCOL,'#202020'],[2,'#D9CDC3','#202020'],[1,'#584F4A','#fff']].map(function(q2){var v=x.n?x.c[q2[0]]/x.n:0;return v>0?'<div style="width:'+(v*100)+'%;background:'+q2[1]+';color:'+q2[2]+'">'+(v>=.08?pc(v)+' %':'')+'</div>':'';}).join('');lb+='<div class="trow fx"><div class="tn">'+esc(x.g.label)+'<br><span class="basis">n='+x.n+' Einordnungen'+(x.n<P.thr.smallN?' · geringe Basis':'')+'</span></div><div><div class="stack">'+segs+'</div></div><div></div></div>';});
+  q+=acc('tb2:lp','Beitrag zu den Leitplanken',lpTot+' Einordnungen',lb,false);
+  // ---- qualitativ
+  var all=freeTexts(list).filter(function(x){return x.b==='tb2';}),us=usable(all);
+  var ql=acc('tb2:themen','Themen im Freitext',null,themeBlock(all,false),true);
+  ql+=acc('tb2:beit','Begründungen: Wie zahlt der Auftrag auf die Leitplanken ein?',us.length+' Texte','<div style="margin-bottom:6px">'+roleToggle()+'</div>'+wall(us,true),false);
+  var h=quantTop('tb2',kernHTML('tb2',list),q,sts.length+' Themen')+qualTop('tb2',all,ql);
+  return shell('tb2','Themenblock 2 · Practice-Auftrag',title,h,'Wofür ist die Practice da, und was lassen wir bewusst los?');
 };
 
 /* ---- Themenblock 3 ---- */
@@ -994,38 +1170,44 @@ VIEWFN.tb3=function(){
     var di=dopInfo(list,k);if(di.length>=2)doppel.push({k:k,lb:lb,di:di});
     if(st.n&&st.c.not/st.n*100>=T.home&&!FORMATS.some(function(f){if(f.derived)return false;var s=fmtShare(list,k,f.id);return s.base>0&&s.share*100>=T.home;}))home.push({k:k,lb:lb,share:st.c.not/st.n,n:st.n});
   });
+  var skipN=list.filter(function(r){return r.skip3;}).length;
   var title=(doppel.length||home.length)?('Bei '+doppel.length+(doppel.length===1?' Thema überschneidet':' Themen überschneiden')+' sich Formate, '+home.length+(home.length===1?' Thema hat':' Themen haben')+' noch kein Zuhause.'):'In den Formaten gibt es bisher keine Dopplungen und keine Themen ohne Zuhause.';
   var fb='<div class="cards5">'+FORMATS.map(function(f){return '<div class="sb'+(f.derived?' pj':'')+'"><b>'+esc(f.t)+'</b>'+(f.takt?'<span class="takt">'+esc(f.takt)+'</span>':'')+'<p>'+esc(f.z)+'</p></div>';}).join('')+'</div>';
-  var hb='<p class="sub">Zellwert = Anteil der Antworten, die das Thema diesem Format zuordnen. Die Spalte „Insurance Practice JF“ ist aus OWN, ENABLE und CONNECT abgeleitet. '+basisTxt(list)+'</p>';
+  var hb='<p class="sub">Zellwert = Anteil der Antworten, die das Thema diesem Format zuordnen. Die Spalte „Insurance Practice JF“ ist aus OWN, ENABLE und CONNECT abgeleitet. '+basisTxt(list)+'</p>'+(skipN?'<p class="small warnline">Hinweis: '+skipN+' Antwort'+(skipN>1?'en':'')+' laut Freitext ohne Bearbeitung von Themenblock 3 – aus diesem Block ausgenommen.</p>':'');
   gs.forEach(function(g){
     var gl=g.resp;
     hb+=(gs.length>1?'<h4 style="margin:14px 0 4px">'+esc(g.label)+' · n='+gl.length+'</h4>':'')+'<div style="overflow-x:auto"><table class="hm fx"><thead><tr><th class="rl">Thema</th>'+FORMATS.map(function(f){return '<th'+(f.derived?' class="pjh"':'')+'>'+esc(f.t)+'</th>';}).join('')+'</tr></thead><tbody>';
-    keys.forEach(function(k){
-      hb+='<tr><th class="rl" style="text-align:left;font-weight:600">'+esc(topicLabel(k,D.resp))+'</th>'+FORMATS.map(function(f){var s=fmtShare(gl,k,f.id),a=s.share;
-        return '<td class="'+(f.derived?'pj':'')+'" style="background:'+(s.base?'rgba(255,100,40,'+(0.08+a*0.85)+')':'var(--beige)')+';color:var(--ink)" title="'+s.hit+' von '+s.base+'">'+(s.base?pc(a):'–')+'</td>';}).join('')+'</tr>';});
+    keys.forEach(function(k){hb+='<tr><th class="rl" style="text-align:left;font-weight:600">'+esc(topicLabel(k,D.resp))+'</th>'+FORMATS.map(function(f){var s=fmtShare(gl,k,f.id),a=s.share;return '<td class="'+(f.derived?'pj':'')+'" style="background:'+(s.base?'rgba(255,100,40,'+(0.08+a*0.85)+')':'var(--beige)')+';color:var(--ink)" title="'+s.hit+' von '+s.base+'">'+(s.base?pc(a):'–')+'</td>';}).join('')+'</tr>';});
     hb+='</tbody></table></div>';
   });
-  function txtBox(map,k){var txt=[];list.forEach(function(r){if(r[map][k])txt.push({t:r[map][k],r:r.rolle});});return txt.length?'<div class="sw-wall" style="margin-top:8px">'+txt.map(function(t){return '<div class="pc">'+esc(t.t)+(P.wallRole?'<br>'+roleChip(t.r):'')+'</div>';}).join('')+'</div>':'';}
-  var db='<p class="sub">Thema in zwei oder mehr Formaten mit je ≥ '+T.home+' % (Practice JF zählt über den OWN-Anteil).</p>'+(doppel.length?doppel.map(function(d){return '<div class="tile fx" style="margin-bottom:10px"><b>'+esc(d.lb)+'</b><br><span class="small">'+d.di.map(function(x){return esc(x.f.t)+' '+pcs(x.share);}).join(' · ')+'</span>'+txtBox('dop',d.k)+'<div style="margin-top:6px">'+mark('dopl:'+d.k,'Dopplung: '+d.lb,'tb3')+'</div></div>';}).join(''):'<p class="small">Keine.</p>');
-  var ob='<p class="sub">≥ '+T.home+' % NOT OUR ROLE, aber kein Format mit ≥ '+T.home+' %.</p>'+(home.length?home.map(function(d){return '<div class="tile fx" style="margin-bottom:10px"><b>'+esc(d.lb)+'</b><br><span class="small">'+pcs(d.share)+' NOT OUR ROLE (n='+d.n+')</span>'+txtBox('ext',d.k)+'<div style="margin-top:6px">'+mark('home:'+d.k,'Ohne Zuhause: '+d.lb,'tb3')+'</div></div>';}).join(''):'<p class="small">Keine.</p>');
-  var fn=0,ab='<div style="margin-bottom:6px">'+roleToggle()+'</div><div class="grid g2">'+FORMATS.filter(function(f){return !f.derived;}).map(function(f){var tx=[];list.forEach(function(r){if(r.fmt[f.id])tx.push({t:r.fmt[f.id],r:r.rolle});});fn+=tx.length;return '<div class="tile"><h4 style="margin-bottom:8px">'+esc(f.t)+' <span class="basis">('+tx.length+')</span></h4>'+wall(tx,true).replace('class="wall"','class="sw-wall"')+'</div>';}).join('')+'</div>';
-  var h=acc('tb3:heat','Heatmap: Welches Thema gehört in welches Format?',keys.length+' Themen · '+FORMATS.length+' Formate',hb,true);
-  h+=acc('tb3:dop','Dopplungen',String(doppel.length),db,false);
-  h+=acc('tb3:home','Themen ohne Zuhause',String(home.length),ob,false);
-  h+=acc('tb3:formate','Die Formate (Steckbriefe)',FORMATS.length+' Formate',fb,false);
-  h+=acc('tb3:abgr','Abgrenzung je Format',fn+' Antworten',ab,false);
-  return shell('tb3','Themenblock 3 · Abgrenzung der Formate',title,h,'Welcher Termin ist wofür da, und wo streichen wir Dopplungen?',kernHTML('tb3',list));
+  var db='<p class="sub">Thema in zwei oder mehr Formaten mit je ≥ '+T.home+' % (Practice JF zählt über den OWN-Anteil). Die Begründungen stehen im Bereich „Qualitativ“.</p>'+(doppel.length?doppel.map(function(d){return '<div class="tile fx" style="margin-bottom:10px"><b>'+esc(d.lb)+'</b><br><span class="small">'+d.di.map(function(x){return esc(x.f.t)+' '+pcs(x.share);}).join(' · ')+'</span><div style="margin-top:6px">'+mark('dopl:'+d.k,'Dopplung: '+d.lb,'tb3')+'</div></div>';}).join(''):'<p class="small">Keine.</p>');
+  var ob='<p class="sub">≥ '+T.home+' % NOT OUR ROLE, aber kein Format mit ≥ '+T.home+' %.</p>'+(home.length?home.map(function(d){return '<div class="tile fx" style="margin-bottom:10px"><b>'+esc(d.lb)+'</b><br><span class="small">'+pcs(d.share)+' NOT OUR ROLE (n='+d.n+')</span><div style="margin-top:6px">'+mark('home:'+d.k,'Ohne Zuhause: '+d.lb,'tb3')+'</div></div>';}).join(''):'<p class="small">Keine.</p>');
+  var q=acc('tb3:heat','Heatmap: Welches Thema gehört in welches Format?',keys.length+' Themen · '+FORMATS.length+' Formate',hb,true);
+  q+=acc('tb3:dop','Dopplungen',String(doppel.length),db,false);
+  q+=acc('tb3:home','Themen ohne Zuhause',String(home.length),ob,false);
+  q+=acc('tb3:formate','Die Formate (Steckbriefe)',FORMATS.length+' Formate',fb,false);
+  // ---- qualitativ
+  var all=freeTexts(list).filter(function(x){return x.b==='tb3';}),us=usable(all);
+  var ql=acc('tb3:themen','Themen im Freitext',null,themeBlock(all,false),true);
+  var why=us.filter(function(x){return /^(dop|ext)/.test(x.f);});
+  ql+=acc('tb3:why','Begründungen zu Dopplungen und „Außerhalb der Formate“',why.length+' Texte','<p class="sub">Jede Karte zeigt, zu welchem Feld der Text geschrieben wurde. Texte können inhaltlich über das Feld hinausgehen.</p><div style="margin-bottom:6px">'+roleToggle()+'</div>'+wall(why,true,{lab:true}),false);
+  var fn=0,fa='<div class="grid g2">'+FORMATS.filter(function(f){return !f.derived;}).map(function(f){var tx=us.filter(function(x){return x.f==='fmt'+f.id;});fn+=tx.length;return '<div class="tile"><h4 style="margin-bottom:8px">'+esc(f.t)+' <span class="basis">('+tx.length+')</span></h4>'+wall(tx,true).replace('class="wall"','class="sw-wall"')+'</div>';}).join('')+'</div>';
+  ql+=acc('tb3:abgr','Abgrenzung je Format',fn+' Antworten',fa,false);
+  var h=quantTop('tb3',kernHTML('tb3',list),q,keys.length+' Themen · '+doppel.length+' Dopplungen')+qualTop('tb3',all,ql);
+  return shell('tb3','Themenblock 3 · Abgrenzung der Formate',title,h,'Welcher Termin ist wofür da, und wo streichen wir Dopplungen?');
 };
 
 /* ---- Mitgaben ---- */
 VIEWFN.mit=function(){
   if(!D.resp.length)return shell('mit','Mitgaben','Noch keine Daten – lade Fragebögen hoch.',noData(),'Was nehmen wir aus den Mitgaben für die Session mit?');
-  var list=selResp(),tx=[];list.forEach(function(r){if(r.abs)tx.push({t:r.abs,r:r.rolle});});
-  var oth={};list.forEach(function(r){r.other.forEach(function(w){var k=w.fid+'|'+w.frage;if(!oth[k])oth[k]={fid:w.fid,frage:w.frage,items:[]};oth[k].items.push({t:(w.antwort||'')+(w.wert!=null?' ('+w.wert+')':''),r:r.rolle});});});
+  var list=selResp();
+  var all=freeTexts(list).filter(function(x){return x.b==='mit';}),us=usable(all);
+  var oth={};list.forEach(function(r){r.other.forEach(function(w){var k=w.fid+'|'+w.frage;if(!oth[k])oth[k]={fid:w.fid,frage:w.frage,items:[]};oth[k].items.push(mkT(r,'oth'+w.fid,'mit',w.frage,(w.antwort||'')+(w.wert!=null?' ('+w.wert+')':'')));});});
   var ok=Object.keys(oth);
-  var h=acc('mit:abs','Was ich der Planungssession noch mitgeben möchte',tx.length+' Mitgaben','<div style="margin-bottom:6px">'+roleToggle()+'</div>'+wall(tx,true),true);
-  h+=acc('mit:weitere','Weitere Antworten',String(ok.length),'<p class="sub">Antworten zu Fragen, die keiner Ansicht zugeordnet sind (z. B. neue oder umbenannte Fragen). Nichts wird verworfen.</p>'+(ok.length?ok.map(function(k){var o=oth[k];return '<div class="tile" style="margin-bottom:10px"><h4 style="margin-bottom:6px">'+esc(o.frage||o.fid)+' <span class="basis">'+esc(o.fid)+'</span></h4>'+wall(o.items,true)+'</div>';}).join(''):'<p class="small">Keine weiteren Antworten.</p>'),ok.length>0);
-  return shell('mit','Mitgaben',tx.length+' Mitgaben zur Planungssession liegen vor.',h,'Was nehmen wir aus den Mitgaben für die Session mit?');
+  var ql=acc('mit:themen','Themen im Freitext',null,themeBlock(all,false),true);
+  ql+=acc('mit:abs','Was ich der Planungssession noch mitgeben möchte',us.length+' Mitgaben','<div style="margin-bottom:6px">'+roleToggle()+'</div>'+wall(us,true),true);
+  ql+=acc('mit:weitere','Weitere Antworten',String(ok.length),'<p class="sub">Antworten zu Fragen, die keiner Ansicht zugeordnet sind (z. B. neue oder umbenannte Fragen). Nichts wird verworfen.</p>'+(ok.length?ok.map(function(k){var o=oth[k];return '<div class="tile" style="margin-bottom:10px"><h4 style="margin-bottom:6px">'+esc(o.frage||o.fid)+' <span class="basis">'+esc(o.fid)+'</span></h4>'+wall(o.items,true)+'</div>';}).join(''):'<p class="small">Keine weiteren Antworten.</p>'),ok.length>0);
+  return shell('mit','Mitgaben',us.length+' Mitgaben zur Planungssession liegen vor.',qualTop('mit',all,ql),'Was nehmen wir aus den Mitgaben für die Session mit?');
 };
 
 /* ---- Session-Ergebnisse ---- */
@@ -1061,7 +1243,10 @@ function renderChips(){
   }
   $('#bBy').setAttribute('aria-pressed',S.byRole);$('#bBy').disabled=S.compare;
   $('#bCmp').setAttribute('aria-pressed',S.compare);
-  $('#nInfo').textContent='Auswahl: n='+selResp().length+' von '+D.resp.length;
+  var ns=selResp().length;
+  $('#nInfo').textContent='Auswahl: n='+ns+' von '+D.resp.length;
+  var nw=$('#nWarn');nw.hidden=!(ns>0&&ns<P.thr.minRole);nw.textContent=nw.hidden?'':'Achtung: Auswahl unter '+P.thr.minRole+' Personen – Antworten sind einer Person zuordenbar.';
+  var hn=0;Object.keys(P.hidden).forEach(function(k){if(P.hidden[k])hn++;});$('#hidN').textContent=hn;
 }
 function renderNav(){
   $('#views').innerHTML=VIEWS.map(function(v){return '<button class="tab" type="button" data-view="'+v.id+'"'+(S.view===v.id?' aria-current="true"':'')+'>'+esc(v.t)+'</button>';}).join('');
@@ -1074,13 +1259,14 @@ function renderBanner(){
 }
 function renderView(){
   var box=$('#viewBox'),y=window.pageYOffset;
-  vcache++;
+  vcache++;RN={};D.resp.forEach(function(r){RN[r.rolle]=(RN[r.rolle]||0)+1;});
   var html=safe('Ansicht '+S.view,function(){return VIEWFN[S.view]();});
   if(html===undefined)html='<div class="msg err">Diese Ansicht konnte nicht aufgebaut werden. Die anderen Ansichten funktionieren weiter. Details stehen in der Browser-Konsole.</div>';
   box.innerHTML='<section class="view active" id="v_'+S.view+'" aria-label="'+esc((VIEWS.filter(function(v){return v.id===S.view;})[0]||{}).t)+'">'+html+'</section>';
   bindView();
 }
 function bindView(){
+  var qf=$('#qualIn');if(qf)qf.addEventListener('change',function(){handleQual(qf.files);qf.value='';});
   var f=$('#fileIn'),d=$('#drop');
   if(d&&f){
     d.addEventListener('click',function(){f.click();});
@@ -1119,6 +1305,7 @@ document.addEventListener('click',function(e){
     if(d.assign){assignSel(d.assign);return;}
     if(d.rmcl){P.clusters=P.clusters.filter(function(c){return c.id!==d.rmcl;});Object.keys(P.cards).forEach(function(id){if(P.cards[id].c===d.rmcl)P.cards[id].c=null;});saveSess();renderView();return;}
     if(d.auf){var order=['own','enable','connect','not','offen'],cur=P.auftrag[d.auf];if(!cur){var s=topicStat(selResp(),d.auf);cur=s.topShare*100>=P.thr.cont?s.top:'offen';}P.auftrag[d.auf]=order[(order.indexOf(cur)+1)%5];saveSess();renderView();return;}
+    if(d.hide){P.hidden[d.hide]=!P.hidden[d.hide];if(!P.hidden[d.hide])delete P.hidden[d.hide];saveSess();renderChips();renderView();return;}
     if(d.rmopen!==undefined){P.open.splice(+d.rmopen,1);saveSess();renderView();return;}
     if(d.act){act(d.act);return;}
     if(b.id==='bPanel'){togglePanel();return;}
@@ -1155,6 +1342,14 @@ function act(a){
   else if(a==='thr'){fillThr();$('#dlgThr').showModal();}
   else if(a==='newcl'){var inp=$('#newCl'),nm=(inp&&inp.value.trim())||'Cluster '+(P.clusters.length+1);var id='cl'+Date.now();P.clusters.push({id:id,name:nm});if(S.cardSel.length)assignSel(id);else{saveSess();renderView();}}
   else if(a==='clrsel'){S.cardSel=[];renderView();}
+  else if(a==='qualpick'){var qi=$('#qualIn');if(qi)qi.click();}
+  else if(a==='qualrm'){D.qual=[];D.qualFile='';D.qualMsg='';renderAll();}
+  else if(a==='qualtpl'){
+    if(typeof XLSX==='undefined'){showMsg('err','Vorlage nicht möglich','<p>Die Excel-Bibliothek (SheetJS) wurde nicht geladen.</p>');return;}
+    var bl=qualTemplate(),fn='IP2027_Vorlage_Qualitative_Auswertung.xlsx';
+    try{var u=URL.createObjectURL(bl),an=document.createElement('a');an.href=u;an.download=fn;document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(u);an.remove();},4000);showMsg('warn','Download angestoßen – bitte prüfen','<p>Erwartete Datei: <code>'+esc(fn)+'</code>. Der Browser meldet nicht zurück, ob sie gespeichert wurde.</p>');}
+    catch(e){showMsg('err','Download nicht möglich','<p>'+esc(e&&e.message||e)+'</p>');}
+  }
   else if(a==='expall'||a==='colall'){$$('#viewBox details[data-acc]').forEach(function(d){d.open=(a==='expall');S.acc[d.dataset.acc]=(a==='expall');});}
   else if(a==='addopen'){P.open.push({t:'',o:'',d:''});saveSess();renderView();}
 }
@@ -1167,6 +1362,8 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){
   var t=e.target;
   if(t.dataset&&t.dataset.wallrole!==undefined){P.wallRole=t.checked;saveSess();renderView();}
+  else if(t.id==='chkHidden'){S.showHidden=t.checked;renderView();}
+  else if(t.id==='chkNA'){S.showNA=t.checked;renderView();}
   else if(t.dataset&&t.dataset.done){P.done[t.dataset.done]=t.checked;saveSess();renderPanel();}
 });
 $('#dlgThr').addEventListener('close',function(){renderView();});
@@ -1238,6 +1435,10 @@ function buildWorkbook(){
   se.push([]);se.push(['Diskussionsliste','erledigt']);P.marks.forEach(function(m){se.push([m.text,P.done[m.id]?'ja':'']);});
   se.push([]);se.push(['Offene Punkte & nächste Schritte']);se.push(['Thema','Verantwortlich','bis wann']);P.open.forEach(function(o){se.push([o.t,o.o,o.d]);});
   sheet('Session',se,[70,60,20]);
+  var qa=[['Block','Quelle','Thema / Typ','Antwortende','Texte','Aussage']],allT=freeTexts(all).filter(function(it){return it.sub&&!P.hidden[it.k];});
+  [['tb1','Themenblock 1'],['tb2','Themenblock 2'],['tb3','Themenblock 3'],['mit','Mitgaben']].forEach(function(bk){var its=allT.filter(function(it){return it.b===bk[0];});themeStats(its).forEach(function(t){qa.push([bk[1],'Stichworte (regelbasiert)',t.t,t.n,t.texts.length,'']);});});
+  D.qual.forEach(function(q){qa.push([q.block,q.ok?'Interpretiert · geprüft':'Entwurf',q.typ+(q.titel?': '+q.titel:''),q.n||'','',q.text+(q.belege.length?'  Belege: '+q.belege.join(' | '):'')]);});
+  sheet('Qualitativ',qa,[16,26,40,12,8,120]);
   // Rohdaten ohne Namen
   var raw=[['Response_ID','Schema_Version','Zeitstempel','Rolle','Themenblock','Bereich','Frage_ID','Frage','Typ','Antwort','Wert']];
   all.forEach(function(r){r.rows.forEach(function(w){if(w.fid==='TB0_NAME')return;raw.push([r.id,r.schema,r.ts,r.rolle,w.tb,w.bereich,w.fid,w.frage,w.typ,w.antwort,w.wert]);});});
@@ -1245,7 +1446,7 @@ function buildWorkbook(){
   // Info
   var schemas={};all.forEach(function(r){schemas[r.schema]=(schemas[r.schema]||0)+1;});
   var files={};all.forEach(function(r){files[r.file]=1;});
-  var inf=[['Schlüssel','Wert'],['Exportzeitpunkt',new Date().toISOString()],['Anzahl Fragebögen',all.length],['Anzahl Dateien',Object.keys(files).length],['Datenbasis',D.mode==='demo'?'DEMO-DATEN (fiktiv)':'echte Daten'],['Schema-Versionen',Object.keys(schemas).map(function(k){return k+' ('+schemas[k]+')';}).join(', ')],[],['Schwellenwerte']];
+  var inf=[['Schlüssel','Wert'],['Exportzeitpunkt',new Date().toISOString()],['Anzahl Fragebögen',all.length],['Anzahl Dateien',Object.keys(files).length],['Datenbasis',D.mode==='demo'?'DEMO-DATEN (fiktiv)':'echte Daten'],['Antworten mit Hinweis zur Qualität',all.filter(function(r){return r.flags.length;}).length],['Ausgeblendete Karten (nur Anzeige)',Object.keys(P.hidden).filter(function(k){return P.hidden[k];}).length],['Qualitative Auswertung',D.qual.length?D.qualFile+' ('+D.qual.filter(function(q){return q.ok;}).length+' geprüft)':'keine'],['Schema-Versionen',Object.keys(schemas).map(function(k){return k+' ('+schemas[k]+')';}).join(', ')],[],['Schwellenwerte']];
   Object.keys(THR_LAB).filter(function(k){return k!=='fmt';}).forEach(function(k){inf.push([THR_LAB[k],T[k]]);});
   sheet('Info',inf,[60,50]);
   return wb;
