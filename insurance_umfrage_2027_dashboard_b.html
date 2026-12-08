@@ -178,13 +178,13 @@ table.t{width:100%;border-collapse:collapse;font-size:.9rem}
 .kpi span{font-size:.875rem;color:var(--ink2)}
 
 /* Skalen */
-.scale{padding:18px 0}
+.scale{background:var(--off);border:2px solid var(--beige2);border-radius:var(--r-md);padding:16px 22px 14px;margin-top:16px}
 .scale:first-child{border-top:0}
-.sc-head{display:flex;justify-content:space-between;gap:20px;font-weight:600;font-size:1rem}
+.sc-head{display:flex;justify-content:space-between;gap:20px;font-weight:600;font-size:1rem;padding-bottom:6px;border-bottom:1px solid var(--beige2)}
 .sc-head .l{text-align:left}.sc-head .r{text-align:right}
 .sc-marks{position:relative;margin:8px 0 2px}
 .mrow{position:relative;height:56px}
-.mrow .track{position:absolute;left:0;right:0;top:46px;height:2px;background:var(--beige2)}
+.mrow .track{position:absolute;left:0;right:0;top:46px;height:2px;background:#CFC2B8}
 .mrow .m{position:absolute;top:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
 .mrow .m i{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid var(--c)}
 .mrow .lab{position:absolute;top:4px;white-space:nowrap;font-size:.92rem;font-weight:600;transform:translateX(-50%);left:clamp(var(--h,0px),var(--p,50%),calc(100% - var(--h,0px)))}
@@ -917,8 +917,7 @@ function scaleHTML(sc,gs,union){
   union.forEach(function(r){var v=r.s[sc.fid];if(v!=null){cnt[v]++;cols[v].push(r.rolle);}});
   var tot=cnt.reduce(function(a,b){return a+b;},0),dots='';
   for(var v=1;v<=7;v++){dots+='<div class="dcol"><div class="dstack">'+cols[v].map(function(rl){return '<i style="--c:'+RCOL[rl]+'" title="'+esc(rl)+'"></i>';}).join('')+'</div><div class="v"><b>'+v+'</b> · '+cnt[v]+'</div></div>';}
-  var all=scaleVals(union,sc.fid);
-  return '<div class="scale fx"><div class="sc-head"><span class="l">'+esc(sc.l)+'</span><span class="r">'+esc(sc.r)+'</span></div><div class="sc-marks">'+marks+'</div><div class="dots">'+dots+'</div>';
+  return '<div class="scale fx"><div class="sc-head"><span class="l">'+esc(sc.l)+'</span><span class="r">'+esc(sc.r)+'</span></div><div class="sc-marks">'+marks+'</div><div class="dots">'+dots+'</div></div>';
 }
 function barsHTML(items,gs,getter,opts){
   // items: [{key,label,eigen}], getter(list)->catCounts result
