@@ -889,18 +889,19 @@ VIEWFN.over=function(){
   var title=list.length?('Nach '+list.length+' Antworten: '+kons+' klare Konsens-Punkte, '+off+' offene Streitpunkte und '+rd+' Unterschiede zwischen den Karrierestufen.'):'Für diese Auswahl liegen keine Antworten vor.';
   var h='';
   if(list.length&&D.resp.length<P.thr.smallN)h+='<div class="banner warn">Vorläufig, geringe Datenbasis (n gesamt = '+D.resp.length+').</div>';
-  h+='<div class="grid g2" style="margin-top:18px">'+pick.map(function(s){return stmtCard(s,false);}).join('')+'</div>';
-  if(!pick.length)h+='<div class="empty">Mit den aktuellen Schwellenwerten ergeben sich keine Kernaussagen.</div>';
-  h+='<p class="no-pm" style="margin-top:14px"><button class="btn" type="button" data-act="copystm">Kernaussagen kopieren</button></p>';
+  var qb='<div class="grid g2" style="margin-top:6px">'+pick.map(function(s){return stmtCard(s,false);}).join('')+'</div>';
+  if(!pick.length)qb+='<div class="empty">Mit den aktuellen Schwellenwerten ergeben sich keine Kernaussagen.</div>';
+  qb+='<p class="no-pm" style="margin-top:14px"><button class="btn" type="button" data-act="copystm">Kernaussagen kopieren</button></p>';
   var fl=list.filter(function(r){return r.flags.length;});
-  if(fl.length)h+='<div class="banner warn" style="margin-top:14px">'+fl.length+' Antwort'+(fl.length>1?'en':'')+' mit Hinweis zur Antwortqualität: '+fl.map(function(r){return esc(r.rolle)+': '+esc(r.flags.join('; '));}).join(' · ')+'</div>';
+  if(fl.length){var fc={};fl.forEach(function(r){r.flags.forEach(function(f){fc[f]=(fc[f]||0)+1;});});h+='<div class="banner warn" style="margin-top:14px">Hinweis zur Antwortqualität: '+Object.keys(fc).map(function(f){return fc[f]+'× '+esc(f);}).join(' · ')+'</div>';}
+  qb+=acc('over:alle','Alle Kernaussagen',String(st.length),'<div class="grid g2">'+st.map(function(s){return stmtCard(s,false);}).join('')+'</div>',false);
+  h+=acc('over:quant','Quantitativ',pick.length+' Kernaussagen',qb,false,'top');
   var allT=freeTexts(list);
   h+=acc('over:quer','Querschnittsthemen aus den Freitexten',distinctN(usable(allT).filter(function(i){return i.sub;}))+' Antwortende',qualBand('over',usable(allT))+qualItemsAcc('over')+themeBlock(allT,true),true,'top qual');
   var sp=byRoleSplit(list),kp='<div class="kpis"><div class="kpi"><b>'+list.length+'</b><span>Antworten (Auswahl)</span></div><div class="kpi"><b>'+(list.length?pc(list.filter(function(r){return r.comp>=0.9;}).length/list.length):0)+' %</b><span>weitgehend vollständig</span></div>';
   ROLLEN.forEach(function(r){kp+='<div class="kpi" style="border-bottom:6px solid '+RCOL[r]+'"><b>'+sp[r].length+'</b><span>'+esc(r)+'</span></div>';});
   kp+='</div>';
   h+=acc('over:teil','Teilnahme',list.length+' Antworten',kp,true);
-  h+=acc('over:alle','Alle Kernaussagen',String(st.length),'<div class="grid g2">'+st.map(function(s){return stmtCard(s,false);}).join('')+'</div>',false);
   return shell('over','Auf einen Blick',title,h,'Was überrascht euch, was bestätigt euer Bild?');
 };
 
