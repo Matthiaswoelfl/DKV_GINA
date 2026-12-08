@@ -364,7 +364,7 @@
     check("A12-1 Kopfzeile: Logo und Titel „APKV | QPR 2027“, Tab-Titel gleich", !!doc().querySelector("header img, header svg, header .logo") && doc().querySelector("header").textContent.indexOf("APKV | QPR 2027") >= 0 && doc().title.indexOf("APKV | QPR 2027") >= 0, doc().title);
     check("A12-2 Genau drei Kacheln: 2 laufend / 1 im Plan / 0 kritisch", tiles().length === 3 && tiles()[0] === "2 Initiativen laufend" && tiles()[1] === "1 Im Plan" && tiles()[2] === "0 Kritisch", tiles().join(" | "));
     var rows = doc().querySelectorAll(".ini-table tbody tr"), r2 = Array.prototype.filter.call(rows, function (r) { return r.textContent.indexOf("Stabilisierung") >= 0; })[0], r1 = Array.prototype.filter.call(rows, function (r) { return r.textContent.indexOf("A(I)PKV") >= 0; })[0];
-    check("A12-5a Beobachten: Begründung steht unter dem Status (ohne [Dummy]), Im Plan: keine Zeile", !!r2.querySelector(".status-why") && r2.querySelector(".status-why").textContent.indexOf("Dummy") < 0 && !r1.querySelector(".status-why"));
+    check("A12-5a Keine Begründungszeile in der Übersicht", !r2.querySelector(".status-why") && !r1.querySelector(".status-why") && r2.textContent.indexOf("Platzhalter für die Demo") < 0);
     check("A12-5b Trend: „↓ schlechter seit …“ bei Beobachten, „→ unverändert“ bei Im Plan", /↓ schlechter/.test(r2.textContent) && /seit \d\d\.\d\d\./.test(r2.textContent) && /→ unverändert/.test(r1.textContent) && !/seit/.test(r1.textContent));
     var ini1 = db().initiativen.filter(function (i) { return i.id === "INI-001"; })[0];
     await P.ctx.store.upsert("initiativen", Object.assign({}, ini1, { status: "kritisch", statusGrund: "AT-Test" }), "Demo-Nutzer");

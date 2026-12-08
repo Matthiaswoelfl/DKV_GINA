@@ -36,7 +36,7 @@
       h("tbody", list.map(function (i) {
         return h("tr.portfolio-row.clickrow", { onclick: function (ev) { if (ev.target.tagName !== "A") location.hash = "#/initiative/" + i.id; } },
           h("td", h("a.row-link", { href: "#/initiative/" + i.id }, h("strong", i.titel))),
-          h("td", PMO.statusPill(cfg, i.status), trendChip(cfg, i), i.status !== "im-plan" && i.statusBegruendung ? h("span.status-why.small.muted.block", { title: i.statusBegruendung }, i.statusBegruendung) : null),
+          h("td", PMO.statusPill(cfg, i.status), trendChip(cfg, i)),
           h("td", verantwortlich(i)));
       })))) : PMO.empty("Keine laufenden Initiativen.", "Legen Sie unter „Initiativen“ eine an.", h("a.btn", { href: "#/initiative/neu" }, "Initiative anlegen"));
 
