@@ -13,7 +13,7 @@ from pathlib import Path
 from ..validation import pruefe_person, pruefe_statusbericht, pruefe_entscheidung, pruefe_abhaengigkeit, pruefe_kpi, pruefe_kpiwert, pruefe_kpizuordnung, pruefe_budget, pruefe_budgetwert, pruefe_risiko, pruefe_aufgabe, pruefe_initiative, pruefe_meilenstein, pruefe_workstream
 
 FIELDS = {
-    "initiativen": ["titel", "beschreibung", "ziel", "handlungsfeld", "status", "statusBegruendung", "phase",
+    "initiativen": ["titel", "beschreibung", "ziel", "status", "statusBegruendung", "phase",
                     "aktuellerStand", "spoke", "projektmanager", "bereiche", "abhaengigkeiten", "fertigstellung", "aktiv"],
     "meilensteine": ["initiativeId", "workstreamId", "titel", "beschreibung", "termin", "phase", "status", "managementRelevant"],
     "workstreams": ["initiativeId", "titel", "verantwortlich", "start", "ende", "status", "fortschrittsmodus", "fortschrittManuell"],

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PMO-Dashboard</title>
+<title>APKV | QPR 2027</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwMDM3ODEiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjIwIiBjeT0iNDYiIHI9IjUiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjE4IiByPSI1Ii8+PHBhdGggZD0iTTI1IDQ2aDE0YTggOCAwIDAgMCAwLTE2SDI1YTggOCAwIDAgMSAwLTE2aDE2Ii8+PC9nPjwvc3ZnPgo=" type="image/svg+xml">
 <style>
 /* ==========================================================================
@@ -393,16 +393,57 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
   .tabpanel,main{padding:0!important}
 }
 
+/* ---------- v2: schlanke Übersicht und VoSi-Roadmap ---------- */
+.tiles3{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:.6rem}
+a.tile{text-decoration:none;color:inherit}a.tile:hover{border-color:var(--az-link);box-shadow:var(--sh-2)}
+a.tile:focus-visible{outline:none;box-shadow:var(--focus)}
+.sec-h{font-size:var(--fs-l);margin:.2rem 0 .5rem;color:var(--az-deep)}
+.ini-table{table-layout:fixed}.ini-table th:nth-child(1){width:55%}.ini-table th:nth-child(2){width:20%}.ini-table td{padding:.4rem .9rem;vertical-align:middle}
+.ini-table .row-link{text-decoration:none;color:var(--az-deep)}
+.clickrow{cursor:pointer}.clickrow:hover{background:#F5F9FC}
+.block{display:block}
+.roadmap{margin-top:.8rem;padding:.7rem 1.2rem}
+.roadmap h2{margin:0;font-size:var(--fs-l);color:var(--az-deep)}
+.rm-head{margin-bottom:.2rem}
+.rm-chart{overflow:hidden}
+.rm-svg{display:block;max-height:110px}
+.rm-axis{stroke:#7C879E;stroke-width:2}.rm-tick{stroke:#7C879E;stroke-width:1}
+.rm-m{font-size:11px;fill:#4B576F}
+.rm-heute{stroke:#A5201A;stroke-width:1.5;stroke-dasharray:3 3}.rm-heute-t{font-size:11px;fill:#A5201A;font-weight:700}
+.rm-raute{fill:#003781;stroke:#fff;stroke-width:1.5}.rm-raute.past{fill:#9AA4B8}.rm-raute.next{fill:#13A0D3;stroke:#003781;stroke-width:2}
+.rm-d{font-size:11px;font-weight:700;fill:#122B54}.rm-d.past{fill:#6B7690;font-weight:400}
+.rm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.7rem;margin-top:.6rem}
+.rm-card{border:1px solid var(--line);border-radius:var(--r-m);padding:.6rem .8rem;background:#fff;min-width:0}
+.rm-card.next{border-color:#003781;box-shadow:inset 0 3px 0 #13A0D3}
+.rm-card.past{background:#F5F7FA;color:var(--ink-3)}
+.rm-h{margin:0;font-size:var(--fs-m);color:var(--az-deep)}.rm-mark{color:#003781}.rm-card.past .rm-mark{color:#9AA4B8}
+.rm-themen{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem;font-size:var(--fs-s)}
+.rm-ini{display:block;color:var(--ink-3);font-size:.75rem}
+.rm-ohne{margin:.7rem 0 0}
+.hint-placeholder{margin-top:.8rem}
+.g-vosi{position:absolute;top:0;bottom:0;border-left:2px dashed #003781;opacity:.55;pointer-events:none;z-index:1}
+.g-vosi-l{position:absolute;top:2px;left:3px;font-size:.65rem;color:#003781;white-space:nowrap;background:rgba(255,255,255,.85);padding:0 2px}
+.g-vosi-k{display:inline-block;width:0;height:.9rem;border-left:2px dashed #003781;vertical-align:middle;margin:0 .2rem}
+@media (max-width:899px){.rm-chart{display:none}.tiles3{grid-template-columns:1fr}.rm-cards{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  .uebersicht .tiles3{grid-template-columns:repeat(3,1fr)!important;gap:.4rem;margin-bottom:.4rem}.tile{padding:.3rem .6rem}.tile-n{font-size:1.4rem}
+  .roadmap{margin-top:.5rem;padding:.4rem .6rem;break-inside:avoid}.rm-chart{display:block!important}.rm-svg{max-height:80px}
+  .rm-cards{grid-template-columns:repeat(4,1fr)!important;gap:.4rem}.rm-card{padding:.3rem .5rem}
+  .ini-table td{padding:.3rem .6rem}.hint-placeholder{margin-top:.3rem}
+  a.rm-ohne,.rm-head .btn{display:none!important}
+}
+
 </style>
-<script>window.PMO_EMBED={"data": {"initiativen": [{"id": "INI-001", "titel": "Digitale Schadenmeldung", "beschreibung": "Kunden melden Schäden über einen durchgängigen digitalen Weg statt per Telefon.", "ziel": "Weniger Rückfragen, kürzere Bearbeitungszeit.", "handlungsfeld": "Kundenzufriedenheit", "status": "im-plan", "statusBegruendung": "", "phase": 4, "aktuellerStand": "Pilot mit zwei Teams läuft, Rückmeldungen werden gesammelt.", "spoke": "A. Muster", "projektmanager": "B. Beispiel", "bereiche": ["Schaden", "IT"], "abhaengigkeiten": "Abstimmung mit der IT-Plattform nötig.", "fertigstellung": "2027-06", "aktiv": true, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "INI-002", "titel": "Proaktive Kundenansprache", "beschreibung": "Kunden werden vor Vertragsende aktiv kontaktiert.", "ziel": "Mehr Verlängerungen im Bestand.", "handlungsfeld": "Kundenbindung", "status": "beobachten", "statusBegruendung": "Datenqualität der Kontaktdaten noch unklar.", "phase": 3, "aktuellerStand": "Konzept liegt im Entwurf vor.", "spoke": "C. Vorlage", "projektmanager": "B. Beispiel", "bereiche": ["Vertrieb", "Marketing"], "abhaengigkeiten": "Datenschutzfreigabe.", "fertigstellung": "2027-03", "aktiv": true, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "INI-003", "titel": "Kündigungsprävention", "beschreibung": "Frühwarnsystem für kündigungsgefährdete Verträge.", "ziel": "Kündigungsquote senken.", "handlungsfeld": "Kundenbindung", "status": "kritisch", "statusBegruendung": "Ein Meilenstein überschritten, Kapazität fehlt.", "phase": 2, "aktuellerStand": "Ursachenanalyse verzögert sich.", "spoke": "D. Probe", "projektmanager": "E. Test", "bereiche": ["Bestand", "Analytik"], "abhaengigkeiten": "Zugriff auf Bestandsdaten.", "fertigstellung": "2027-09", "aktiv": true, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "INI-004", "titel": "Cross-Selling im Bestand", "beschreibung": "Passende Zusatzprodukte im Kundenkontakt anbieten.", "ziel": "Höhere Produktdichte je Kunde.", "handlungsfeld": "Kundendurchdringung", "status": "im-plan", "statusBegruendung": "", "phase": 5, "aktuellerStand": "Einführung in der ersten Region.", "spoke": "F. Muster", "projektmanager": "E. Test", "bereiche": ["Vertrieb"], "abhaengigkeiten": "", "fertigstellung": "2027-02", "aktiv": true, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "INI-005", "titel": "Kundenfeedback in Echtzeit", "beschreibung": "Kurzbefragungen nach Kontaktpunkten, Auswertung im Dashboard.", "ziel": "Zufriedenheit schneller messen und steuern.", "handlungsfeld": "Kundenzufriedenheit", "status": "im-plan", "statusBegruendung": "", "phase": 1, "aktuellerStand": "Bedarf wird erhoben.", "spoke": "G. Vorlage", "projektmanager": "B. Beispiel", "bereiche": ["Service", "Analytik"], "abhaengigkeiten": "", "fertigstellung": "2027-12", "aktiv": true, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "workstreams": [{"id": "WS-001", "initiativeId": "INI-001", "titel": "Technische Plattform", "verantwortlich": "H. Technik", "start": "2026-06-01", "ende": "2027-01-31", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-002", "initiativeId": "INI-001", "titel": "Pilotbetrieb", "verantwortlich": "A. Muster", "start": "2026-09-01", "ende": "2027-02-28", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-003", "initiativeId": "INI-001", "titel": "Rollout-Vorbereitung", "verantwortlich": "B. Beispiel", "start": "2027-01-04", "ende": "2027-06-30", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-004", "initiativeId": "INI-002", "titel": "Datenbasis", "verantwortlich": "I. Daten", "start": "2026-08-03", "ende": "2027-01-29", "status": "beobachten", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-005", "initiativeId": "INI-002", "titel": "Konzept und Datenschutz", "verantwortlich": "C. Vorlage", "start": "2026-10-01", "ende": "2027-02-26", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-006", "initiativeId": "INI-002", "titel": "Kampagnenaufbau", "verantwortlich": "J. Markt", "start": "2027-01-11", "ende": "2027-04-30", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-007", "initiativeId": "INI-003", "titel": "Ursachenanalyse", "verantwortlich": "D. Probe", "start": "2026-07-01", "ende": "2026-12-18", "status": "kritisch", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-008", "initiativeId": "INI-003", "titel": "Frühwarn-Modell", "verantwortlich": "K. Modell", "start": "2026-12-01", "ende": "2027-05-31", "status": "beobachten", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-009", "initiativeId": "INI-003", "titel": "Einführung", "verantwortlich": "E. Test", "start": "2027-05-03", "ende": "2027-09-30", "status": "im-plan", "fortschrittsmodus": "manuell", "fortschrittManuell": 10, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-010", "initiativeId": "INI-004", "titel": "Region 1", "verantwortlich": "F. Muster", "start": "2026-09-01", "ende": "2026-12-18", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-011", "initiativeId": "INI-004", "titel": "Region 2", "verantwortlich": "L. Region", "start": "2026-12-01", "ende": "2027-02-26", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-012", "initiativeId": "INI-004", "titel": "Erfolgsmessung", "verantwortlich": "E. Test", "start": "2027-01-04", "ende": "2027-03-31", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-013", "initiativeId": "INI-005", "titel": "Bedarfserhebung", "verantwortlich": "G. Vorlage", "start": "2026-11-02", "ende": "2027-01-29", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-014", "initiativeId": "INI-005", "titel": "Befragungstool", "verantwortlich": "M. Tool", "start": "2027-01-04", "ende": "2027-07-30", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-015", "initiativeId": "INI-005", "titel": "Auswertung", "verantwortlich": "B. Beispiel", "start": "2027-04-01", "ende": "2027-12-17", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "aufgaben": [{"id": "AUF-001", "workstreamId": "WS-001", "titel": "Schnittstelle Schadensystem bauen", "jiraKey": "SCHAD-101", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-101", "status": "erledigt", "verantwortlich": "H. Technik", "faellig": "2026-09-30", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-002", "workstreamId": "WS-001", "titel": "Login mit Kundenkonto anbinden", "jiraKey": "SCHAD-102", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-102", "status": "erledigt", "verantwortlich": "H. Technik", "faellig": "2026-10-30", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-003", "workstreamId": "WS-001", "titel": "Foto-Upload testen", "jiraKey": "SCHAD-103", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-103", "status": "erledigt", "verantwortlich": "N. Test", "faellig": "2026-11-15", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-004", "workstreamId": "WS-001", "titel": "Lasttest vorbereiten", "jiraKey": "SCHAD-104", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-104", "status": "in-arbeit", "verantwortlich": "H. Technik", "faellig": "2026-12-15", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-005", "workstreamId": "WS-002", "titel": "Pilotteams schulen", "jiraKey": "", "jiraUrl": "", "status": "erledigt", "verantwortlich": "A. Muster", "faellig": "2026-10-15", "quelle": "manuell", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-006", "workstreamId": "WS-002", "titel": "Rückmeldungen wöchentlich auswerten", "jiraKey": "SCHAD-106", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-106", "status": "in-arbeit", "verantwortlich": "A. Muster", "faellig": "2026-12-18", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-007", "workstreamId": "WS-002", "titel": "Abschlussbericht Pilot", "jiraKey": "SCHAD-107", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-107", "status": "offen", "verantwortlich": "A. Muster", "faellig": "2027-01-29", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-008", "workstreamId": "WS-003", "titel": "Rollout-Plan erstellen", "jiraKey": "SCHAD-108", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-108", "status": "offen", "verantwortlich": "B. Beispiel", "faellig": "2027-02-12", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-009", "workstreamId": "WS-003", "titel": "Schulungsunterlagen erstellen", "jiraKey": "SCHAD-109", "jiraUrl": "https://jira.example.invalid/browse/SCHAD-109", "status": "offen", "verantwortlich": "O. Lehre", "faellig": "2027-03-31", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-010", "workstreamId": "WS-003", "titel": "Kommunikation an Filialen", "jiraKey": "", "jiraUrl": "", "status": "offen", "verantwortlich": "B. Beispiel", "faellig": "2027-04-30", "quelle": "manuell", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-011", "workstreamId": "WS-004", "titel": "Kontaktdaten bereinigen", "jiraKey": "KANS-111", "jiraUrl": "https://jira.example.invalid/browse/KANS-111", "status": "in-arbeit", "verantwortlich": "I. Daten", "faellig": "2026-12-04", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-012", "workstreamId": "WS-004", "titel": "Einwilligungen prüfen", "jiraKey": "KANS-112", "jiraUrl": "https://jira.example.invalid/browse/KANS-112", "status": "blockiert", "verantwortlich": "I. Daten", "faellig": "2026-12-11", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-013", "workstreamId": "WS-004", "titel": "Datenübergabe an Kampagnensystem", "jiraKey": "KANS-113", "jiraUrl": "https://jira.example.invalid/browse/KANS-113", "status": "offen", "verantwortlich": "I. Daten", "faellig": "2027-01-22", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-014", "workstreamId": "WS-005", "titel": "Ansprache-Konzept entwerfen", "jiraKey": "KANS-114", "jiraUrl": "https://jira.example.invalid/browse/KANS-114", "status": "in-arbeit", "verantwortlich": "C. Vorlage", "faellig": "2026-12-18", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-015", "workstreamId": "WS-005", "titel": "Datenschutz-Folgenabschätzung", "jiraKey": "KANS-115", "jiraUrl": "https://jira.example.invalid/browse/KANS-115", "status": "offen", "verantwortlich": "P. Recht", "faellig": "2027-01-29", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-016", "workstreamId": "WS-005", "titel": "Abstimmung Betriebsrat", "jiraKey": "", "jiraUrl": "", "status": "offen", "verantwortlich": "C. Vorlage", "faellig": "2027-02-12", "quelle": "manuell", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-017", "workstreamId": "WS-006", "titel": "Textbausteine erstellen", "jiraKey": "KANS-117", "jiraUrl": "https://jira.example.invalid/browse/KANS-117", "status": "offen", "verantwortlich": "J. Markt", "faellig": "2027-02-26", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-018", "workstreamId": "WS-006", "titel": "Erste Kampagne konfigurieren", "jiraKey": "KANS-118", "jiraUrl": "https://jira.example.invalid/browse/KANS-118", "status": "offen", "verantwortlich": "J. Markt", "faellig": "2027-03-31", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-019", "workstreamId": "WS-007", "titel": "Kündigungsgründe auswerten", "jiraKey": "KUEP-119", "jiraUrl": "https://jira.example.invalid/browse/KUEP-119", "status": "erledigt", "verantwortlich": "D. Probe", "faellig": "2026-09-30", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-020", "workstreamId": "WS-007", "titel": "Interviews mit Vertrieb", "jiraKey": "KUEP-120", "jiraUrl": "https://jira.example.invalid/browse/KUEP-120", "status": "in-arbeit", "verantwortlich": "D. Probe", "faellig": "2026-11-27", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-021", "workstreamId": "WS-007", "titel": "Datenzugriff Bestand klären", "jiraKey": "KUEP-121", "jiraUrl": "https://jira.example.invalid/browse/KUEP-121", "status": "blockiert", "verantwortlich": "D. Probe", "faellig": "2026-11-13", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-022", "workstreamId": "WS-007", "titel": "Ursachenbericht schreiben", "jiraKey": "KUEP-122", "jiraUrl": "https://jira.example.invalid/browse/KUEP-122", "status": "offen", "verantwortlich": "D. Probe", "faellig": "2026-12-18", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-023", "workstreamId": "WS-008", "titel": "Merkmale festlegen", "jiraKey": "KUEP-123", "jiraUrl": "https://jira.example.invalid/browse/KUEP-123", "status": "offen", "verantwortlich": "K. Modell", "faellig": "2027-01-22", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-024", "workstreamId": "WS-008", "titel": "Prototyp trainieren", "jiraKey": "KUEP-124", "jiraUrl": "https://jira.example.invalid/browse/KUEP-124", "status": "offen", "verantwortlich": "K. Modell", "faellig": "2027-03-31", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-026", "workstreamId": "WS-010", "titel": "Schulung Berater Region 1", "jiraKey": "XSELL-126", "jiraUrl": "https://jira.example.invalid/browse/XSELL-126", "status": "erledigt", "verantwortlich": "F. Muster", "faellig": "2026-11-13", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-027", "workstreamId": "WS-010", "titel": "Einführung begleiten", "jiraKey": "XSELL-127", "jiraUrl": "https://jira.example.invalid/browse/XSELL-127", "status": "in-arbeit", "verantwortlich": "F. Muster", "faellig": "2026-12-18", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-028", "workstreamId": "WS-010", "titel": "Feedback Berater einsammeln", "jiraKey": "", "jiraUrl": "", "status": "in-arbeit", "verantwortlich": "F. Muster", "faellig": "2026-12-11", "quelle": "manuell", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-029", "workstreamId": "WS-011", "titel": "Schulung Berater Region 2", "jiraKey": "XSELL-129", "jiraUrl": "https://jira.example.invalid/browse/XSELL-129", "status": "offen", "verantwortlich": "L. Region", "faellig": "2027-01-15", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-030", "workstreamId": "WS-011", "titel": "Einführung Region 2", "jiraKey": "XSELL-130", "jiraUrl": "https://jira.example.invalid/browse/XSELL-130", "status": "offen", "verantwortlich": "L. Region", "faellig": "2027-02-05", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-031", "workstreamId": "WS-012", "titel": "Messkonzept abstimmen", "jiraKey": "XSELL-131", "jiraUrl": "https://jira.example.invalid/browse/XSELL-131", "status": "offen", "verantwortlich": "E. Test", "faellig": "2027-01-29", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-032", "workstreamId": "WS-012", "titel": "Auswertung Produktdichte", "jiraKey": "XSELL-132", "jiraUrl": "https://jira.example.invalid/browse/XSELL-132", "status": "offen", "verantwortlich": "E. Test", "faellig": "2027-03-26", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-033", "workstreamId": "WS-013", "titel": "Workshop Fachbereiche", "jiraKey": "", "jiraUrl": "", "status": "erledigt", "verantwortlich": "G. Vorlage", "faellig": "2026-11-20", "quelle": "manuell", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-034", "workstreamId": "WS-013", "titel": "Anforderungen dokumentieren", "jiraKey": "FEED-134", "jiraUrl": "https://jira.example.invalid/browse/FEED-134", "status": "in-arbeit", "verantwortlich": "G. Vorlage", "faellig": "2026-12-18", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-035", "workstreamId": "WS-013", "titel": "Priorisierung abstimmen", "jiraKey": "", "jiraUrl": "", "status": "offen", "verantwortlich": "G. Vorlage", "faellig": "2027-01-15", "quelle": "manuell", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-036", "workstreamId": "WS-014", "titel": "Anbieter vergleichen", "jiraKey": "FEED-136", "jiraUrl": "https://jira.example.invalid/browse/FEED-136", "status": "offen", "verantwortlich": "M. Tool", "faellig": "2027-02-26", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-037", "workstreamId": "WS-014", "titel": "Prototyp Kurzbefragung", "jiraKey": "FEED-137", "jiraUrl": "https://jira.example.invalid/browse/FEED-137", "status": "offen", "verantwortlich": "M. Tool", "faellig": "2027-05-28", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-038", "workstreamId": "WS-015", "titel": "Dashboard-Entwurf", "jiraKey": "FEED-138", "jiraUrl": "https://jira.example.invalid/browse/FEED-138", "status": "offen", "verantwortlich": "B. Beispiel", "faellig": "2027-07-30", "quelle": "jira", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "risiken": [{"initiativeId": "INI-001", "titel": "Schnittstelle zum Bestandssystem verzögert sich", "beschreibung": "", "kategorie": "Technik", "wahrscheinlichkeit": 4, "auswirkung": 4, "massnahme": "Zusätzliche Testfenster mit dem Betreiber vereinbart.", "verantwortlich": "H. Technik", "frist": "2026-12-20", "status": "in-behandlung", "id": "RIS-001", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-001", "titel": "Pilotgruppe zu klein für belastbare Aussagen", "beschreibung": "", "kategorie": "Organisation", "wahrscheinlichkeit": 3, "auswirkung": 3, "massnahme": "Zweite Pilotgruppe prüfen.", "verantwortlich": "A. Muster", "frist": "2027-01-15", "status": "offen", "id": "RIS-002", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-001", "titel": "Datenschutzfreigabe liegt nicht rechtzeitig vor", "beschreibung": "", "kategorie": "Recht und Datenschutz", "wahrscheinlichkeit": 2, "auswirkung": 5, "massnahme": "Frühe Abstimmung mit dem Datenschutz.", "verantwortlich": "B. Beispiel", "frist": "2027-01-31", "status": "offen", "id": "RIS-003", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-002", "titel": "Kampagnenbudget nicht freigegeben", "beschreibung": "", "kategorie": "Budget", "wahrscheinlichkeit": 3, "auswirkung": 4, "massnahme": "", "verantwortlich": "C. Vorlage", "frist": "2027-01-20", "status": "offen", "id": "RIS-004", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-002", "titel": "Einwilligungen der Kunden fehlen", "beschreibung": "Ohne Einwilligung ist keine Ansprache möglich.", "kategorie": "Recht und Datenschutz", "wahrscheinlichkeit": 4, "auswirkung": 4, "massnahme": "Einwilligungsprozess vor Kampagnenstart prüfen.", "verantwortlich": "D. Muster", "frist": "2027-02-10", "status": "offen", "id": "RIS-005", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-003", "titel": "Frühwarnmodell liefert zu viele Fehlalarme", "beschreibung": "", "kategorie": "Technik", "wahrscheinlichkeit": 4, "auswirkung": 5, "massnahme": "Schwellen mit Fachbereich kalibrieren; Pilot mit Rückmeldung.", "verantwortlich": "E. Test", "frist": "2027-03-01", "status": "in-behandlung", "id": "RIS-006", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-003", "titel": "Fachbereich hat keine Kapazität für Rückmeldungen", "beschreibung": "", "kategorie": "Organisation", "wahrscheinlichkeit": 4, "auswirkung": 3, "massnahme": "", "verantwortlich": "F. Beispiel", "frist": "2027-02-15", "status": "offen", "id": "RIS-007", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-003", "titel": "Datenqualität im Quellsystem", "beschreibung": "", "kategorie": "Technik", "wahrscheinlichkeit": 3, "auswirkung": 4, "massnahme": "Bereinigung vor Modelltraining.", "verantwortlich": "E. Test", "frist": "2026-12-15", "status": "eingetreten", "id": "RIS-008", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-004", "titel": "Schulungstermine kollidieren mit Jahresabschluss", "beschreibung": "", "kategorie": "Termin", "wahrscheinlichkeit": 2, "auswirkung": 2, "massnahme": "Schulung auf Januar verlegt.", "verantwortlich": "B. Beispiel", "frist": "2026-12-10", "status": "geschlossen", "id": "RIS-009", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-004", "titel": "Akzeptanz bei Vertriebspartnern gering", "beschreibung": "", "kategorie": "Extern", "wahrscheinlichkeit": 3, "auswirkung": 3, "massnahme": "Partnerworkshop vor Einführung.", "verantwortlich": "B. Beispiel", "frist": "2027-01-31", "status": "offen", "id": "RIS-010", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"initiativeId": "INI-005", "titel": "Befragungsergebnisse nicht repräsentativ", "beschreibung": "", "kategorie": "Extern", "wahrscheinlichkeit": 2, "auswirkung": 3, "massnahme": "Stichprobenplan mit Statistik abstimmen.", "verantwortlich": "G. Vorlage", "frist": "2027-02-28", "status": "offen", "id": "RIS-011", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "budgets": [{"id": "BUD-001", "initiativeId": "INI-001", "titel": "Budget", "freigegeben": 520000, "prognoseManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BUD-002", "initiativeId": "INI-002", "titel": "Budget", "freigegeben": 175000, "prognoseManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BUD-003", "initiativeId": "INI-003", "titel": "Budget", "freigegeben": 420000, "prognoseManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BUD-004", "initiativeId": "INI-004", "titel": "Budget", "freigegeben": 160000, "prognoseManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BUD-005", "initiativeId": "INI-005", "titel": "Budget", "freigegeben": 195000, "prognoseManuell": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "budgetwerte": [{"id": "BW-001", "initiativeId": "INI-001", "titel": "2026-06", "monat": "2026-06", "plan": 40000, "ist": 40000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-002", "initiativeId": "INI-001", "titel": "2026-07", "monat": "2026-07", "plan": 40000, "ist": 40000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-003", "initiativeId": "INI-001", "titel": "2026-08", "monat": "2026-08", "plan": 40000, "ist": 40000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-004", "initiativeId": "INI-001", "titel": "2026-09", "monat": "2026-09", "plan": 40000, "ist": 40000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-005", "initiativeId": "INI-001", "titel": "2026-10", "monat": "2026-10", "plan": 40000, "ist": 40000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-006", "initiativeId": "INI-001", "titel": "2026-11", "monat": "2026-11", "plan": 40000, "ist": 40000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-007", "initiativeId": "INI-001", "titel": "2026-12", "monat": "2026-12", "plan": 40000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-008", "initiativeId": "INI-001", "titel": "2027-01", "monat": "2027-01", "plan": 40000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-009", "initiativeId": "INI-001", "titel": "2027-02", "monat": "2027-02", "plan": 40000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-010", "initiativeId": "INI-001", "titel": "2027-03", "monat": "2027-03", "plan": 40000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-011", "initiativeId": "INI-001", "titel": "2027-04", "monat": "2027-04", "plan": 40000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-012", "initiativeId": "INI-001", "titel": "2027-05", "monat": "2027-05", "plan": 40000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-013", "initiativeId": "INI-001", "titel": "2027-06", "monat": "2027-06", "plan": 40000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-014", "initiativeId": "INI-002", "titel": "2026-09", "monat": "2026-09", "plan": 25000, "ist": 28000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-015", "initiativeId": "INI-002", "titel": "2026-10", "monat": "2026-10", "plan": 25000, "ist": 28000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-016", "initiativeId": "INI-002", "titel": "2026-11", "monat": "2026-11", "plan": 25000, "ist": 28000, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-017", "initiativeId": "INI-002", "titel": "2026-12", "monat": "2026-12", "plan": 25000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-018", "initiativeId": "INI-002", "titel": "2027-01", "monat": "2027-01", "plan": 25000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-019", "initiativeId": "INI-002", "titel": "2027-02", "monat": "2027-02", "plan": 25000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-020", "initiativeId": "INI-002", "titel": "2027-03", "monat": "2027-03", "plan": 25000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-021", "initiativeId": "INI-003", "titel": "2026-08", "monat": "2026-08", "plan": 30000, "ist": 42600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-022", "initiativeId": "INI-003", "titel": "2026-09", "monat": "2026-09", "plan": 30000, "ist": 42600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-023", "initiativeId": "INI-003", "titel": "2026-10", "monat": "2026-10", "plan": 30000, "ist": 42600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-024", "initiativeId": "INI-003", "titel": "2026-11", "monat": "2026-11", "plan": 30000, "ist": 42600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-025", "initiativeId": "INI-003", "titel": "2026-12", "monat": "2026-12", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-026", "initiativeId": "INI-003", "titel": "2027-01", "monat": "2027-01", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-027", "initiativeId": "INI-003", "titel": "2027-02", "monat": "2027-02", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-028", "initiativeId": "INI-003", "titel": "2027-03", "monat": "2027-03", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-029", "initiativeId": "INI-003", "titel": "2027-04", "monat": "2027-04", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-030", "initiativeId": "INI-003", "titel": "2027-05", "monat": "2027-05", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-031", "initiativeId": "INI-003", "titel": "2027-06", "monat": "2027-06", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-032", "initiativeId": "INI-003", "titel": "2027-07", "monat": "2027-07", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-033", "initiativeId": "INI-003", "titel": "2027-08", "monat": "2027-08", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-034", "initiativeId": "INI-003", "titel": "2027-09", "monat": "2027-09", "plan": 30000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-035", "initiativeId": "INI-004", "titel": "2026-07", "monat": "2026-07", "plan": 20000, "ist": 18600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-036", "initiativeId": "INI-004", "titel": "2026-08", "monat": "2026-08", "plan": 20000, "ist": 18600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-037", "initiativeId": "INI-004", "titel": "2026-09", "monat": "2026-09", "plan": 20000, "ist": 18600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-038", "initiativeId": "INI-004", "titel": "2026-10", "monat": "2026-10", "plan": 20000, "ist": 18600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-039", "initiativeId": "INI-004", "titel": "2026-11", "monat": "2026-11", "plan": 20000, "ist": 18600, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-040", "initiativeId": "INI-004", "titel": "2026-12", "monat": "2026-12", "plan": 20000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-041", "initiativeId": "INI-004", "titel": "2027-01", "monat": "2027-01", "plan": 20000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-042", "initiativeId": "INI-004", "titel": "2027-02", "monat": "2027-02", "plan": 20000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-043", "initiativeId": "INI-005", "titel": "2026-10", "monat": "2026-10", "plan": 15000, "ist": 15800, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-044", "initiativeId": "INI-005", "titel": "2026-11", "monat": "2026-11", "plan": 15000, "ist": 15800, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-045", "initiativeId": "INI-005", "titel": "2026-12", "monat": "2026-12", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-046", "initiativeId": "INI-005", "titel": "2027-01", "monat": "2027-01", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-047", "initiativeId": "INI-005", "titel": "2027-02", "monat": "2027-02", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-048", "initiativeId": "INI-005", "titel": "2027-03", "monat": "2027-03", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-049", "initiativeId": "INI-005", "titel": "2027-04", "monat": "2027-04", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-050", "initiativeId": "INI-005", "titel": "2027-05", "monat": "2027-05", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-051", "initiativeId": "INI-005", "titel": "2027-06", "monat": "2027-06", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-052", "initiativeId": "INI-005", "titel": "2027-07", "monat": "2027-07", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-053", "initiativeId": "INI-005", "titel": "2027-08", "monat": "2027-08", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-054", "initiativeId": "INI-005", "titel": "2027-09", "monat": "2027-09", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-055", "initiativeId": "INI-005", "titel": "2027-10", "monat": "2027-10", "plan": 15000, "ist": null, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "statusberichte": [{"id": "SB-001", "initiativeId": "INI-001", "titel": "2026-10-30", "datum": "2026-10-30", "ampelZeit": "im-plan", "ampelBudget": "im-plan", "ampelRisiko": "im-plan", "ampelUmfang": "im-plan", "zusammenfassung": "Pilot gestartet, erste Rückmeldungen positiv.", "naechsteSchritte": "Auswertung Pilotphase vorbereiten.", "verfasser": "A. Beispiel", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "SB-002", "initiativeId": "INI-001", "titel": "2026-11-27", "datum": "2026-11-27", "ampelZeit": "im-plan", "ampelBudget": "im-plan", "ampelRisiko": "beobachten", "ampelUmfang": "im-plan", "zusammenfassung": "Pilot läuft stabil, ein Risiko zur Datenqualität neu bewertet.", "naechsteSchritte": "Maßnahme zur Datenqualität festlegen.", "verfasser": "A. Beispiel", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "SB-003", "initiativeId": "INI-002", "titel": "2026-11-20", "datum": "2026-11-20", "ampelZeit": "beobachten", "ampelBudget": "beobachten", "ampelRisiko": "im-plan", "ampelUmfang": "im-plan", "zusammenfassung": "Zeitplan wackelt wegen verspäteter Lieferung, Kosten leicht über Plan.", "naechsteSchritte": "Gespräch mit Lieferant, Budgetanpassung prüfen.", "verfasser": "B. Muster", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "SB-004", "initiativeId": "INI-003", "titel": "2026-10-15", "datum": "2026-10-15", "ampelZeit": "beobachten", "ampelBudget": "kritisch", "ampelRisiko": "beobachten", "ampelUmfang": "beobachten", "zusammenfassung": "Budget deutlich über Plan, Umfang wird geprüft.", "naechsteSchritte": "Entscheidung zum Umfang herbeiführen.", "verfasser": "C. Vorlage", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "SB-005", "initiativeId": "INI-004", "titel": "2026-11-25", "datum": "2026-11-25", "ampelZeit": "im-plan", "ampelBudget": "im-plan", "ampelRisiko": "im-plan", "ampelUmfang": "im-plan", "zusammenfassung": "Ziele nahezu erreicht, Abschluss im Februar.", "naechsteSchritte": "Abschlussbericht planen.", "verfasser": "D. Probe", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "entscheidungen": [{"id": "ENT-001", "initiativeId": "INI-003", "titel": "Umfang der Kampagne reduzieren oder Budget erhöhen", "benoetigtVon": "Lenkungskreis", "bis": "2026-11-30", "status": "offen", "ergebnis": "", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "ENT-002", "initiativeId": "INI-002", "titel": "Lieferant wechseln oder Verzug akzeptieren", "benoetigtVon": "Bereichsleitung", "bis": "2026-12-18", "status": "offen", "ergebnis": "", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "ENT-003", "initiativeId": "INI-001", "titel": "Datenquelle für Pilot freigeben", "benoetigtVon": "Datenschutz", "bis": "2027-01-15", "status": "offen", "ergebnis": "", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "ENT-004", "initiativeId": "INI-004", "titel": "Abschlusstermin auf Februar festlegen", "benoetigtVon": "Lenkungskreis", "bis": "2026-11-15", "status": "entschieden", "ergebnis": "Abschluss im Februar 2027 beschlossen.", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "abhaengigkeiten": [{"id": "ABH-001", "initiativeId": "INI-003", "aufInitiativeId": "INI-001", "titel": "Wartet auf Freigabe der Datenquelle aus dem Pilot", "beschreibung": "Ohne die Datenquelle kann die Kampagne nicht zielgenau starten.", "kritisch": true, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "ABH-002", "initiativeId": "INI-002", "aufInitiativeId": "INI-004", "titel": "Nutzt Ergebnisse aus dem Pilot im Bestand", "beschreibung": "", "kritisch": false, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "ABH-003", "initiativeId": "INI-005", "aufInitiativeId": "INI-002", "titel": "Braucht die neue Schnittstelle", "beschreibung": "", "kritisch": true, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "ABH-004", "initiativeId": "INI-004", "aufInitiativeId": "INI-001", "titel": "Abstimmung der Kommunikation", "beschreibung": "", "kritisch": false, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "personen": [{"id": "PER-001", "kennung": "Demo-Nutzer", "titel": "Demo-Nutzer (PMO)", "rolle": "pmo", "budgetSicht": true, "initiativen": [], "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "PER-002", "kennung": "lesend.test", "titel": "Lesende Person", "rolle": "lesend", "budgetSicht": false, "initiativen": [], "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "PER-003", "kennung": "pflege.test", "titel": "Pflegende Person (INI-001)", "rolle": "pflegend", "budgetSicht": false, "initiativen": ["INI-001"], "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "PER-004", "kennung": "budget.test", "titel": "Lesende Person mit Budgetsicht", "rolle": "lesend", "budgetSicht": true, "initiativen": [], "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "kpis": [{"id": "KPI-001", "titel": "Kundenzufriedenheit (NPS)", "einheit": "Punkte", "richtung": "hoeher", "quelle": "Kundenbefragung", "beschreibung": "Net Promoter Score, quartalsweise erhoben", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KPI-002", "titel": "Durchlaufzeit Schadenfall", "einheit": "Tage", "richtung": "niedriger", "quelle": "Fachbereich Schaden", "beschreibung": "Mittlere Zeit von Meldung bis Abschluss", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KPI-003", "titel": "Automatisierungsgrad", "einheit": "%", "richtung": "hoeher", "quelle": "Prozess-Monitoring", "beschreibung": "Anteil automatisch bearbeiteter Vorgänge", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KPI-004", "titel": "Fehlerquote", "einheit": "%", "richtung": "niedriger", "quelle": "Qualitätssicherung", "beschreibung": "Anteil fehlerhafter Vorgänge", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KPI-005", "titel": "Aktive Nutzer", "einheit": "Personen", "richtung": "hoeher", "quelle": "Nutzungsstatistik", "beschreibung": "Monatlich aktive Personen", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "kpizuordnungen": [{"id": "KZ-001", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "Kundenzufriedenheit (NPS)", "ausgangswert": 30, "zielwert": 45, "zieltermin": "2027-06", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-002", "initiativeId": "INI-001", "kpiId": "KPI-003", "titel": "Automatisierungsgrad", "ausgangswert": 40, "zielwert": 70, "zieltermin": "2027-06", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-003", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "Durchlaufzeit Schadenfall", "ausgangswert": 14, "zielwert": 8, "zieltermin": "2027-03", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-004", "initiativeId": "INI-002", "kpiId": "KPI-004", "titel": "Fehlerquote", "ausgangswert": 6, "zielwert": 2, "zieltermin": "2027-03", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-005", "initiativeId": "INI-003", "kpiId": "KPI-005", "titel": "Aktive Nutzer", "ausgangswert": 200, "zielwert": 800, "zieltermin": "2027-09", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-006", "initiativeId": "INI-004", "kpiId": "KPI-004", "titel": "Fehlerquote", "ausgangswert": 8, "zielwert": 3, "zieltermin": "2027-02", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-007", "initiativeId": "INI-004", "kpiId": "KPI-003", "titel": "Automatisierungsgrad", "ausgangswert": 20, "zielwert": 60, "zieltermin": "2027-02", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-008", "initiativeId": "INI-005", "kpiId": "KPI-001", "titel": "Kundenzufriedenheit (NPS)", "ausgangswert": 25, "zielwert": 40, "zieltermin": "2027-10", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "kpiwerte": [{"id": "KW-001", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-06", "monat": "2026-06", "wert": 30, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-002", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-07", "monat": "2026-07", "wert": 31, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-003", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-08", "monat": "2026-08", "wert": 33, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-004", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-09", "monat": "2026-09", "wert": 34, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-005", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-10", "monat": "2026-10", "wert": 36, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-006", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-11", "monat": "2026-11", "wert": 37, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-007", "initiativeId": "INI-001", "kpiId": "KPI-003", "titel": "2026-06", "monat": "2026-06", "wert": 40, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-008", "initiativeId": "INI-001", "kpiId": "KPI-003", "titel": "2026-07", "monat": "2026-07", "wert": 44, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-009", "initiativeId": "INI-001", "kpiId": "KPI-003", "titel": "2026-08", "monat": "2026-08", "wert": 47, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-010", "initiativeId": "INI-001", "kpiId": "KPI-003", "titel": "2026-09", "monat": "2026-09", "wert": 52, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-011", "initiativeId": "INI-001", "kpiId": "KPI-003", "titel": "2026-10", "monat": "2026-10", "wert": 55, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-012", "initiativeId": "INI-001", "kpiId": "KPI-003", "titel": "2026-11", "monat": "2026-11", "wert": 58, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-013", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "2026-06", "monat": "2026-06", "wert": 14, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-014", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "2026-07", "monat": "2026-07", "wert": 13.5, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-015", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "2026-08", "monat": "2026-08", "wert": 13, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-016", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "2026-09", "monat": "2026-09", "wert": 12.5, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-017", "initiativeId": "INI-002", "kpiId": "KPI-004", "titel": "2026-06", "monat": "2026-06", "wert": 6, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-018", "initiativeId": "INI-002", "kpiId": "KPI-004", "titel": "2026-07", "monat": "2026-07", "wert": 5.5, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-019", "initiativeId": "INI-002", "kpiId": "KPI-004", "titel": "2026-08", "monat": "2026-08", "wert": 5.2, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-020", "initiativeId": "INI-002", "kpiId": "KPI-004", "titel": "2026-09", "monat": "2026-09", "wert": 4.9, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-021", "initiativeId": "INI-003", "kpiId": "KPI-005", "titel": "2026-06", "monat": "2026-06", "wert": 200, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-022", "initiativeId": "INI-003", "kpiId": "KPI-005", "titel": "2026-07", "monat": "2026-07", "wert": 210, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-023", "initiativeId": "INI-003", "kpiId": "KPI-005", "titel": "2026-08", "monat": "2026-08", "wert": 260, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-024", "initiativeId": "INI-004", "kpiId": "KPI-004", "titel": "2026-06", "monat": "2026-06", "wert": 8, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-025", "initiativeId": "INI-004", "kpiId": "KPI-004", "titel": "2026-07", "monat": "2026-07", "wert": 7, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-026", "initiativeId": "INI-004", "kpiId": "KPI-004", "titel": "2026-08", "monat": "2026-08", "wert": 6, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-027", "initiativeId": "INI-004", "kpiId": "KPI-004", "titel": "2026-09", "monat": "2026-09", "wert": 5, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-028", "initiativeId": "INI-004", "kpiId": "KPI-004", "titel": "2026-10", "monat": "2026-10", "wert": 4.4, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-029", "initiativeId": "INI-004", "kpiId": "KPI-004", "titel": "2026-11", "monat": "2026-11", "wert": 3.6, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-030", "initiativeId": "INI-004", "kpiId": "KPI-003", "titel": "2026-06", "monat": "2026-06", "wert": 20, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-031", "initiativeId": "INI-004", "kpiId": "KPI-003", "titel": "2026-07", "monat": "2026-07", "wert": 28, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-032", "initiativeId": "INI-004", "kpiId": "KPI-003", "titel": "2026-08", "monat": "2026-08", "wert": 35, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-033", "initiativeId": "INI-004", "kpiId": "KPI-003", "titel": "2026-09", "monat": "2026-09", "wert": 41, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-034", "initiativeId": "INI-004", "kpiId": "KPI-003", "titel": "2026-10", "monat": "2026-10", "wert": 50, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-035", "initiativeId": "INI-004", "kpiId": "KPI-003", "titel": "2026-11", "monat": "2026-11", "wert": 63, "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel"}], "meilensteine": [{"id": "MS-001", "initiativeId": "INI-001", "titel": "Technische Anbindung fertig", "beschreibung": "", "termin": "2026-10", "phase": 4, "status": "erreicht", "managementRelevant": false, "workstreamId": "WS-001", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2026-10"}, {"id": "MS-002", "initiativeId": "INI-001", "titel": "Pilot abgeschlossen", "beschreibung": "Auswertung der Pilotphase.", "termin": "2026-12", "phase": 4, "status": "offen", "managementRelevant": true, "workstreamId": "WS-002", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2026-12"}, {"id": "MS-003", "initiativeId": "INI-001", "titel": "Rollout-Entscheidung", "beschreibung": "", "termin": "2027-02", "phase": 5, "status": "offen", "managementRelevant": true, "workstreamId": "WS-003", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-02"}, {"id": "MS-004", "initiativeId": "INI-001", "titel": "Flächeneinführung", "beschreibung": "", "termin": "2027-05", "phase": 5, "status": "offen", "managementRelevant": false, "workstreamId": "WS-003", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-05"}, {"id": "MS-005", "initiativeId": "INI-001", "titel": "Wirkung gemessen", "beschreibung": "", "termin": "2027-06", "phase": 6, "status": "offen", "managementRelevant": true, "workstreamId": "", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-06"}, {"id": "MS-006", "initiativeId": "INI-002", "titel": "Bedarf bestätigt", "beschreibung": "", "termin": "2026-09", "phase": 1, "status": "erreicht", "managementRelevant": false, "workstreamId": "WS-004", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2026-09"}, {"id": "MS-007", "initiativeId": "INI-002", "titel": "Konzept abgestimmt", "beschreibung": "Konzept mit Datenschutz und Vertrieb.", "termin": "2027-01", "phase": 3, "status": "offen", "managementRelevant": true, "workstreamId": "WS-005", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2026-12"}, {"id": "MS-008", "initiativeId": "INI-002", "titel": "Datenschutzfreigabe", "beschreibung": "", "termin": "2027-02", "phase": 3, "status": "offen", "managementRelevant": false, "workstreamId": "WS-005", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-02"}, {"id": "MS-009", "initiativeId": "INI-002", "titel": "Start erste Kampagne", "beschreibung": "", "termin": "2027-03", "phase": 4, "status": "offen", "managementRelevant": true, "workstreamId": "WS-006", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-03"}, {"id": "MS-010", "initiativeId": "INI-003", "titel": "Ursachenanalyse fertig", "beschreibung": "Ursprünglich für November geplant.", "termin": "2026-11", "phase": 2, "status": "offen", "managementRelevant": true, "workstreamId": "WS-007", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2026-09"}, {"id": "MS-011", "initiativeId": "INI-003", "titel": "Frühwarn-Konzept", "beschreibung": "", "termin": "2027-03", "phase": 3, "status": "offen", "managementRelevant": true, "workstreamId": "WS-008", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-03"}, {"id": "MS-012", "initiativeId": "INI-003", "titel": "Prototyp", "beschreibung": "", "termin": "2027-06", "phase": 4, "status": "offen", "managementRelevant": false, "workstreamId": "WS-008", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-04"}, {"id": "MS-013", "initiativeId": "INI-003", "titel": "Einführung", "beschreibung": "", "termin": "2027-09", "phase": 5, "status": "offen", "managementRelevant": false, "workstreamId": "WS-009", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-09"}, {"id": "MS-014", "initiativeId": "INI-004", "titel": "Schulung abgeschlossen", "beschreibung": "", "termin": "2026-11", "phase": 4, "status": "erreicht", "managementRelevant": false, "workstreamId": "WS-010", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2026-11"}, {"id": "MS-015", "initiativeId": "INI-004", "titel": "Einführung Region 1", "beschreibung": "", "termin": "2026-12-18", "phase": 5, "status": "offen", "managementRelevant": true, "workstreamId": "WS-010", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2026-11-27"}, {"id": "MS-016", "initiativeId": "INI-004", "titel": "Einführung Region 2", "beschreibung": "", "termin": "2027-W05", "phase": 5, "status": "offen", "managementRelevant": false, "workstreamId": "WS-011", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-W05"}, {"id": "MS-017", "initiativeId": "INI-004", "titel": "Erfolgsmessung", "beschreibung": "", "termin": "2027-02", "phase": 6, "status": "offen", "managementRelevant": true, "workstreamId": "WS-012", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-02"}, {"id": "MS-018", "initiativeId": "INI-005", "titel": "Bedarfserhebung abgeschlossen", "beschreibung": "", "termin": "2027-01", "phase": 1, "status": "offen", "managementRelevant": true, "workstreamId": "WS-013", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-01"}, {"id": "MS-019", "initiativeId": "INI-005", "titel": "Analyse der Befragungsdaten", "beschreibung": "", "termin": "2027-04", "phase": 2, "status": "offen", "managementRelevant": false, "workstreamId": "WS-015", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-04"}, {"id": "MS-020", "initiativeId": "INI-005", "titel": "Lösungskonzept", "beschreibung": "", "termin": "2027-07", "phase": 3, "status": "offen", "managementRelevant": true, "workstreamId": "WS-014", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-07"}, {"id": "MS-021", "initiativeId": "INI-005", "titel": "Umsetzungsstart", "beschreibung": "", "termin": "2027-10", "phase": 4, "status": "offen", "managementRelevant": false, "workstreamId": "WS-015", "version": 1, "geaendertAm": "2026-11-20T09:00:00Z", "geaendertVon": "Beispiel", "terminBasis": "2027-10"}], "protokoll": []}, "stammwerte": {"handlungsfelder": ["Kundenzufriedenheit", "Kundenbindung", "Kundendurchdringung"], "phasen": [{"nr": 1, "name": "Problem erkennen"}, {"nr": 2, "name": "Ursachen analysieren"}, {"nr": 3, "name": "Lösung konzipieren"}, {"nr": 4, "name": "Umsetzen"}, {"nr": 5, "name": "Einführen"}, {"nr": 6, "name": "Erfolg messen"}], "status": [{"id": "im-plan", "name": "Im Plan"}, {"id": "beobachten", "name": "Beobachten"}, {"id": "kritisch", "name": "Kritisch"}], "meilensteinStatus": [{"id": "offen", "name": "Offen"}, {"id": "erreicht", "name": "Erreicht"}], "horizontMonate": 12, "aufgabenStatus": [{"id": "offen", "name": "Offen"}, {"id": "in-arbeit", "name": "In Arbeit"}, {"id": "blockiert", "name": "Blockiert"}, {"id": "erledigt", "name": "Erledigt"}], "fortschrittsmodi": [{"id": "aufgaben", "name": "Aus Aufgaben berechnen"}, {"id": "manuell", "name": "Manuell schätzen"}], "schwellen": {"_hinweis": "[ANNAHME] Schwellen für Ampel-Vorschläge, bis Alina sie bestätigt (D-05).", "fortschrittGelb": -10, "fortschrittRot": -25, "ueberfaelligGelb": 1, "ueberfaelligRot": 2, "verschiebungGelbTage": 14, "verschiebungRotTage": 60, "risikoMittelAb": 7, "risikoHochAb": 15, "budgetGelbProzent": 100, "budgetRotProzent": 110, "berichtVeraltetTage": 30}, "risikoStatus": [{"id": "offen", "name": "Offen"}, {"id": "in-behandlung", "name": "In Behandlung"}, {"id": "eingetreten", "name": "Eingetreten"}, {"id": "geschlossen", "name": "Geschlossen"}], "risikoKategorien": ["Termin", "Budget", "Technik", "Organisation", "Recht und Datenschutz", "Extern"], "waehrung": "EUR"}};</script>
+<script>window.PMO_EMBED={"data": {"stichtag": "2026-12-08", "initiativen": [{"id": "INI-001", "titel": "A(I)PKV Rahmeninitiative", "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung mit Alina.", "ziel": "[Dummy] Ziel folgt nach Abstimmung mit Alina.", "status": "im-plan", "statusBegruendung": "", "phase": 3, "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung mit Alina.", "spoke": "N. N.", "projektmanager": "Platzhalter PM 1", "bereiche": ["[Dummy] Bereich"], "abhaengigkeiten": "[Dummy] Abhängigkeiten folgen.", "fertigstellung": "2027-12", "aktiv": true, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "INI-002", "titel": "Stabilisierung Beitragsleistung", "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung mit Alina.", "ziel": "[Dummy] Ziel folgt nach Abstimmung mit Alina.", "status": "beobachten", "statusBegruendung": "[Dummy] Platzhalter für die Demo", "phase": 2, "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung mit Alina.", "spoke": "N. N.", "projektmanager": "Platzhalter PM 2", "bereiche": ["[Dummy] Bereich"], "abhaengigkeiten": "[Dummy] Abhängigkeiten folgen.", "fertigstellung": "2027-09", "aktiv": true, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "workstreams": [{"id": "WS-001", "initiativeId": "INI-001", "titel": "[Dummy] Workstream 1", "verantwortlich": "N. N.", "start": "2026-07-01", "ende": "2027-03-31", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-002", "initiativeId": "INI-001", "titel": "[Dummy] Workstream 2", "verantwortlich": "N. N.", "start": "2026-10-01", "ende": "2027-06-30", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-003", "initiativeId": "INI-001", "titel": "[Dummy] Workstream 3", "verantwortlich": "N. N.", "start": "2027-01-01", "ende": "2027-11-30", "status": "im-plan", "fortschrittsmodus": "manuell", "fortschrittManuell": 15, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-004", "initiativeId": "INI-002", "titel": "[Dummy] Workstream 1", "verantwortlich": "N. N.", "start": "2026-08-01", "ende": "2027-02-28", "status": "beobachten", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-005", "initiativeId": "INI-002", "titel": "[Dummy] Workstream 2", "verantwortlich": "N. N.", "start": "2026-11-01", "ende": "2027-05-31", "status": "im-plan", "fortschrittsmodus": "aufgaben", "fortschrittManuell": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "WS-006", "initiativeId": "INI-002", "titel": "[Dummy] Workstream 3", "verantwortlich": "N. N.", "start": "2027-02-01", "ende": "2027-09-30", "status": "im-plan", "fortschrittsmodus": "manuell", "fortschrittManuell": 5, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "aufgaben": [{"id": "AUF-001", "workstreamId": "WS-001", "titel": "[Dummy] Aufgabe 1", "jiraKey": "DUMMY-1", "jiraUrl": "https://jira.example.invalid/browse/DUMMY-1", "status": "erledigt", "verantwortlich": "N. N.", "faellig": "2026-10-09", "quelle": "jira", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-002", "workstreamId": "WS-001", "titel": "[Dummy] Aufgabe 2", "jiraKey": "DUMMY-2", "jiraUrl": "https://jira.example.invalid/browse/DUMMY-2", "status": "erledigt", "verantwortlich": "N. N.", "faellig": "2026-11-08", "quelle": "jira", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-003", "workstreamId": "WS-001", "titel": "[Dummy] Aufgabe 3", "jiraKey": "", "jiraUrl": "", "status": "in-arbeit", "verantwortlich": "N. N.", "faellig": "2026-12-28", "quelle": "manuell", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-004", "workstreamId": "WS-002", "titel": "[Dummy] Aufgabe 4", "jiraKey": "DUMMY-3", "jiraUrl": "https://jira.example.invalid/browse/DUMMY-3", "status": "in-arbeit", "verantwortlich": "N. N.", "faellig": "2027-01-22", "quelle": "jira", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-005", "workstreamId": "WS-002", "titel": "[Dummy] Aufgabe 5", "jiraKey": "DUMMY-4", "jiraUrl": "https://jira.example.invalid/browse/DUMMY-4", "status": "blockiert", "verantwortlich": "N. N.", "faellig": "2026-12-03", "quelle": "jira", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-006", "workstreamId": "WS-002", "titel": "[Dummy] Aufgabe 6", "jiraKey": "", "jiraUrl": "", "status": "offen", "verantwortlich": "N. N.", "faellig": "2027-03-08", "quelle": "manuell", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-007", "workstreamId": "WS-004", "titel": "[Dummy] Aufgabe 1", "jiraKey": "DUMMY-5", "jiraUrl": "https://jira.example.invalid/browse/DUMMY-5", "status": "erledigt", "verantwortlich": "N. N.", "faellig": "2026-10-24", "quelle": "jira", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-008", "workstreamId": "WS-004", "titel": "[Dummy] Aufgabe 2", "jiraKey": "DUMMY-6", "jiraUrl": "https://jira.example.invalid/browse/DUMMY-6", "status": "in-arbeit", "verantwortlich": "N. N.", "faellig": "2026-12-18", "quelle": "jira", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-009", "workstreamId": "WS-004", "titel": "[Dummy] Aufgabe 3", "jiraKey": "", "jiraUrl": "", "status": "blockiert", "verantwortlich": "N. N.", "faellig": "2026-11-28", "quelle": "manuell", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-010", "workstreamId": "WS-005", "titel": "[Dummy] Aufgabe 4", "jiraKey": "DUMMY-7", "jiraUrl": "https://jira.example.invalid/browse/DUMMY-7", "status": "offen", "verantwortlich": "N. N.", "faellig": "2027-01-07", "quelle": "jira", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-011", "workstreamId": "WS-005", "titel": "[Dummy] Aufgabe 5", "jiraKey": "", "jiraUrl": "", "status": "offen", "verantwortlich": "N. N.", "faellig": "2027-02-21", "quelle": "manuell", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "AUF-012", "workstreamId": "WS-005", "titel": "[Dummy] Aufgabe 6", "jiraKey": "", "jiraUrl": "", "status": "in-arbeit", "verantwortlich": "N. N.", "faellig": "2027-02-06", "quelle": "manuell", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "risiken": [{"id": "RIS-001", "initiativeId": "INI-001", "titel": "[Dummy] Risiko Termin", "beschreibung": "", "kategorie": "Termin", "wahrscheinlichkeit": 2, "auswirkung": 2, "massnahme": "[Dummy] Maßnahme folgt.", "verantwortlich": "N. N.", "frist": "2027-01-07", "status": "offen", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "RIS-002", "initiativeId": "INI-001", "titel": "[Dummy] Risiko Budget", "beschreibung": "", "kategorie": "Budget", "wahrscheinlichkeit": 3, "auswirkung": 3, "massnahme": "", "verantwortlich": "N. N.", "frist": "2027-01-22", "status": "offen", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "RIS-003", "initiativeId": "INI-001", "titel": "[Dummy] Risiko Technik", "beschreibung": "", "kategorie": "Technik", "wahrscheinlichkeit": 4, "auswirkung": 4, "massnahme": "[Dummy] Maßnahme folgt.", "verantwortlich": "N. N.", "frist": "2027-02-06", "status": "in-behandlung", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "RIS-004", "initiativeId": "INI-002", "titel": "[Dummy] Risiko Extern", "beschreibung": "", "kategorie": "Extern", "wahrscheinlichkeit": 2, "auswirkung": 3, "massnahme": "[Dummy] Maßnahme folgt.", "verantwortlich": "N. N.", "frist": "2027-02-21", "status": "offen", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "RIS-005", "initiativeId": "INI-002", "titel": "[Dummy] Risiko Organisation", "beschreibung": "", "kategorie": "Organisation", "wahrscheinlichkeit": 3, "auswirkung": 4, "massnahme": "[Dummy] Maßnahme folgt.", "verantwortlich": "N. N.", "frist": "2027-03-08", "status": "offen", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "RIS-006", "initiativeId": "INI-002", "titel": "[Dummy] Risiko Recht und Datenschutz", "beschreibung": "", "kategorie": "Recht und Datenschutz", "wahrscheinlichkeit": 4, "auswirkung": 5, "massnahme": "", "verantwortlich": "N. N.", "frist": "2027-03-23", "status": "offen", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "budgets": [{"id": "BUD-001", "initiativeId": "INI-001", "titel": "Budget", "freigegeben": 85000, "prognoseManuell": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BUD-002", "initiativeId": "INI-002", "titel": "Budget", "freigegeben": 72000, "prognoseManuell": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "budgetwerte": [{"id": "BW-001", "initiativeId": "INI-001", "titel": "2026-07", "monat": "2026-07", "plan": 5000, "ist": 4500, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-002", "initiativeId": "INI-001", "titel": "2026-08", "monat": "2026-08", "plan": 5000, "ist": 4500, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-003", "initiativeId": "INI-001", "titel": "2026-09", "monat": "2026-09", "plan": 5000, "ist": 4500, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-004", "initiativeId": "INI-001", "titel": "2026-10", "monat": "2026-10", "plan": 5000, "ist": 4500, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-005", "initiativeId": "INI-001", "titel": "2026-11", "monat": "2026-11", "plan": 5000, "ist": 4500, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-006", "initiativeId": "INI-001", "titel": "2026-12", "monat": "2026-12", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-007", "initiativeId": "INI-001", "titel": "2027-01", "monat": "2027-01", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-008", "initiativeId": "INI-001", "titel": "2027-02", "monat": "2027-02", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-009", "initiativeId": "INI-001", "titel": "2027-03", "monat": "2027-03", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-010", "initiativeId": "INI-001", "titel": "2027-04", "monat": "2027-04", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-011", "initiativeId": "INI-001", "titel": "2027-05", "monat": "2027-05", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-012", "initiativeId": "INI-001", "titel": "2027-06", "monat": "2027-06", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-013", "initiativeId": "INI-002", "titel": "2026-07", "monat": "2026-07", "plan": 5000, "ist": 5200, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-014", "initiativeId": "INI-002", "titel": "2026-08", "monat": "2026-08", "plan": 5000, "ist": 5200, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-015", "initiativeId": "INI-002", "titel": "2026-09", "monat": "2026-09", "plan": 5000, "ist": 5200, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-016", "initiativeId": "INI-002", "titel": "2026-10", "monat": "2026-10", "plan": 5000, "ist": 5200, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-017", "initiativeId": "INI-002", "titel": "2026-11", "monat": "2026-11", "plan": 5000, "ist": 5200, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-018", "initiativeId": "INI-002", "titel": "2026-12", "monat": "2026-12", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-019", "initiativeId": "INI-002", "titel": "2027-01", "monat": "2027-01", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-020", "initiativeId": "INI-002", "titel": "2027-02", "monat": "2027-02", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-021", "initiativeId": "INI-002", "titel": "2027-03", "monat": "2027-03", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-022", "initiativeId": "INI-002", "titel": "2027-04", "monat": "2027-04", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-023", "initiativeId": "INI-002", "titel": "2027-05", "monat": "2027-05", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "BW-024", "initiativeId": "INI-002", "titel": "2027-06", "monat": "2027-06", "plan": 5000, "ist": null, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "statusberichte": [{"id": "SB-001", "initiativeId": "INI-001", "titel": "2026-11-28", "datum": "2026-11-28", "ampelZeit": "im-plan", "ampelBudget": "im-plan", "ampelRisiko": "im-plan", "ampelUmfang": "im-plan", "zusammenfassung": "[Dummy] Zusammenfassung folgt.", "naechsteSchritte": "[Dummy] Nächste Schritte folgen.", "verfasser": "Platzhalter PM 1", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "SB-002", "initiativeId": "INI-002", "titel": "2026-10-24", "datum": "2026-10-24", "ampelZeit": "beobachten", "ampelBudget": "beobachten", "ampelRisiko": "im-plan", "ampelUmfang": "im-plan", "zusammenfassung": "[Dummy] Zusammenfassung folgt.", "naechsteSchritte": "[Dummy] Nächste Schritte folgen.", "verfasser": "Platzhalter PM 2", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "entscheidungen": [{"id": "ENT-001", "initiativeId": "INI-001", "titel": "[Dummy] Entscheidung zur Vorlage im Vorstand", "benoetigtVon": "Vorstand", "bis": "2026-12-29", "status": "offen", "ergebnis": "", "vosiId": "VOS-002", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "ENT-002", "initiativeId": "INI-002", "titel": "[Dummy] Entscheidung zum Vorgehen", "benoetigtVon": "Lenkungskreis", "bis": "2026-12-28", "status": "offen", "ergebnis": "", "vosiId": "", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "abhaengigkeiten": [{"id": "ABH-001", "initiativeId": "INI-002", "aufInitiativeId": "INI-001", "titel": "[Dummy] Wartet auf Ergebnisse der Rahmeninitiative", "beschreibung": "[Dummy] Beschreibung folgt.", "kritisch": true, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "personen": [{"id": "PER-001", "kennung": "Demo-Nutzer", "titel": "Demo-Nutzer (PMO)", "rolle": "pmo", "budgetSicht": true, "initiativen": [], "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "PER-002", "kennung": "lesend.test", "titel": "Lesende Person", "rolle": "lesend", "budgetSicht": false, "initiativen": [], "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "PER-003", "kennung": "pflege.test", "titel": "Pflegende Person (INI-002)", "rolle": "pflegend", "budgetSicht": false, "initiativen": ["INI-002"], "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "PER-004", "kennung": "budget.test", "titel": "Lesende Person mit Budgetsicht", "rolle": "lesend", "budgetSicht": true, "initiativen": [], "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "kpis": [{"id": "KPI-001", "titel": "KPI A", "einheit": "%", "richtung": "hoeher", "quelle": "[Dummy]", "beschreibung": "[Dummy] Platzhalter-KPI", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KPI-002", "titel": "KPI B", "einheit": "Tage", "richtung": "niedriger", "quelle": "[Dummy]", "beschreibung": "[Dummy] Platzhalter-KPI", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "kpizuordnungen": [{"id": "KZ-001", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "KPI A", "ausgangswert": 40, "zielwert": 70, "zieltermin": "2027-11", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-002", "initiativeId": "INI-001", "kpiId": "KPI-002", "titel": "KPI B", "ausgangswert": 14, "zielwert": 8, "zieltermin": "2027-11", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-003", "initiativeId": "INI-002", "kpiId": "KPI-001", "titel": "KPI A", "ausgangswert": 40, "zielwert": 70, "zieltermin": "2027-11", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KZ-004", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "KPI B", "ausgangswert": 14, "zielwert": 8, "zieltermin": "2027-11", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "kpiwerte": [{"id": "KW-001", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-09", "monat": "2026-09", "wert": 40, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-002", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-10", "monat": "2026-10", "wert": 44, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-003", "initiativeId": "INI-001", "kpiId": "KPI-001", "titel": "2026-11", "monat": "2026-11", "wert": 49, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-004", "initiativeId": "INI-001", "kpiId": "KPI-002", "titel": "2026-09", "monat": "2026-09", "wert": 14, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-005", "initiativeId": "INI-001", "kpiId": "KPI-002", "titel": "2026-10", "monat": "2026-10", "wert": 13, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-006", "initiativeId": "INI-001", "kpiId": "KPI-002", "titel": "2026-11", "monat": "2026-11", "wert": 12, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-007", "initiativeId": "INI-002", "kpiId": "KPI-001", "titel": "2026-09", "monat": "2026-09", "wert": 40, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-008", "initiativeId": "INI-002", "kpiId": "KPI-001", "titel": "2026-10", "monat": "2026-10", "wert": 44, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-009", "initiativeId": "INI-002", "kpiId": "KPI-001", "titel": "2026-11", "monat": "2026-11", "wert": 49, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-010", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "2026-09", "monat": "2026-09", "wert": 14, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-011", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "2026-10", "monat": "2026-10", "wert": 13, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "KW-012", "initiativeId": "INI-002", "kpiId": "KPI-002", "titel": "2026-11", "monat": "2026-11", "wert": 12, "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "meilensteine": [{"id": "MS-001", "initiativeId": "INI-001", "titel": "[Dummy] Meilenstein 1", "beschreibung": "", "termin": "2026-11", "terminBasis": "2026-11", "phase": 3, "status": "erreicht", "managementRelevant": false, "workstreamId": "WS-001", "vosiId": "", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "MS-002", "initiativeId": "INI-001", "titel": "[Dummy] Meilenstein 2", "beschreibung": "", "termin": "2026-12-22", "terminBasis": "2026-12-22", "phase": 3, "status": "offen", "managementRelevant": true, "workstreamId": "WS-002", "vosiId": "VOS-002", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "MS-003", "initiativeId": "INI-001", "titel": "[Dummy] Meilenstein 3", "beschreibung": "", "termin": "2027-04", "terminBasis": "2027-03", "phase": 4, "status": "offen", "managementRelevant": false, "workstreamId": "WS-002", "vosiId": "", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "MS-004", "initiativeId": "INI-001", "titel": "[Dummy] Meilenstein 4", "beschreibung": "", "termin": "2027-11", "terminBasis": "2027-11", "phase": 6, "status": "offen", "managementRelevant": true, "workstreamId": "", "vosiId": "", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "MS-005", "initiativeId": "INI-002", "titel": "[Dummy] Meilenstein 1", "beschreibung": "", "termin": "2026-11-26", "terminBasis": "2026-10", "phase": 2, "status": "offen", "managementRelevant": false, "workstreamId": "WS-004", "vosiId": "", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "MS-006", "initiativeId": "INI-002", "titel": "[Dummy] Meilenstein 2", "beschreibung": "", "termin": "2027-02-16", "terminBasis": "2027-02-16", "phase": 3, "status": "offen", "managementRelevant": true, "workstreamId": "WS-005", "vosiId": "VOS-003", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "MS-007", "initiativeId": "INI-002", "titel": "[Dummy] Meilenstein 3", "beschreibung": "", "termin": "2027-05", "terminBasis": "2027-05", "phase": 4, "status": "offen", "managementRelevant": false, "workstreamId": "WS-005", "vosiId": "", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "MS-008", "initiativeId": "INI-002", "titel": "[Dummy] Meilenstein 4", "beschreibung": "", "termin": "2027-09", "terminBasis": "2027-09", "phase": 6, "status": "offen", "managementRelevant": true, "workstreamId": "", "vosiId": "", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "vositermine": [{"id": "VOS-001", "datum": "2026-10-29", "titel": "VoSi Oktober 2026", "gremium": "Vorstandssitzung", "notiz": "[Dummy] Termin als Platzhalter, echte Termine pflegt das PMO.", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "VOS-002", "datum": "2026-12-29", "titel": "VoSi Dezember 2026", "gremium": "Vorstandssitzung", "notiz": "[Dummy] Termin als Platzhalter, echte Termine pflegt das PMO.", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "VOS-003", "datum": "2027-02-28", "titel": "VoSi Februar 2027", "gremium": "Vorstandssitzung", "notiz": "[Dummy] Termin als Platzhalter, echte Termine pflegt das PMO.", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}, {"id": "VOS-004", "datum": "2027-04-30", "titel": "VoSi April 2027", "gremium": "Vorstandssitzung", "notiz": "[Dummy] Termin als Platzhalter, echte Termine pflegt das PMO.", "version": 1, "geaendertAm": "2026-12-08T09:00:00Z", "geaendertVon": "Beispiel"}], "protokoll": []}, "stammwerte": {"titel": "APKV | QPR 2027", "phasen": [{"nr": 1, "name": "Problem erkennen"}, {"nr": 2, "name": "Ursachen analysieren"}, {"nr": 3, "name": "Lösung konzipieren"}, {"nr": 4, "name": "Umsetzen"}, {"nr": 5, "name": "Einführen"}, {"nr": 6, "name": "Erfolg messen"}], "status": [{"id": "im-plan", "name": "Im Plan"}, {"id": "beobachten", "name": "Beobachten"}, {"id": "kritisch", "name": "Kritisch"}], "meilensteinStatus": [{"id": "offen", "name": "Offen"}, {"id": "erreicht", "name": "Erreicht"}], "horizontMonate": 12, "aufgabenStatus": [{"id": "offen", "name": "Offen"}, {"id": "in-arbeit", "name": "In Arbeit"}, {"id": "blockiert", "name": "Blockiert"}, {"id": "erledigt", "name": "Erledigt"}], "fortschrittsmodi": [{"id": "aufgaben", "name": "Aus Aufgaben berechnen"}, {"id": "manuell", "name": "Manuell schätzen"}], "schwellen": {"_hinweis": "[ANNAHME] Schwellen für Ampel-Vorschläge, bis Alina sie bestätigt (D-05).", "fortschrittGelb": -10, "fortschrittRot": -25, "ueberfaelligGelb": 1, "ueberfaelligRot": 2, "verschiebungGelbTage": 14, "verschiebungRotTage": 60, "risikoMittelAb": 7, "risikoHochAb": 15, "budgetGelbProzent": 100, "budgetRotProzent": 110, "berichtVeraltetTage": 30}, "risikoStatus": [{"id": "offen", "name": "Offen"}, {"id": "in-behandlung", "name": "In Behandlung"}, {"id": "eingetreten", "name": "Eingetreten"}, {"id": "geschlossen", "name": "Geschlossen"}], "risikoKategorien": ["Termin", "Budget", "Technik", "Organisation", "Recht und Datenschutz", "Extern"], "waehrung": "EUR"}};</script>
 </head>
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 <header class="hdr">
   <div class="hdr-in">
-    <a class="brand" href="#/uebersicht" aria-label="PMO-Dashboard, zur Übersicht">
+    <a class="brand" href="#/uebersicht" aria-label="APKV | QPR 2027, zur Übersicht">
       <img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTQ3NjAgMzY2MSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjwvZGVmcz48ZyBpZD0iRWJlbmVfeDAwMjBfMSI+PHBhdGggZD0iTTU4MCAyOTAzIDc1MiAyMzI4IDE0MzEgMjMyOCAxNTkyIDI5MDMgMjIyMSAyOTAzIDE1OTYgNzA4QzE1NjAgNTc5IDE0ODEgNTE5IDEzNDUgNTE5TDQ1NSA1MTkgNDU1IDcyNiA1MzAgNzI2QzYyMyA3MjYgNjczIDc2MiA2NzMgODMzIDY3MyA4ODAgNjYzIDkxOSA2MjYgMTAyNkwwIDI5MDMgNTgwIDI5MDNaTTEzNDUgMTkzOCA4NDEgMTkzOCAxMTA5IDEwNjIgMTM0NSAxOTM4Wk0yOTQ2IDI5MDMgMjk0NiA3MDFDMjk0NiA1ODcgMjg3OCA1MTkgMjc2NyA1MTlMMjIxNyA1MTkgMjIxNyA3MjYgMjI1MyA3MjZDMjM0NiA3MjYgMjM4NSA3NjUgMjM4NSA4NTlMMjM4NSAyOTAzIDI5NDYgMjkwM1pNMzkwMCAyOTAzIDM5MDAgNzAxQzM5MDAgNTg3IDM4MzIgNTE5IDM3MjEgNTE5TDMxNzEgNTE5IDMxNzEgNzI2IDMyMDYgNzI2QzMyOTkgNzI2IDMzMzggNzY1IDMzMzggODU5TDMzMzggMjkwMyAzOTAwIDI5MDNaTTQ4NjggMjkwMyA0ODY4IDEyOThDNDg2OCAxMTg0IDQ4MDAgMTExNiA0Njg5IDExMTZMNDE0NiAxMTE2IDQxNDYgMTMxOSA0MTc4IDEzMTlDNDI3MSAxMzE5IDQzMTAgMTM2MiA0MzEwIDE0NTVMNDMxMCAyOTAzIDQ4NjggMjkwM1pNNDg3OSA3MzZDNDg3OSA1NzYgNDc2MCA0ODAgNDU1NyA0ODAgNDM1NyA0ODAgNDIzNSA1NzYgNDIzNSA3MzYgNDIzNSA4OTggNDM1NyA5OTQgNDU1NyA5OTQgNDc2MCA5OTQgNDg3OSA4OTggNDg3OSA3MzZaTTUzNDIgMTYyN0M1NTI4IDE1MzggNTczMiAxNDg4IDU4OTIgMTQ4OCA2MDQzIDE0ODggNjA5NyAxNTQyIDYwOTcgMTY5OEw2MDk3IDE3MzhDNTg2OCAxNzc0IDU3OTcgMTc4OSA1NjY4IDE4MTcgNTU5MyAxODM0IDU1MjQgMTg1NiA1NDU2IDE4ODUgNTIzMSAxOTc1IDUxMjQgMjE0OSA1MTI0IDI0MTcgNTEyNCAyNzU3IDUyNzEgMjkyMSA1NTc1IDI5MjEgNTY4NSAyOTIxIDU3ODYgMjkwMCA1ODc1IDI4NjQgNTk1NCAyODI5IDYwMDAgMjgwMCA2MTE1IDI3MTFMNjExNSAyNzM2QzYxMTUgMjg0NiA2MTcyIDI5MDMgNjI4MyAyOTAzTDY3OTQgMjkwMyA2Nzk0IDI3MTEgNjc2OSAyNzExQzY2NzIgMjcxMSA2NjM3IDI2NjcgNjYzNyAyNTUzTDY2MzcgMTcwMkM2NjM3IDEyNDggNjQ3OSAxMDkwIDYwMjUgMTA5MCA1ODc5IDEwOTAgNTczNiAxMTA5IDU1OTYgMTE0MSA1NDU2IDExNzMgNTM4NSAxMjAyIDUyMTggMTI4NEw1MzQyIDE2MjdaTTYwOTcgMjA0NSA2MDk3IDIzOTJDNjAwMyAyNDg5IDU4OTAgMjU0NyA1NzkzIDI1NDcgNTY5MyAyNTQ3IDU2NTcgMjQ5NyA1NjU3IDIzNjMgNTY1NyAyMjMxIDU2ODUgMjE3MSA1Nzg2IDIxMzIgNTg2MSAyMDk5IDU5NTcgMjA3MSA2MDk3IDIwNDVaTTc2MDggMjkwMyA3NjA4IDE2OTVDNzcwMSAxNTkxIDc3OTcgMTU0NCA3OTA4IDE1NDQgODAyNyAxNTQ0IDgwNTUgMTU5MSA4MDU1IDE3NzFMODA1NSAyOTAzIDg2MTIgMjkwMyA4NjEyIDE2ODhDODYxMiAxNDA1IDg1OTIgMTMxNiA4NTAyIDEyMjAgODQyNyAxMTM3IDgzMTMgMTA5NSA4MTY1IDEwOTUgNzk0NyAxMDk1IDc3OTQgMTE2MiA3NTg3IDEzNTVMNzU4NyAxMjg0Qzc1ODcgMTE3MyA3NTI5IDExMTYgNzQxNSAxMTE2TDY4ODYgMTExNiA2ODg2IDEzMTkgNjkxOCAxMzE5QzcwMTEgMTMxOSA3MDUwIDEzNjIgNzA1MCAxNDU1TDcwNTAgMjkwMyA3NjA4IDI5MDNaTTEwMjY3IDI1MjggOTQ4OCAyNTI4IDEwMjMxIDE0ODUgMTAyMzEgMTExNiA5MDY2IDExMTZDODkzNCAxMTE2IDg4NzMgMTE3NiA4ODczIDEzMDlMODg3MyAxNjM0IDkwODEgMTYzNCA5MDgxIDE2MDJDOTA4MSAxNTIwIDkxMjMgMTQ4MCA5MjEyIDE0ODBMOTYxMyAxNDgwIDg4NjIgMjUzNSA4ODYyIDI5MDMgMTAyNjcgMjkwMyAxMDI2NyAyNTI4Wk0xNDc2MCAxODI2QzE0NzU4IDc4MiAxMzk3NyAxIDEyOTMyIDBMMTI5MjcgMEMxMTg4MSAxIDExMDk5IDc4NSAxMTA5OSAxODMxIDExMDk5IDI4NzkgMTE4ODIgMzY2MSAxMjkzMCAzNjYxIDEzOTc2IDM2NjEgMTQ3NTggMjg4MSAxNDc2MCAxODM1TDE0NzYwIDE4MjZaTTE0NDQ5IDE4MzFDMTQ0NDkgMjcyMSAxMzgwOSAzMzY4IDEyOTMwIDMzNjggMTIwNTAgMzM2OCAxMTQxMCAyNzIxIDExNDEwIDE4MzEgMTE0MTAgOTQwIDEyMDUwIDI5MyAxMjkzMCAyOTMgMTM4MDkgMjkzIDE0NDQ5IDk0NCAxNDQ0OSAxODMxWk0xMjQzMyAyODU3IDEyNDMzIDEwNjkgMTIxMjIgMTA2OUMxMTk2OCAxMDY5IDExOTA3IDExMjYgMTE5MDcgMTI4NEwxMTkwNyAyODU3IDEyNDMzIDI4NTdaTTEzNDI3IDI4NTcgMTM5NTIgMjg1NyAxMzk1MiAxMjg0QzEzOTUyIDExMjYgMTM4OTEgMTA2OSAxMzczNyAxMDY5TDEzNDI3IDEwNjkgMTM0MjcgMjg1N1pNMTMxOTQgMjg1NyAxMzE5NCA4MzdDMTMxOTQgNjc2IDEzMTM3IDYyMiAxMjk4MCA2MjJMMTI1MDggNjIyIDEyNTA4IDg0OCAxMjUzNiA4NDhDMTI2NDQgODQ4IDEyNjY1IDg3MiAxMjY2NSAxMDAyTDEyNjY1IDI4NTcgMTMxOTQgMjg1N1oiIGZpbGw9IiNGRkZGRkYiIGZpbGwtcnVsZT0ibm9uemVybyIvPjwvZz48L3N2Zz4=" alt="Allianz" height="26">
-      <span class="brand-t">PMO-Dashboard</span>
+      <span class="brand-t" id="brand-t">APKV | QPR 2027</span>
     </a>
     <span class="hdr-r"><span id="stand" class="small"></span><span id="user-box" class="user-box"></span></span>
   </div>
@@ -411,7 +452,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 <main id="main" class="main" tabindex="-1"></main>
 <footer id="footer" class="ftr"></footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<noscript><p style="padding:2rem">Für das PMO-Dashboard wird JavaScript benötigt.</p></noscript>
+<noscript><p style="padding:2rem">Für das Dashboard „APKV | QPR 2027“ wird JavaScript benötigt.</p></noscript>
 <script>
 /* Fachlogik: Termine, Validierung, abgeleitete Werte. Keine Oberfläche, kein Speicher.
    Regel gegen Doppelpflege: Abgeleitetes (nächster Meilenstein, überfällig, Phase x/6) wird hier berechnet, nie gespeichert. */
@@ -493,7 +534,6 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
   PMO.validateInitiative = function (i, cfg) {
     var e = {};
     if (!i.titel || !String(i.titel).trim()) e.titel = "Bitte einen Titel angeben.";
-    if (cfg.handlungsfelder.indexOf(i.handlungsfeld) < 0) e.handlungsfeld = "Bitte ein Handlungsfeld wählen.";
     if (!cfg.status.some(function (s) { return s.id === i.status; })) e.status = "Bitte einen Status wählen.";
     if (i.status !== "im-plan" && !(i.statusBegruendung && String(i.statusBegruendung).trim()))
       e.statusBegruendung = "Bei „Beobachten“ und „Kritisch“ bitte eine Begründung angeben.";
@@ -916,7 +956,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
   };
 
   /* ---------- Import-Prüfung (alle Objektarten, nichts wird teilweise übernommen) ---------- */
-  var KIND_NAME = { initiativen: "Initiative", workstreams: "Workstream", aufgaben: "Aufgabe", meilensteine: "Meilenstein", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", personen: "Person" };
+  var KIND_NAME = { initiativen: "Initiative", workstreams: "Workstream", aufgaben: "Aufgabe", meilensteine: "Meilenstein", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", personen: "Person", vositermine: "VoSi-Termin" };
   var PARENT = { workstreams: "initiativeId", meilensteine: "initiativeId", risiken: "initiativeId", budgets: "initiativeId", budgetwerte: "initiativeId", kpizuordnungen: "initiativeId", kpiwerte: "initiativeId", statusberichte: "initiativeId", entscheidungen: "initiativeId", abhaengigkeiten: "initiativeId" };
   PMO.validateDb = function (d, cfg) {
     var out = [], ids = {};
@@ -950,6 +990,11 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     each("entscheidungen", function (r) { add("entscheidungen", r, PMO.validateEntscheidung(r)); });
     each("abhaengigkeiten", function (r) { add("abhaengigkeiten", r, PMO.validateAbhaengigkeit(r, dd)); });
     each("personen", function (r) { add("personen", r, PMO.validatePerson(r, dd)); });
+    each("vositermine", function (r) { add("vositermine", r, PMO.validateVosi(r, d)); });
+    var vosiIds = {}; each("vositermine", function (r) { vosiIds[r.id] = true; });
+    ["meilensteine", "entscheidungen"].forEach(function (kind) {
+      each(kind, function (r) { if (r.vosiId && !vosiIds[r.vosiId]) out.push(KIND_NAME[kind] + " " + r.id + " (vosiId): Den VoSi-Termin " + r.vosiId + " gibt es nicht."); });
+    });
     /* Zugehörigkeiten */
     var iniIds = {}, wsIds = {};
     each("initiativen", function (r) { iniIds[r.id] = true; });
@@ -981,13 +1026,14 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
   PMO.pruefenSchreiben = function (ich, art, neu, alt, d) {
     if (ich.rolle === "pmo") return null;
     if (ich.rolle === "lesend") return "Ihre Rolle ist „Lesend“. Änderungen sind nicht erlaubt.";
-    if (art === "personen" || art === "kpis") return "Das darf nur das PMO.";
+    if (art === "personen" || art === "kpis" || art === "vositermine") return "Das darf nur das PMO.";
     if (art === "initiativen" && !alt) return "Neue Initiativen darf nur das PMO anlegen.";
     if ((art === "budgets" || art === "budgetwerte") && !ich.budgetSicht) return "Für das Budget fehlt Ihnen die Berechtigung.";
     var ziele = {}, n = 0;
     [alt, neu].forEach(function (rec) { if (rec) { var i = iniVon(d, art, rec); if (i) { ziele[i] = true; n++; } } });
     if (!n || Object.keys(ziele).some(function (z) { return ich.initiativen.indexOf(z) < 0; })) return "Diese Initiative ist Ihnen nicht zur Pflege zugewiesen.";
     if (art === "meilensteine" && !!(neu || {}).managementRelevant !== !!(alt || {}).managementRelevant) return "Die Management-Markierung setzt nur das PMO.";
+    if ((art === "meilensteine" || art === "entscheidungen") && String((neu || {}).vosiId || "") !== String((alt || {}).vosiId || "")) return "Die VoSi-Zuordnung setzt nur das PMO.";
     return null;
   };
 
@@ -1086,6 +1132,57 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     });
     return out;
   };
+
+  /* ---------- VoSi-Termine (Vorstandssitzung) und Roadmap ---------- */
+  PMO.vosiOf = function (db, id) { return (db.vositermine || []).filter(function (v) { return v.id === id; })[0] || null; };
+  PMO.validateVosi = function (v, db) {
+    var e = {}, t = String(v.titel || "").trim();
+    if (!v.datum || !isDay(v.datum)) e.datum = "Bitte ein Datum angeben.";
+    else if ((db.vositermine || []).some(function (o) { return o.id !== v.id && o.datum === v.datum; })) e.datum = "Für dieses Datum gibt es schon einen VoSi-Termin.";
+    if (!t) e.titel = "Bitte einen Titel angeben."; else if (t.length > 100) e.titel = "Der Titel ist zu lang (höchstens 100 Zeichen).";
+    if (String(v.gremium || "").length > 100) e.gremium = "Der Text ist zu lang (höchstens 100 Zeichen).";
+    return e;
+  };
+  /* Zahl der Themen (Meilensteine und Entscheidungen), die einem VoSi-Termin zugeordnet sind */
+  PMO.vosiZuordnungen = function (db, vosiId) {
+    return { ms: (db.meilensteine || []).filter(function (m) { return m.vosiId === vosiId; }).length, ent: (db.entscheidungen || []).filter(function (x) { return x.vosiId === vosiId; }).length };
+  };
+  /* Themen eines Termins: zugeordnete Meilensteine und offene Entscheidungen aktiver Initiativen */
+  PMO.vosiThemen = function (db, v) {
+    var aktiv = {}; (db.initiativen || []).forEach(function (i) { if (i.aktiv) aktiv[i.id] = i; });
+    var out = [];
+    (db.meilensteine || []).forEach(function (m) {
+      if (m.vosiId !== v.id || !aktiv[m.initiativeId]) return;
+      var p = PMO.parseTermin(m.termin);
+      out.push({ art: "Meilenstein", ini: aktiv[m.initiativeId], rec: m, titel: m.titel, href: "#/initiative/" + m.initiativeId + "/plan?ms=" + m.id, nachVosi: !!p && PMO.dayKey(p.end) > v.datum });
+    });
+    (db.entscheidungen || []).forEach(function (x) {
+      if (x.vosiId !== v.id || x.status !== "offen" || !aktiv[x.initiativeId]) return;
+      out.push({ art: "Entscheidung", ini: aktiv[x.initiativeId], rec: x, titel: x.titel, href: "#/initiative/" + x.initiativeId + "/verlauf", nachVosi: false });
+    });
+    return out.sort(function (a, b) { return a.ini.titel < b.ini.titel ? -1 : a.ini.titel > b.ini.titel ? 1 : a.art < b.art ? -1 : 1; });
+  };
+  /* Roadmap: vom Vormonat bis 12 Monate voraus, nach Datum */
+  PMO.vosiRoadmap = function (db) {
+    var now = PMO.today(), heute = PMO.dayKey(now), startKey = PMO.addMonths(PMO.monthKey(now), -1), endKey = PMO.addMonths(PMO.monthKey(now), 12);
+    var von = startKey + "-01", bis = endKey + "-31", next = null;
+    var list = (db.vositermine || []).filter(function (v) { return v.datum >= von && v.datum <= bis; }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; }).map(function (v) {
+      var tage = Math.round((PMO.parseTermin(v.datum).start - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      var r = { v: v, vergangen: v.datum < heute, tage: tage, themen: PMO.vosiThemen(db, v), naechster: false };
+      if (!r.vergangen && !next) { next = r; r.naechster = true; }
+      return r;
+    });
+    return { start: startKey, ende: endKey, termine: list };
+  };
+  PMO.mgmtOhneVosi = function (db) {
+    var aktiv = {}; (db.initiativen || []).forEach(function (i) { if (i.aktiv) aktiv[i.id] = true; });
+    return (db.meilensteine || []).filter(function (m) { return aktiv[m.initiativeId] && m.status === "offen" && m.managementRelevant && !m.vosiId; });
+  };
+  /* Kennzahlen der Übersicht: nur der gepflegte Status zählt */
+  PMO.portfolioKennzahlen = function (db) {
+    var a = (db.initiativen || []).filter(function (i) { return i.aktiv; });
+    return { laufend: a.length, imPlan: a.filter(function (i) { return i.status === "im-plan"; }).length, kritisch: a.filter(function (i) { return i.status === "kritisch"; }).length };
+  };
 })();
 
 </script>
@@ -1112,8 +1209,8 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
   function show(v) { return Array.isArray(v) ? v.join(", ") : v === undefined || v === null ? "" : String(v); }
 
   var FIELDS = {
-    initiativen: ["titel", "beschreibung", "ziel", "handlungsfeld", "status", "statusBegruendung", "phase", "aktuellerStand", "spoke", "projektmanager", "bereiche", "abhaengigkeiten", "fertigstellung", "aktiv"],
-    meilensteine: ["initiativeId", "workstreamId", "titel", "beschreibung", "termin", "phase", "status", "managementRelevant"],
+    initiativen: ["titel", "beschreibung", "ziel", "status", "statusBegruendung", "phase", "aktuellerStand", "spoke", "projektmanager", "bereiche", "abhaengigkeiten", "fertigstellung", "aktiv"],
+    meilensteine: ["initiativeId", "workstreamId", "titel", "beschreibung", "termin", "phase", "status", "managementRelevant", "vosiId"],
     workstreams: ["initiativeId", "titel", "verantwortlich", "start", "ende", "status", "fortschrittsmodus", "fortschrittManuell"],
     aufgaben: ["workstreamId", "titel", "jiraKey", "jiraUrl", "status", "verantwortlich", "faellig", "quelle"],
     budgets: ["initiativeId", "titel", "freigegeben", "prognoseManuell"],
@@ -1123,13 +1220,14 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     kpizuordnungen: ["initiativeId", "kpiId", "titel", "ausgangswert", "zielwert", "zieltermin"],
     kpiwerte: ["initiativeId", "kpiId", "titel", "monat", "wert"],
     statusberichte: ["initiativeId", "titel", "datum", "ampelZeit", "ampelBudget", "ampelRisiko", "ampelUmfang", "zusammenfassung", "naechsteSchritte", "verfasser"],
-    entscheidungen: ["initiativeId", "titel", "benoetigtVon", "bis", "status", "ergebnis"],
+    entscheidungen: ["initiativeId", "titel", "benoetigtVon", "bis", "status", "ergebnis", "vosiId"],
+    vositermine: ["titel", "datum", "gremium", "notiz"],
     abhaengigkeiten: ["initiativeId", "aufInitiativeId", "titel", "beschreibung", "kritisch"],
     risiken: ["initiativeId", "titel", "beschreibung", "kategorie", "wahrscheinlichkeit", "auswirkung", "massnahme", "verantwortlich", "frist", "status"]
   };
-  var PREFIX = { initiativen: "INI", meilensteine: "MS", workstreams: "WS", aufgaben: "AUF", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH" };
-  var LABEL = { initiativen: "Initiative", meilensteine: "Meilenstein", workstreams: "Workstream", aufgaben: "Aufgabe", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit" };
-  var KINDS = ["initiativen", "workstreams", "aufgaben", "meilensteine", "risiken", "budgets", "budgetwerte", "kpis", "kpizuordnungen", "kpiwerte", "statusberichte", "entscheidungen", "abhaengigkeiten", "personen"];
+  var PREFIX = { initiativen: "INI", meilensteine: "MS", workstreams: "WS", aufgaben: "AUF", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH", vositermine: "VOS" };
+  var LABEL = { initiativen: "Initiative", meilensteine: "Meilenstein", workstreams: "Workstream", aufgaben: "Aufgabe", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", vositermine: "VoSi-Termin" };
+  var KINDS = ["initiativen", "workstreams", "aufgaben", "meilensteine", "risiken", "budgets", "budgetwerte", "kpis", "kpizuordnungen", "kpiwerte", "statusberichte", "entscheidungen", "abhaengigkeiten", "personen", "vositermine"];
   function ensureKinds(db) { KINDS.forEach(function (k) { db[k] = db[k] || []; }); db.protokoll = db.protokoll || []; return db; }
 
   /* Gemeinsame Änderungslogik (spiegelt app/server/storage.py) */
@@ -1153,6 +1251,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       if (kind === "meilensteine" && !rec.terminBasis) rec.terminBasis = rec.termin;
       entries.push({ zeit: ts, person: user, objekt: LABEL[kind] + " " + rec.id, feld: "(neu angelegt)", alt: "", neu: rec.titel });
     }
+    if (kind === "meilensteine" && rec.vosiId) rec.managementRelevant = true;   // VoSi-Zuordnung setzt die Management-Markierung
     rec.geaendertAm = ts;
     rec.geaendertVon = user;
     if (idx >= 0) list[idx] = rec; else list.push(rec);
@@ -1264,6 +1363,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
         var why = PMO.pruefenSchreiben(self.db.ich, kind, null, old || null, f);
         if (why) throw new Error(why);
         if (kind === "personen" && old && old.rolle === "pmo" && f.personen.filter(function (p) { return p.rolle === "pmo"; }).length < 2) throw new Error("Die letzte PMO-Person lässt sich nicht entfernen.");
+        if (kind === "vositermine") { var z = PMO.vosiZuordnungen(f, id), n = z.ms + z.ent; if (n) throw new Error("Der VoSi-Termin kann nicht gelöscht werden: ihm sind " + n + " Themen zugeordnet (" + z.ms + " Meilensteine, " + z.ent + " Entscheidungen)."); }
         applyDelete(f, kind, id, user);
       });
       return Promise.resolve();
@@ -1638,6 +1738,10 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       var d0 = new Date(from.getFullYear(), from.getMonth() + k, 1);
       overlay.appendChild(px(h("span.g-line"), "left", (k === opts.months ? 100 : pos(d0)) + "%"));
     }
+    (opts.vlines || []).forEach(function (v) {
+      if (v.date < from || v.date > to) return;
+      overlay.appendChild(px(h("span.g-vosi", { title: v.text }, h("span.g-vosi-l", v.label)), "left", pos(v.date) + "%"));
+    });
     var t = PMO.today();
     if (t >= from && t <= to) {
       overlay.appendChild(px(h("span.g-today", h("span.g-today-l", "heute")), "left", pos(t) + "%"));
@@ -1652,7 +1756,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     return h("p.legend.small.muted", { "aria-label": "Legende" },
       h("span.g-key.g-bar-k"), " Balken (Füllung = Fortschritt) ",
       h("span.mk.mgmt.open"), " Management-Meilenstein ", h("span.mk.open"), " sonstiger ", h("span.mk.done"), " erreicht ", h("span.mk.over"), " überfällig ",
-      h("span.g-key.g-task-k"), " Aufgabe (Fälligkeit) ", h("span.g-key.g-today-k"), " heute");
+      h("span.g-key.g-task-k"), " Aufgabe (Fälligkeit) ", h("span.g-key.g-today-k"), " heute ", h("span.g-key.g-vosi-k"), " VoSi-Termin");
   };
 })();
 
@@ -1748,7 +1852,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       ms.forEach(function (m) { if (isOpen && m.workstreamId && okWs[m.workstreamId]) (byWs[m.workstreamId] = byWs[m.workstreamId] || []).push(m); else free.push(m); });
       var txt = "Initiative " + ini.titel + ", Fortschritt " + (pct === null ? "nicht berechenbar" : pct + " %") + ", Status " + PMO.statusName(cfg, ini.status);
       rows.push({
-        level: 0, label: ini.titel, sub: ini.handlungsfeld + " · " + (pct === null ? "kein Fortschritt" : pct + " %"),
+        level: 0, label: ini.titel, sub: pct === null ? "kein Fortschritt" : pct + " %",
         href: "#/initiative/" + ini.id + "/plan", pill: PMO.statusPill(cfg, ini.status), cls: "g-ini",
         toggle: wss.length ? { open: isOpen, fn: function () { open[key] = !open[key]; PMO.ctx.rerender(); } } : null,
         bar: sp ? { start: sp.start, end: sp.end, pct: pct, cls: barCls(ini.status), text: txt, href: "#/initiative/" + ini.id + "/plan" } : null,
@@ -1757,7 +1861,8 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       if (isOpen) wss.forEach(function (w) { rows = rows.concat(wsRows(db, cfg, ini, w, byWs[w.id] || [], 1)); });
     });
     if (!rows.length) return PMO.empty("Keine Einträge für diese Auswahl.", "Passen Sie die Filter an.");
-    return h("div", PMO.ganttLegend(), PMO.gantt({ fromKey: fromKey, months: months, rows: rows, label: "Initiative / Workstream", caption: "Übergreifender Projektplan" }));
+    return h("div", PMO.ganttLegend(), PMO.gantt({ fromKey: fromKey, months: months, rows: rows, label: "Initiative / Workstream", caption: "Übergreifender Projektplan",
+      vlines: (db.vositermine || []).map(function (v) { var p = PMO.parseTermin(v.datum); return { date: p.start, label: "VoSi " + PMO.formatTermin(v.datum).slice(0, 5) + ".", text: v.titel + ", " + PMO.formatTermin(v.datum) }; }) }));
   };
 
   PMO.resetPlaene = function () { open = {}; };
@@ -1766,132 +1871,215 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 
 </script>
 <script>
-/* V1 Übersicht (Management) und V2a Initiativenliste – lesende Sichten */
+/* VoSi (Vorstandssitzung): Roadmap für die Übersicht (nur lesend) und Pflegeseite V6 (nur PMO).
+   Themen werden nicht hier zugeordnet, sondern in der Initiative über „Vorlage in VoSi“. */
+(function () {
+  "use strict";
+  var PMO = window.PMO, h = PMO.h, svg = PMO.svg, F = PMO.field, I = PMO.input, collect = PMO.collect, fail = PMO.fail, guard = PMO.guard;
+  var edit = null;   // "neu" | VoSi-ID | null
+  PMO.resetVosiView = function () { edit = null; };
+
+  /* Auswahlfeld „Vorlage in VoSi“ (für Meilenstein und Entscheidung) */
+  PMO.vosiSelect = function (db, value, disabled) {
+    var list = (db.vositermine || []).slice().sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
+    var s = PMO.select("vosiId", [{ value: "", label: "Keine" }].concat(list.map(function (v) { return { value: v.id, label: v.titel + " (" + PMO.formatTermin(v.datum) + ")" }; })), value || "");
+    if (disabled) s.disabled = true;
+    return s;
+  };
+
+  function wann(r) {
+    if (r.vergangen) return "stattgefunden";
+    return r.tage === 0 ? "heute" : r.tage === 1 ? "morgen" : "in " + r.tage + " Tagen";
+  }
+
+  /* Roadmap: Zeitachse mit Rauten, darunter je Termin eine Themenkarte */
+  PMO.vosiRoadmapView = function (db, ctx) {
+    var rm = PMO.vosiRoadmap(db), months = [], k = rm.start;
+    while (k <= rm.ende) { months.push(k); k = PMO.addMonths(k, 1); }
+    var W = 1200, H = 92, L = 10, R = 10, axisY = 52, mw = (W - L - R) / months.length;
+    var first = PMO.parseTermin(rm.start).start, lastEnd = PMO.parseTermin(rm.ende).end, span = lastEnd - first;
+    function x(dateStr) { return L + (PMO.parseTermin(dateStr).start - first) / span * (W - L - R); }
+    var desc = rm.termine.length ? "VoSi-Roadmap: " + rm.termine.map(function (r) { return r.v.titel + " am " + PMO.formatTermin(r.v.datum) + ", " + r.themen.length + " Themen"; }).join("; ") + "." : "Keine VoSi-Termine im Zeitraum.";
+    var el = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": desc, "class": "rm-svg", width: "100%" });
+    months.forEach(function (m, i) {
+      var mx = L + i * mw;
+      el.appendChild(svg("line", { x1: mx, x2: mx, y1: axisY - 6, y2: axisY + 6, "class": "rm-tick" }));
+      var t = svg("text", { x: mx + mw / 2, y: axisY + 26, "text-anchor": "middle", "class": "rm-m" }); t.textContent = PMO.monthLabel(m); el.appendChild(t);
+    });
+    el.appendChild(svg("line", { x1: L, x2: W - R, y1: axisY, y2: axisY, "class": "rm-axis" }));
+    var hx = x(PMO.dayKey(PMO.today()));
+    el.appendChild(svg("line", { x1: hx, x2: hx, y1: 12, y2: axisY + 8, "class": "rm-heute" }));
+    var th = svg("text", { x: hx + 4, y: 14, "class": "rm-heute-t" }); th.textContent = "heute"; el.appendChild(th);
+    rm.termine.forEach(function (r) {
+      var px = x(r.v.datum), cls = "rm-raute" + (r.vergangen ? " past" : "") + (r.naechster ? " next" : "");
+      el.appendChild(svg("path", { d: "M" + px + " " + (axisY - 10) + " l9 10 l-9 10 l-9 -10 z", "class": cls }));
+      var t = svg("text", { x: px, y: axisY - 16, "text-anchor": "middle", "class": "rm-d" + (r.vergangen ? " past" : "") + (r.naechster ? " next" : "") });
+      t.textContent = "VoSi " + PMO.formatTermin(r.v.datum).slice(0, 5) + "."; el.appendChild(t);
+    });
+
+    var cards = h("div.rm-cards", { role: "list" }, rm.termine.map(function (r) {
+      return h("section.rm-card" + (r.vergangen ? ".past" : "") + (r.naechster ? ".next" : ""), { role: "listitem", "aria-label": r.v.titel + ", " + PMO.formatTermin(r.v.datum) },
+        h("h3.rm-h", h("span.rm-mark", { "aria-hidden": "true" }, "◆"), " ", r.v.titel),
+        h("p.small.muted", PMO.formatTermin(r.v.datum) + " · " + wann(r) + (r.naechster ? " (nächste VoSi)" : "")),
+        r.themen.length ? h("ul.rm-themen", r.themen.map(function (t) {
+          return h("li", h("a", { href: t.href }, h("span.rm-ini", t.ini.titel), " ", h("strong", t.titel)), " ", h("span.pill." + (t.art === "Entscheidung" ? "warn" : "blue"), t.art),
+            t.nachVosi ? h("span.small.err-c", " Meilenstein nach VoSi-Termin") : null);
+        })) : h("p.small.muted", "Noch keine Themen zugeordnet."));
+    }));
+
+    var ohne = PMO.mgmtOhneVosi(db).length;
+    var head = h("div.page-head.rm-head", h("h2#rm-h", "VoSi-Roadmap"),
+      h("div.head-r", PMO.istPmo(db) ? h("a.btn.sm.ghost", { href: "#/vosi" }, "VoSi-Termine pflegen") : null));
+    return h("section.card.roadmap", { "aria-labelledby": "rm-h" }, head,
+      rm.termine.length ? [h("div.rm-chart", el), cards] : PMO.empty("Keine VoSi-Termine im Zeitraum.", PMO.istPmo(db) ? "Legen Sie Termine unter „VoSi-Termine pflegen“ an." : "Das PMO pflegt die Termine."),
+      ohne ? h("p.small.rm-ohne", h("a", { href: "#/projektplan?mgmt=1" }, ohne + " Management-Meilenstein" + (ohne === 1 ? "" : "e") + " ohne VoSi-Zuordnung")) : null);
+  };
+
+  /* ---------- V6 Pflegeseite ---------- */
+  function form(v, ctx) {
+    var isNew = !v.id, db = ctx.db;
+    var f = h("form.card.form.vosiform", { novalidate: true, "aria-label": isNew ? "VoSi-Termin anlegen" : "VoSi-Termin ändern" });
+    f.appendChild(h("div.grid",
+      F("v-datum", "Datum", I("datum", v.datum || "", { type: "date" }), { required: true }),
+      F("v-titel", "Titel", I("titel", v.titel || "", { maxlength: 100 }), { required: true, hint: "z. B. VoSi Februar 2027" }),
+      F("v-gremium", "Gremium", I("gremium", v.gremium === undefined ? "Vorstandssitzung" : v.gremium, { maxlength: 100 })),
+      F("v-notiz", "Notiz", I("notiz", v.notiz || "", { maxlength: 300 }))));
+    f.appendChild(h("div.actions", h("button.btn", { type: "submit" }, "Speichern"),
+      h("button.btn.ghost", { type: "button", onclick: function () { ctx.dirty = false; edit = null; ctx.rerender(); } }, "Abbrechen")));
+    f.addEventListener("input", function () { ctx.dirty = true; });
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var c = collect(f), rec = Object.assign({}, v, { datum: c.datum, titel: c.titel.trim(), gremium: c.gremium, notiz: c.notiz });
+      var errs = PMO.validateVosi(rec, db);
+      PMO.showErrors(f, errs);
+      if (PMO.hasErrors(errs)) { PMO.toast("Bitte die markierten Felder prüfen.", "err"); return; }
+      ctx.store.upsert("vositermine", rec, ctx.user()).then(function () { ctx.dirty = false; edit = null; PMO.toast("Gespeichert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+    });
+    return f;
+  }
+
+  PMO.viewVosi = function (root, ctx) {
+    var db = ctx.db, list = (db.vositermine || []).slice().sort(function (a, b) { return a.datum < b.datum ? -1 : 1; });
+    root.appendChild(PMO.crumbs([["Übersicht", "#/uebersicht"], ["VoSi-Termine"]]));
+    root.appendChild(h("div.page-head", h("h1", { tabindex: "-1" }, "VoSi-Termine pflegen"),
+      h("div.head-r", PMO.csvButton("Roadmap als CSV exportieren", "vosi-roadmap", function () { return PMO.vosiCsv(db); }),
+        h("button.btn", { type: "button", onclick: function () { guard(ctx, function () { edit = "neu"; ctx.rerender(); }); } }, "VoSi-Termin anlegen"))));
+    root.appendChild(h("p.muted.small", "VoSi steht hier für Vorstandssitzung. Themen (Meilensteine und Entscheidungen) ordnen Sie in der Initiative über „Vorlage in VoSi“ zu. Gelöscht werden kann ein Termin nur ohne Zuordnungen."));
+    if (edit === "neu") root.appendChild(form({}, ctx));
+    else if (edit) { var cur = list.filter(function (x) { return x.id === edit; })[0]; if (cur) root.appendChild(form(cur, ctx)); }
+    if (!list.length) { root.appendChild(PMO.empty("Noch keine VoSi-Termine.", "Legen Sie den ersten an.")); return; }
+    root.appendChild(h("div.card.tablecard", h("table.tbl",
+      h("thead", h("tr", ["Datum", "Titel", "Gremium", "Themen", ""].map(function (t) { return h("th", { scope: "col" }, t); }))),
+      h("tbody", list.map(function (v) {
+        var z = PMO.vosiZuordnungen(db, v.id), n = z.ms + z.ent;
+        return h("tr", h("td.nowrap", PMO.formatTermin(v.datum)), h("td", h("strong", v.titel)), h("td", v.gremium || "–"),
+          h("td", n ? n + " (" + z.ms + " Meilensteine, " + z.ent + " Entscheidungen)" : "keine"),
+          h("td.nowrap",
+            h("button.btn.sm.ghost", { type: "button", "aria-label": "VoSi-Termin " + v.titel + " bearbeiten", onclick: function () { guard(ctx, function () { edit = v.id; ctx.rerender(); }); } }, "Bearbeiten"), " ",
+            h("button.btn.sm.danger", { type: "button", "aria-label": "VoSi-Termin " + v.titel + " löschen", onclick: function () {
+              if (!window.confirm("VoSi-Termin „" + v.titel + "“ wirklich löschen?")) return;
+              ctx.store.remove("vositermine", v.id, ctx.user()).then(function () { PMO.toast("VoSi-Termin gelöscht", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+            } }, "Löschen")));
+      })))));
+    if (edit) setTimeout(function () { var x = root.querySelector(".vosiform input"); if (x) x.focus(); }, 30);
+  };
+
+  /* Roadmap als Liste für den CSV-Export: Datum, Titel, Initiative, Thema, Art */
+  PMO.vosiCsv = function (db) {
+    var rows = [];
+    PMO.vosiRoadmap(db).termine.forEach(function (r) {
+      if (!r.themen.length) rows.push([PMO.formatTermin(r.v.datum), r.v.titel, "", "", ""]);
+      r.themen.forEach(function (t) { rows.push([PMO.formatTermin(r.v.datum), r.v.titel, t.ini.titel, t.titel, t.art]); });
+    });
+    return [["Datum", "VoSi-Termin", "Initiative", "Thema", "Art"], rows];
+  };
+})();
+
+</script>
+<script>
+/* V1 Übersicht (für das Management: drei Kennzahlen, schlanke Liste, VoSi-Roadmap) und V2a Initiativenliste. Nur lesend.
+   Alle Details (Ampeln, Fortschritt, Phase, Budget, Risiken, Berichte, Pflegehinweise) stehen auf der Seite der Initiative. */
 (function () {
   "use strict";
   var PMO = window.PMO, h = PMO.h;
-  var filterHF = (window.PMO.sicht && window.PMO.sicht.get("hf", "")) || "";
 
-  function msRow(db, m, cfg) {
-    var ini = db.initiativen.filter(function (i) { return i.id === m.initiativeId; })[0];
-    return h("li.ms-row",
-      h("a.ms-link", { href: "#/initiative/" + m.initiativeId + "/plan?ms=" + m.id },
-        PMO.msMark(m),
-        h("span.ms-date", PMO.formatTermin(m.termin)),
-        h("span.ms-body", h("strong", m.titel), h("span.muted.small", ini ? ini.titel : "")),
-        h("span.ms-state." + (m.status === "erreicht" ? "done" : PMO.isOverdue(m) ? "over" : "open"), PMO.msStateText(m))));
-  }
-
-  function ampeln(db, i, cfg) {
-    var a = PMO.ampeln(db, i, cfg);
-    var rs = PMO.riskSummary(db, i.id, cfg), bc = PMO.budgetCalc(db, i, cfg);
-    return h("span.ampeln", PMO.ampel(cfg, "Zeit", a.zeit), PMO.ampel(cfg, "Fortschritt", a.fortschritt), PMO.ampel(cfg, "Risiko", a.risiko), PMO.ampel(cfg, "Budget", a.budget, !PMO.budgetSicht(db)),
-      h("span.small.muted", (rs.aktiv ? "Höchster Score " + rs.max + ", " + rs.hoch + " hoch" : "Keine Risiken erfasst") + (!PMO.budgetSicht(db) ? "" : bc ? " · Budget " + bc.verbrauch + " % verbraucht" : " · kein Budget")));
-  }
-
-  function steuerung(db, i, cfg) {
-    var b = PMO.statusberichteOf(db, i.id)[0], pf = PMO.pflege(db, i, cfg), oe = PMO.entscheidungenOf(db, i.id).filter(PMO.entscheidungOffen).length;
-    return h("span.small.muted.steuer", (b ? "Statusbericht: " + PMO.formatTermin(b.datum) : "Statusbericht: keiner") +
-      (oe ? " · " + oe + " offene Entscheidung" + (oe === 1 ? "" : "en") : "") + (pf.length ? " · " + pf.length + " Pflegehinweis" + (pf.length === 1 ? "" : "e") : ""));
+  var ORDER = { kritisch: 0, beobachten: 1, "im-plan": 2 };
+  function verantwortlich(i) {
+    return [h("span", i.projektmanager || "–"), i.spoke ? h("span.small.muted.block", "Spoke: " + i.spoke) : null];
   }
 
   PMO.viewUebersicht = function (root, ctx) {
     var db = ctx.db, cfg = db.stammwerte;
-    var aktiv = db.initiativen.filter(function (i) { return i.aktiv; });
-    var count = function (s) { return aktiv.filter(function (i) { return i.status === s; }).length; };
-    var up = PMO.upcomingManagement(db, 3);
-    var overdue = up.filter(PMO.isOverdue).length;
-
-    var aktivIds = {}; aktiv.forEach(function (i) { aktivIds[i.id] = true; });
-    var decs = PMO.entscheidungenOf(db).filter(function (e) { return aktivIds[e.initiativeId] && PMO.entscheidungOffen(e); });
-    var openDec = decs.length, decOver = decs.filter(PMO.entscheidungUeberfaellig).length;
-    var pflegeN = aktiv.reduce(function (n, i) { return n + PMO.pflege(db, i, cfg).length; }, 0);
-    if (cfg.handlungsfelder.indexOf(filterHF) < 0) filterHF = "";
-    PMO.sicht.set("hf", filterHF);
-    var list = aktiv.filter(function (i) { return !filterHF || i.handlungsfeld === filterHF; });
-    var chips = h("div.chips", { role: "group", "aria-label": "Nach Handlungsfeld filtern" },
-      [""].concat(cfg.handlungsfelder).map(function (hf) {
-        return h("button.chip", { type: "button", "aria-pressed": String(filterHF === hf), onclick: function () { filterHF = hf; ctx.rerender(); } }, hf || "Alle");
-      }));
-
-    var rows = list.length ? list.map(function (i) {
-      var next = PMO.nextMilestone(db, i.id);
-      return h("li.portfolio-row",
-        h("a.row-link", { href: "#/initiative/" + i.id, "aria-label": i.titel + ", Status " + PMO.statusName(cfg, i.status) + ", Phase " + i.phase + " von " + cfg.phasen.length },
-          h("span.row-hf", i.handlungsfeld),
-          h("span.row-main", h("strong.row-t", i.titel),
-            h("span.muted.small", "Phase " + i.phase + ": " + PMO.phaseName(cfg, i.phase) + (i.fertigstellung ? " · Fertigstellung " + PMO.formatTermin(i.fertigstellung) : "")),
-            PMO.progressBar(PMO.iniProgress(db, i.id), "Fortschritt " + i.titel, PMO.iniSoll(db, i.id)),
-            ampeln(db, i, cfg), steuerung(db, i, cfg)),
-          h("span.row-status", PMO.statusPill(cfg, i.status)),
-          PMO.ring(+i.phase, cfg.phasen.length),
-          h("span.row-next.small", next ? [h("span.muted", "Nächster Meilenstein"), h("br"), PMO.formatTermin(next.termin) + " · " + next.titel] : h("span.muted", "Kein offener Meilenstein")),
-          h("span.row-who.small", h("span.muted", "Spoke / PM"), h("br"), (i.spoke || "–") + " / " + (i.projektmanager || "–"))));
-    }) : [h("li", PMO.empty("Keine Initiativen in diesem Handlungsfeld.", "Wählen Sie „Alle“ oder legen Sie eine Initiative an."))];
-
-    var tiles = h("div.tiles",
-      tile("Initiativen", aktiv.length, ""),
-      tile("Im Plan", count("im-plan"), "ok"), tile("Beobachten", count("beobachten"), "warn"), tile("Kritisch", count("kritisch"), "err"),
-      tile("Management-Meilensteine überfällig", overdue, overdue ? "err" : ""),
-      PMO.budgetSicht(db) ? tile("Budget verbraucht", budgetTotal() === null ? "–" : budgetTotal() + " %", "") : null,
-      tile("Offene Entscheidungen", openDec, decOver ? "warn" : ""),
-      tile("Pflegehinweise", pflegeN, pflegeN ? "warn" : ""));
-    function budgetTotal() {
-      var f = 0, ist = 0;
-      aktiv.forEach(function (i) { var c = PMO.budgetCalc(db, i, cfg); if (c) { f += c.frei; ist += c.istSum; } });
-      return f ? Math.round(100 * ist / f) : null;
+    var k = PMO.portfolioKennzahlen(db);
+    var list = db.initiativen.filter(function (i) { return i.aktiv; }).sort(function (a, b) {
+      return (ORDER[a.status] - ORDER[b.status]) || (a.titel < b.titel ? -1 : a.titel > b.titel ? 1 : 0);
+    });
+    function tile(label, n, cls, icon, href, aria) {
+      return h("a.tile" + (cls ? "." + cls : ""), { href: href, "aria-label": aria }, h("span.tile-n", n), h("span.tile-l", icon ? [h("span", { "aria-hidden": "true" }, icon + " "), label] : label));
     }
-    function tile(label, n, cls) { return h("div.tile" + (cls ? "." + cls : ""), h("span.tile-n", n), h("span.tile-l", label)); }
+    var tiles = h("div.tiles.tiles3",
+      tile("Initiativen laufend", k.laufend, "", "", "#/initiativen", k.laufend + " Initiativen laufend, Liste öffnen"),
+      tile("Im Plan", k.imPlan, "ok", "●", "#/initiativen?status=im-plan", k.imPlan + " Initiativen im Plan, Liste öffnen"),
+      tile("Kritisch", k.kritisch, "err", "■", "#/initiativen?status=kritisch", k.kritisch + " Initiativen kritisch, Liste öffnen"));
 
-    var aside = h("aside.card.aside", { "aria-labelledby": "nm-h" },
-      h("h2#nm-h", "Nächste Management-Meilensteine"),
-      h("p.muted.small", "Für die Managementübersicht markiert, offen, in den nächsten 3 Monaten oder überfällig."),
-      up.length ? h("ul.ms-list", up.map(function (m) { return msRow(db, m, cfg); })) : PMO.empty("Keine Management-Meilensteine in den nächsten 3 Monaten."));
+    var table = list.length ? h("div.card.tablecard", h("table.tbl.ini-table",
+      h("thead", h("tr", ["Bezeichnung", "Status", "Verantwortlichkeit"].map(function (t) { return h("th", { scope: "col" }, t); }))),
+      h("tbody", list.map(function (i) {
+        return h("tr.portfolio-row.clickrow", { onclick: function (ev) { if (ev.target.tagName !== "A") location.hash = "#/initiative/" + i.id; } },
+          h("td", h("a.row-link", { href: "#/initiative/" + i.id }, h("strong", i.titel))),
+          h("td", PMO.statusPill(cfg, i.status)),
+          h("td", verantwortlich(i)));
+      })))) : PMO.empty("Keine laufenden Initiativen.", "Legen Sie unter „Initiativen“ eine an.", h("a.btn", { href: "#/initiative/neu" }, "Initiative anlegen"));
 
     function csv() {
-      var bud = PMO.budgetSicht(db);
-      var head = ["Initiative", "Handlungsfeld", "Status", "Phase", "Fortschritt %", "Soll %", "Ampel Zeit", "Ampel Fortschritt", "Ampel Risiko"].concat(bud ? ["Ampel Budget"] : [], ["Höchster Risikoscore"], bud ? ["Budget verbraucht %"] : [],
-        ["Nächster Meilenstein", "Termin", "Letzter Statusbericht", "Offene Entscheidungen", "Pflegehinweise", "Spoke", "Projektmanager"]);
-      return [head,
-        list.map(function (i) {
-          var a = PMO.ampeln(db, i, cfg), rs = PMO.riskSummary(db, i.id, cfg), bc = PMO.budgetCalc(db, i, cfg), nx = PMO.nextMilestone(db, i.id), sb = PMO.statusberichteOf(db, i.id)[0];
-          return [i.titel, i.handlungsfeld, PMO.statusName(cfg, i.status), i.phase, PMO.iniProgress(db, i.id), PMO.iniSoll(db, i.id), PMO.statusName(cfg, a.zeit), PMO.statusName(cfg, a.fortschritt),
-            PMO.statusName(cfg, a.risiko)].concat(bud ? [a.budget ? PMO.statusName(cfg, a.budget) : ""] : [], [rs.aktiv ? rs.max : ""], bud ? [bc ? bc.verbrauch : ""] : [],
-            [nx ? nx.titel : "", nx ? PMO.formatTermin(nx.termin) : "", sb ? sb.datum : "", PMO.entscheidungenOf(db, i.id).filter(PMO.entscheidungOffen).length, PMO.pflege(db, i, cfg).length, i.spoke || "", i.projektmanager || ""]);
-        })];
+      return [["Bezeichnung", "Status", "Verantwortlichkeit", "Spoke"], list.map(function (i) { return [i.titel, PMO.statusName(cfg, i.status), i.projektmanager || "", i.spoke || ""]; })];
     }
-    root.appendChild(h("section", h("div.page-head", h("h1", "Übersicht"), h("div.head-r", PMO.csvButton("Als CSV exportieren", "portfolio", csv), PMO.printButton())), tiles,
-      h("div.two-col",
-        h("div", h("div.bar", h("h2.sr-only", "Portfolio"), chips), h("ul.portfolio", rows)),
-        aside)));
+    var platzhalter = list.some(function (i) { return /^\[Dummy\]/.test(i.beschreibung || ""); });
+
+    root.appendChild(h("section.uebersicht",
+      h("div.page-head", h("h1", "Übersicht"),
+        h("div.head-r", PMO.csvButton("Als CSV exportieren", "portfolio", csv), PMO.csvButton("Roadmap als CSV", "vosi-roadmap", function () { return PMO.vosiCsv(db); }), PMO.printButton())),
+      tiles,
+      h("h2.sec-h", "Initiativen"),
+      table,
+      PMO.vosiRoadmapView(db, ctx),
+      platzhalter ? h("p.small.muted.hint-placeholder", "Inhalte der Initiativen sind Platzhalter.") : null));
   };
 
+  /* ---------- V2a Initiativenliste ---------- */
   var q = "";
   PMO.viewInitiativen = function (root, ctx) {
-    var db = ctx.db, cfg = db.stammwerte;
-    var search = h("input", { type: "search", id: "ini-q", value: q, placeholder: "Titel, Handlungsfeld oder Person", "aria-label": "Initiativen durchsuchen" });
+    var db = ctx.db, cfg = db.stammwerte, query = (ctx.route && ctx.route.query) || {};
+    var status = query.status !== undefined ? query.status : PMO.sicht.get("ini-status", "");
+    if (!cfg.status.some(function (s) { return s.id === status; })) status = "";
+    PMO.sicht.set("ini-status", status);
+    var search = h("input", { type: "search", id: "ini-q", value: q, placeholder: "Titel oder Person", "aria-label": "Initiativen durchsuchen" });
     var tbody = h("tbody");
     function fill() {
       tbody.textContent = "";
       var term = q.trim().toLowerCase();
       var list = db.initiativen.filter(function (i) {
-        return !term || [i.titel, i.handlungsfeld, i.spoke, i.projektmanager].join(" ").toLowerCase().indexOf(term) >= 0;
+        return (!status || i.status === status) && (!term || [i.titel, i.spoke, i.projektmanager].join(" ").toLowerCase().indexOf(term) >= 0);
       });
-      if (!list.length) { tbody.appendChild(h("tr", h("td", { colspan: 6 }, PMO.empty("Keine Initiative gefunden.")))); return; }
+      if (!list.length) { tbody.appendChild(h("tr", h("td", { colspan: 5 }, PMO.empty("Keine Initiative gefunden.")))); return; }
       list.forEach(function (i) {
         var n = PMO.milestonesOf(db, i.id).length;
         tbody.appendChild(h("tr" + (i.aktiv ? "" : ".inactive"),
           h("td", h("a", { href: "#/initiative/" + i.id }, i.titel), i.aktiv ? null : h("span.pill", "archiviert")),
-          h("td", i.handlungsfeld), h("td", PMO.statusPill(cfg, i.status)),
-          h("td", i.phase + "/" + cfg.phasen.length), h("td", n), h("td", (i.spoke || "–") + " / " + (i.projektmanager || "–"))));
+          h("td", PMO.statusPill(cfg, i.status)),
+          h("td", i.phase + "/" + cfg.phasen.length), h("td", n), h("td", (i.projektmanager || "–") + " / " + (i.spoke || "–"))));
       });
     }
     search.addEventListener("input", function () { q = search.value; fill(); });
     fill();
+    function chip(label, val) {
+      return h("button.chip", { type: "button", "aria-pressed": status === val ? "true" : "false", onclick: function () { PMO.sicht.set("ini-status", val); location.hash = "#/initiativen" + (val ? "?status=" + val : "?status="); } }, label);
+    }
     root.appendChild(h("section", h("div.page-head", h("h1", "Initiativen"),
       h("a.btn", { href: "#/initiative/neu" }, "Initiative anlegen")),
-      h("div.bar", h("label.sr-only", { for: "ini-q" }, "Suche"), search),
-      h("div.card.tablecard", h("table.tbl", h("thead", h("tr", ["Initiative", "Handlungsfeld", "Status", "Phase", "Meilensteine", "Spoke / Projektmanager"].map(function (t) { return h("th", { scope: "col" }, t); }))), tbody))));
+      h("div.bar", h("label.sr-only", { for: "ini-q" }, "Suche"), search,
+        h("div.chips", { role: "group", "aria-label": "Nach Status filtern" }, chip("Alle", ""), cfg.status.map(function (s) { return chip(s.name, s.id); }))),
+      h("div.card.tablecard", h("table.tbl", h("thead", h("tr", ["Initiative", "Status", "Phase", "Meilensteine", "Projektmanager / Spoke"].map(function (t) { return h("th", { scope: "col" }, t); }))), tbody))));
   };
 })();
 
@@ -2027,7 +2215,6 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     var aktiv = h("input", { type: "checkbox", "data-key": "aktiv", checked: ini.aktiv !== false });
     form.appendChild(h("div.grid",
       F("f-titel", "Titel", I("titel", ini.titel, { maxlength: 200 }), { required: true, wide: true }),
-      F("f-hf", "Handlungsfeld", PMO.select("handlungsfeld", [{ value: "", label: "Bitte wählen" }].concat(cfg.handlungsfelder.map(function (x) { return { value: x, label: x }; })), ini.handlungsfeld), { required: true }),
       F("f-fertig", "Fertigstellung", I("fertigstellung", ini.fertigstellung, { type: "month" }), { hint: "Monat; leer lassen, wenn offen." }),
       F("f-besch", "Beschreibung", PMO.textarea("beschreibung", ini.beschreibung, 3), { wide: true }),
       F("f-ziel", "Ziel", PMO.textarea("ziel", ini.ziel, 2), { wide: true }),
@@ -2070,6 +2257,8 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     var kindSel = PMO.select("_art", [{ value: "monat", label: "Monat" }, { value: "kw", label: "Kalenderwoche" }, { value: "tag", label: "Tag" }], kind);
     kindSel.addEventListener("change", function () { terminIn.type = KIND_TYPE[kindSel.value]; terminIn.value = ""; });
     var mg = h("input", { type: "checkbox", "data-key": "managementRelevant", checked: !!ms.managementRelevant });
+    var vosiSel = PMO.vosiSelect(db, ms.vosiId || "", !PMO.istPmo(db));
+    vosiSel.addEventListener("change", function () { if (vosiSel.value) mg.checked = true; });
     var wsOpts = [{ value: "", label: "Keinem Workstream zugeordnet" }].concat(PMO.workstreamsOf(db, ini.id).map(function (w) { return { value: w.id, label: w.titel }; }));
     form.appendChild(h("div.grid",
       F("m-titel", "Titel", PMO.input("titel", ms.titel, { maxlength: 200 }), { required: true, wide: true }),
@@ -2079,6 +2268,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       F("m-phase", "Prozessphase", PMO.select("phase", [{ value: "", label: "Bitte wählen" }].concat(cfg.phasen.map(function (p) { return { value: p.nr, label: p.nr + " – " + p.name }; })), ms.phase || ""), { required: true }),
       F("m-ws", "Workstream", PMO.select("workstreamId", wsOpts, ms.workstreamId || "")),
       F("m-status", "Status", PMO.select("status", cfg.meilensteinStatus.map(function (s) { return { value: s.id, label: s.name }; }), ms.status || "offen"), { required: true }),
+      F("m-vosi", "Vorlage in VoSi", vosiSel, { hint: PMO.istPmo(db) ? "Vorstandssitzung, in der dieser Meilenstein vorgelegt wird. Setzt die Management-Markierung." : "Die VoSi-Zuordnung setzt nur das PMO." }),
       h("div.field.wide", h("label.check.mgmt-check", mg, h("span", " Für Managementübersicht markieren"), h("span.hint", " Der Meilenstein erscheint dann in der Übersicht und im Projektplan mit Filter „Nur Management“.")))));
     form.appendChild(h("div.actions", h("button.btn", { type: "submit" }, "Speichern"),
       h("button.btn.ghost", { type: "button", onclick: function () { ctx.dirty = false; editMs = null; ctx.rerender(); } }, "Abbrechen")));
@@ -2086,7 +2276,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var v = collect(form);
-      var rec = Object.assign({}, ms, { initiativeId: ini.id, workstreamId: v.workstreamId || "", titel: v.titel, beschreibung: v.beschreibung, termin: v.termin, phase: v.phase ? +v.phase : 0, status: v.status, managementRelevant: !!v.managementRelevant });
+      var rec = Object.assign({}, ms, { initiativeId: ini.id, workstreamId: v.workstreamId || "", titel: v.titel, beschreibung: v.beschreibung, termin: v.termin, phase: v.phase ? +v.phase : 0, status: v.status, managementRelevant: !!v.managementRelevant || !!v.vosiId, vosiId: v.vosiId || "" });
       var errs = PMO.validateMilestone(rec, cfg);
       PMO.showErrors(form, errs);
       if (PMO.hasErrors(errs)) { PMO.toast("Bitte die markierten Felder prüfen.", "err"); return; }
@@ -2108,6 +2298,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
           h("span.ms-body", h("strong", m.titel),
             h("span.muted.small", "Phase " + m.phase + ": " + PMO.phaseName(cfg, m.phase) + (wsName[m.workstreamId] ? " · " + wsName[m.workstreamId] : "") + (m.beschreibung ? " · " + m.beschreibung : ""))),
           m.managementRelevant ? h("span.pill.blue", "Management") : null,
+          m.vosiId && PMO.vosiOf(db, m.vosiId) ? h("span.pill.blue", { title: PMO.vosiOf(db, m.vosiId).titel }, "VoSi " + PMO.formatTermin(PMO.vosiOf(db, m.vosiId).datum)) : null,
           m.status === "offen" && PMO.msShift(m) !== 0 ? h("span.pill.shift" + (PMO.msShift(m) > 0 ? ".late" : ""), { title: "Basistermin " + PMO.formatTermin(m.terminBasis) }, (PMO.msShift(m) > 0 ? "+" : "") + PMO.msShift(m) + " Tage") : null,
           h("span.ms-state." + (m.status === "erreicht" ? "done" : PMO.isOverdue(m) ? "over" : "open"), PMO.msStateText(m))),
         h("div.ms-act",
@@ -2146,7 +2337,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     var tab = route.tab || "ueberblick";
     var isNew = id === "neu";
     if (lastId !== id) { editMs = null; editIni = isNew; lastId = id; if (PMO.resetWorkstreamView) PMO.resetWorkstreamView(); if (PMO.resetRisikoView) PMO.resetRisikoView(); if (PMO.resetBudgetView) PMO.resetBudgetView(); if (PMO.resetKpiView) PMO.resetKpiView(); if (PMO.resetVerlaufView) PMO.resetVerlaufView(); }
-    var ini = isNew ? { titel: "", handlungsfeld: "", status: "im-plan", phase: 1, aktiv: true, bereiche: [] } : db.initiativen.filter(function (i) { return i.id === id; })[0];
+    var ini = isNew ? { titel: "", status: "im-plan", phase: 1, aktiv: true, bereiche: [] } : db.initiativen.filter(function (i) { return i.id === id; })[0];
     if (!ini) { root.appendChild(PMO.empty("Initiative nicht gefunden.", "", h("a.btn", { href: "#/initiativen" }, "Zur Liste"))); return; }
 
     var crumbs = [["Übersicht", "#/uebersicht"], isNew ? ["Neue Initiative"] : [ini.titel, "#/initiative/" + ini.id]];
@@ -2164,7 +2355,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 
     var head = h("div.page-head",
       h("div", h("h1", { tabindex: "-1" }, isNew ? "Neue Initiative" : ini.titel),
-        isNew ? null : h("p.muted.small", ini.handlungsfeld + (ini.aktiv ? "" : " · archiviert") + " · zuletzt geändert " + (ini.geaendertAm || "").slice(0, 10) + " von " + (ini.geaendertVon || "–"))),
+        isNew ? null : h("p.muted.small", (ini.aktiv ? "" : "archiviert · ") + "zuletzt geändert " + (ini.geaendertAm || "").slice(0, 10) + " von " + (ini.geaendertVon || "–"))),
       isNew ? null : h("div.head-r", PMO.statusPill(cfg, ini.status), PMO.ring(+ini.phase, cfg.phasen.length), PMO.printButton(),
         tab === "ueberblick" && !editIni ? h("button.btn.ghost", { type: "button", onclick: function () { guard(ctx, function () { editIni = true; ctx.rerender(); }); } }, "Stammdaten bearbeiten") : null));
     root.appendChild(head);
@@ -3022,19 +3213,22 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 
   /* ---------- Entscheidungen ---------- */
   PMO.entscheidungForm = function (ini, x, ctx, onDone) {
-    var isNew = !x.id;
+    var isNew = !x.id, db = ctx.db;
+    var vosiSel = PMO.vosiSelect(db, x.vosiId || "", !PMO.istPmo(db)), bisIn = I("bis", x.bis || "", { type: "date" });
+    vosiSel.addEventListener("change", function () { var v = PMO.vosiOf(db, vosiSel.value); if (v) bisIn.value = v.datum; });
     var f = h("form.card.form.entform", { novalidate: true, "aria-label": isNew ? "Entscheidung anlegen" : "Entscheidung ändern" });
     f.appendChild(h("div.grid",
       F("e-titel", "Entscheidung oder Eskalation", I("titel", x.titel, { maxlength: 200 }), { required: true, wide: true }),
       F("e-von", "Benötigt von", I("benoetigtVon", x.benoetigtVon || "", { maxlength: 100 }), { hint: "Person oder Gremium." }),
-      F("e-bis", "Bis", I("bis", x.bis || "", { type: "date" })),
+      F("e-bis", "Bis", bisIn),
+      F("e-vosi", "Vorlage in VoSi", vosiSel, { hint: PMO.istPmo(db) ? "Bei Auswahl wird „Bis“ mit dem VoSi-Datum vorbelegt." : "Die VoSi-Zuordnung setzt nur das PMO." }),
       F("e-status", "Status", PMO.select("status", [{ value: "offen", label: "Offen" }, { value: "entschieden", label: "Entschieden" }], x.status || "offen"), { required: true }),
       F("e-erg", "Ergebnis", PMO.textarea("ergebnis", x.ergebnis, 2), { wide: true, hint: "Pflicht, sobald die Entscheidung getroffen ist." })));
     f.appendChild(h("div.actions", h("button.btn", { type: "submit" }, "Speichern"), cancel(ctx)));
     f.addEventListener("input", function () { ctx.dirty = true; });
     f.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var v = collect(f), rec = Object.assign({}, x, { initiativeId: ini.id, titel: v.titel, benoetigtVon: v.benoetigtVon, bis: v.bis, status: v.status, ergebnis: v.ergebnis });
+      var v = collect(f), rec = Object.assign({}, x, { initiativeId: ini.id, titel: v.titel, benoetigtVon: v.benoetigtVon, bis: v.bis, status: v.status, ergebnis: v.ergebnis, vosiId: v.vosiId || "" });
       save(ctx, "entscheidungen", rec, f, PMO.validateEntscheidung(rec));
     });
     return f;
@@ -3049,7 +3243,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
         var over = PMO.entscheidungUeberfaellig(x);
         return h("tr" + (x.id === hi ? ".hi" : ""), { id: "e-" + x.id },
           h("td", h("strong", x.titel)), h("td", x.benoetigtVon || "–"),
-          h("td.nowrap", x.bis ? PMO.formatTermin(x.bis) : "–", over ? h("span.over-t", " überfällig") : null),
+          h("td.nowrap", x.bis ? PMO.formatTermin(x.bis) : "–", over ? h("span.over-t", " überfällig") : null, x.vosiId && PMO.vosiOf(db, x.vosiId) ? h("span.small.muted", { title: PMO.vosiOf(db, x.vosiId).titel }, h("br"), "VoSi") : null),
           h("td", x.status === "offen" ? h("span.pill.warn", h("span", { "aria-hidden": "true" }, "▲"), "Offen") : h("span.pill.ok", h("span", { "aria-hidden": "true" }, "●"), "Entschieden")),
           h("td", x.ergebnis || "–"),
           h("td.nowrap",
@@ -3228,11 +3422,11 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 (function () {
   "use strict";
   var PMO = window.PMO, h = PMO.h;
-  var F = { onlyMgmt: false, hf: "", ini: "", status: "", resp: "", wsStatus: "", range: "12", mode: "gantt" };
+  var F = { onlyMgmt: false, ini: "", status: "", resp: "", wsStatus: "", range: "12", mode: "gantt" };
   PMO.projektplanFilter = F;
   var saved = PMO.sicht.get("projektplan", null);
   if (saved && typeof saved === "object") Object.keys(F).forEach(function (k) { if (typeof saved[k] === typeof F[k]) F[k] = saved[k]; });
-  PMO.resetProjektplanSicht = function () { var d = { onlyMgmt: false, hf: "", ini: "", status: "", resp: "", wsStatus: "", range: "12", mode: "gantt" }; Object.keys(d).forEach(function (k) { F[k] = d[k]; }); PMO.sicht.set("projektplan", d); };
+  PMO.resetProjektplanSicht = function () { var d = { onlyMgmt: false, ini: "", status: "", resp: "", wsStatus: "", range: "12", mode: "gantt" }; Object.keys(d).forEach(function (k) { F[k] = d[k]; }); PMO.sicht.set("projektplan", d); };
 
   function chip(label, on, fn) { return h("button.chip", { type: "button", "aria-pressed": String(on), onclick: fn }, label); }
   function sel(id, label, value, options, onchange) {
@@ -3243,6 +3437,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 
   PMO.viewProjektplan = function (root, ctx) {
     var db = ctx.db, cfg = db.stammwerte;
+    if (ctx.route && ctx.route.query && ctx.route.query.mgmt === "1" && !F.onlyMgmt) F.onlyMgmt = true;   // Link aus der Übersicht
     PMO.sicht.set("projektplan", F);
     var byId = {};
     db.initiativen.forEach(function (i) { byId[i.id] = i; });
@@ -3254,7 +3449,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     var endKey = months[months.length - 1];
 
     var inis = db.initiativen.filter(function (i) {
-      return i.aktiv && (!F.hf || i.handlungsfeld === F.hf) && (!F.ini || i.id === F.ini) && (!F.status || i.status === F.status);
+      return i.aktiv && (!F.ini || i.id === F.ini) && (!F.status || i.status === F.status);
     });
     var iniSet = {}; inis.forEach(function (i) { iniSet[i.id] = true; });
     var all = db.meilensteine.filter(function (m) { return iniSet[m.initiativeId] && (!F.onlyMgmt || m.managementRelevant); });
@@ -3268,7 +3463,6 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
 
     var filters = h("div.filters", { role: "group", "aria-label": "Filter" },
       chip("Nur Management", F.onlyMgmt, function () { F.onlyMgmt = !F.onlyMgmt; ctx.rerender(); }),
-      sel("fl-hf", "Handlungsfeld", F.hf, [{ value: "", label: "Alle" }].concat(cfg.handlungsfelder.map(function (x) { return { value: x, label: x }; })), function (v) { F.hf = v; ctx.rerender(); }),
       sel("fl-ini", "Initiative", F.ini, [{ value: "", label: "Alle" }].concat(db.initiativen.filter(function (i) { return i.aktiv; }).map(function (i) { return { value: i.id, label: i.titel }; })), function (v) { F.ini = v; ctx.rerender(); }),
       sel("fl-st", "Status der Initiative", F.status, [{ value: "", label: "Alle" }].concat(cfg.status.map(function (s) { return { value: s.id, label: s.name }; })), function (v) { F.status = v; ctx.rerender(); }),
       sel("fl-range", "Zeitraum", F.range, [{ value: "6", label: "6 Monate" }, { value: "12", label: "12 Monate" }, { value: "alle", label: "24 Monate" }], function (v) { F.range = v; ctx.rerender(); }));
@@ -3297,8 +3491,8 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     else body = timeline(inis, inRange, months, nowKey, cfg);
 
     function csvListe() {
-      return [["Termin", "Meilenstein", "Initiative", "Handlungsfeld", "Phase", "Für Management", "Status", "Verschiebung in Tagen"],
-        shown.slice().sort(PMO.sortByTermin).map(function (m) { var i = byId[m.initiativeId] || {}; return [PMO.formatTermin(m.termin), m.titel, i.titel || "", i.handlungsfeld || "", m.phase + " – " + PMO.phaseName(cfg, m.phase), m.managementRelevant ? "ja" : "nein", PMO.msStateText(m), PMO.msShift(m)]; })];
+      return [["Termin", "Meilenstein", "Initiative", "Phase", "Für Management", "Status", "Verschiebung in Tagen"],
+        shown.slice().sort(PMO.sortByTermin).map(function (m) { var i = byId[m.initiativeId] || {}; return [PMO.formatTermin(m.termin), m.titel, i.titel || "", m.phase + " – " + PMO.phaseName(cfg, m.phase), m.managementRelevant ? "ja" : "nein", PMO.msStateText(m), PMO.msShift(m)]; })];
     }
     root.appendChild(h("section", h("div.page-head", h("h1", "Projektplan"), h("div.head-r", F.mode === "liste" && shown.length ? PMO.csvButton("Liste als CSV exportieren", "projektplan", csvListe) : null, modes)),
       h("p.muted", "Alle Meilensteine der aktiven Initiativen. Hier wird nichts gepflegt: Änderungen erfolgen in der jeweiligen Initiative."),
@@ -3319,7 +3513,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     var rows = inis.map(function (i) {
       var mine = ms.filter(function (m) { return m.initiativeId === i.id; });
       var noDate = mine.filter(function (m) { return !PMO.parseTermin(m.termin); });
-      return h("tr", h("th.sticky", { scope: "row" }, h("a", { href: "#/initiative/" + i.id }, i.titel), h("br"), h("span.small.muted", i.handlungsfeld)),
+      return h("tr", h("th.sticky", { scope: "row" }, h("a", { href: "#/initiative/" + i.id }, i.titel)),
         months.map(function (k, idx) {
           var here = mine.filter(function (m) { var p = PMO.parseTermin(m.termin); return p && p.key === k; }).sort(PMO.sortByTermin);
           if (idx === 0) here = here.concat(noDate);
@@ -3334,11 +3528,11 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       var i = byId[m.initiativeId] || {};
       return h("tr", h("td.nowrap", PMO.formatTermin(m.termin)),
         h("td", h("a", { href: "#/initiative/" + m.initiativeId + "/plan?ms=" + m.id }, m.titel)),
-        h("td", i.titel), h("td", i.handlungsfeld), h("td", m.phase + " – " + PMO.phaseName(cfg, m.phase)),
+        h("td", i.titel), h("td", m.phase + " – " + PMO.phaseName(cfg, m.phase)),
         h("td", m.managementRelevant ? "Ja" : "–"),
         h("td", h("span.ms-state." + (m.status === "erreicht" ? "done" : PMO.isOverdue(m) ? "over" : "open"), PMO.msMark(m), " " + PMO.msStateText(m))));
     });
-    return h("div.card.tablecard", h("table.tbl", h("thead", h("tr", ["Termin", "Meilenstein", "Initiative", "Handlungsfeld", "Phase", "Management", "Status"].map(function (t) { return h("th", { scope: "col" }, t); }))), h("tbody", rows)));
+    return h("div.card.tablecard", h("table.tbl", h("thead", h("tr", ["Termin", "Meilenstein", "Initiative", "Phase", "Management", "Status"].map(function (t) { return h("th", { scope: "col" }, t); }))), h("tbody", rows)));
   }
 })();
 
@@ -3401,7 +3595,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     var main = document.getElementById("main");
     main.textContent = "";
     renderTabs(r.name);
-    main.appendChild(h("p.print-only.small", "PMO-Dashboard, Ausdruck vom " + PMO.formatTermin(PMO.dayKey(PMO.today())) + (ctx.db && ctx.db.initiativen ? "" : "")));
+    main.appendChild(h("p.print-only.small", (((ctx.db.stammwerte && ctx.db.stammwerte.titel) || "APKV | QPR 2027") + ", Ausdruck vom ") + PMO.formatTermin(PMO.dayKey(PMO.today())) + (ctx.db && ctx.db.initiativen ? "" : "")));
     try {
       if (r.name === "uebersicht") PMO.viewUebersicht(main, ctx);
       else if (r.name === "initiativen") PMO.viewInitiativen(main, ctx);
@@ -3409,13 +3603,16 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       else if (r.name === "projektplan") PMO.viewProjektplan(main, ctx);
       else if (r.name === "entscheidungen") PMO.viewEntscheidungen(main, ctx);
       else if (r.name === "berechtigungen" && PMO.istPmo(ctx.db)) PMO.viewBerechtigungen(main, ctx);
+      else if (r.name === "vosi" && PMO.istPmo(ctx.db)) PMO.viewVosi(main, ctx);
       else main.appendChild(PMO.empty("Seite nicht gefunden.", "", h("a.btn", { href: "#/uebersicht" }, "Zur Übersicht")));
     } catch (e) {
       main.appendChild(PMO.empty("Die Ansicht konnte nicht aufgebaut werden.", String(e && e.message || e)));
       if (window.console) console.error(e);
     }
     leseModus(main, r);
-    document.title = "PMO-Dashboard";
+    var titel = (ctx.db.stammwerte && ctx.db.stammwerte.titel) || "APKV | QPR 2027";
+    document.title = titel;
+    var bt = document.getElementById("brand-t"); if (bt) bt.textContent = titel;
     var stand = document.getElementById("stand");
     var latest = ctx.db.initiativen.concat(ctx.db.meilensteine).map(function (x) { return x.geaendertAm || ""; }).sort().pop();
     var ich = PMO.ich(ctx.db);
@@ -3433,6 +3630,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
     }
     lastHash = location.hash;
     PMO.resetInitiativeView && ctx.route && ctx.route.name === "initiative" && parseHash().name !== "initiative" && PMO.resetInitiativeView();
+    PMO.resetVosiView && PMO.resetVosiView();
     render(true);
   });
   window.addEventListener("beforeunload", function (e) { if (ctx.dirty) { e.preventDefault(); e.returnValue = ""; } });
@@ -3501,7 +3699,7 @@ tr.now-row th,tr.now-row td{background:var(--az-ice)}
       buildFooter();
       renderUserBox();
       if (d.benutzer) { var ub = document.getElementById("user-box"); ub.appendChild(h("span.small", "Angemeldet: " + d.benutzer)); }
-      if (!location.hash) location.hash = "#/uebersicht";
+      if (!location.hash) history.replaceState(null, "", "#/uebersicht");
       lastHash = location.hash;
       render(false);
     }).catch(function (e) {

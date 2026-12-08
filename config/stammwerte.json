@@ -1,10 +1,6 @@
 {
-  "_hinweis": "Stammwerte [ANNAHME] nach Referenz-Mockup; Bestätigung durch Alina offen (R-05, Handlungsfelder).",
-  "handlungsfelder": [
-    "Kundenzufriedenheit",
-    "Kundenbindung",
-    "Kundendurchdringung"
-  ],
+  "_hinweis": "Stammwerte [ANNAHME] nach Referenz-Mockup; Handlungsfelder entfallen (Feedback Management 08.12.2026, Ä-3).",
+  "titel": "APKV | QPR 2027",
   "phasen": [
     {
       "nr": 1,

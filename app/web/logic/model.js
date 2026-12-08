@@ -78,7 +78,6 @@
   PMO.validateInitiative = function (i, cfg) {
     var e = {};
     if (!i.titel || !String(i.titel).trim()) e.titel = "Bitte einen Titel angeben.";
-    if (cfg.handlungsfelder.indexOf(i.handlungsfeld) < 0) e.handlungsfeld = "Bitte ein Handlungsfeld wählen.";
     if (!cfg.status.some(function (s) { return s.id === i.status; })) e.status = "Bitte einen Status wählen.";
     if (i.status !== "im-plan" && !(i.statusBegruendung && String(i.statusBegruendung).trim()))
       e.statusBegruendung = "Bei „Beobachten“ und „Kritisch“ bitte eine Begründung angeben.";
@@ -501,7 +500,7 @@
   };
 
   /* ---------- Import-Prüfung (alle Objektarten, nichts wird teilweise übernommen) ---------- */
-  var KIND_NAME = { initiativen: "Initiative", workstreams: "Workstream", aufgaben: "Aufgabe", meilensteine: "Meilenstein", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", personen: "Person" };
+  var KIND_NAME = { initiativen: "Initiative", workstreams: "Workstream", aufgaben: "Aufgabe", meilensteine: "Meilenstein", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", personen: "Person", vositermine: "VoSi-Termin" };
   var PARENT = { workstreams: "initiativeId", meilensteine: "initiativeId", risiken: "initiativeId", budgets: "initiativeId", budgetwerte: "initiativeId", kpizuordnungen: "initiativeId", kpiwerte: "initiativeId", statusberichte: "initiativeId", entscheidungen: "initiativeId", abhaengigkeiten: "initiativeId" };
   PMO.validateDb = function (d, cfg) {
     var out = [], ids = {};
@@ -535,6 +534,11 @@
     each("entscheidungen", function (r) { add("entscheidungen", r, PMO.validateEntscheidung(r)); });
     each("abhaengigkeiten", function (r) { add("abhaengigkeiten", r, PMO.validateAbhaengigkeit(r, dd)); });
     each("personen", function (r) { add("personen", r, PMO.validatePerson(r, dd)); });
+    each("vositermine", function (r) { add("vositermine", r, PMO.validateVosi(r, d)); });
+    var vosiIds = {}; each("vositermine", function (r) { vosiIds[r.id] = true; });
+    ["meilensteine", "entscheidungen"].forEach(function (kind) {
+      each(kind, function (r) { if (r.vosiId && !vosiIds[r.vosiId]) out.push(KIND_NAME[kind] + " " + r.id + " (vosiId): Den VoSi-Termin " + r.vosiId + " gibt es nicht."); });
+    });
     /* Zugehörigkeiten */
     var iniIds = {}, wsIds = {};
     each("initiativen", function (r) { iniIds[r.id] = true; });
@@ -566,13 +570,14 @@
   PMO.pruefenSchreiben = function (ich, art, neu, alt, d) {
     if (ich.rolle === "pmo") return null;
     if (ich.rolle === "lesend") return "Ihre Rolle ist „Lesend“. Änderungen sind nicht erlaubt.";
-    if (art === "personen" || art === "kpis") return "Das darf nur das PMO.";
+    if (art === "personen" || art === "kpis" || art === "vositermine") return "Das darf nur das PMO.";
     if (art === "initiativen" && !alt) return "Neue Initiativen darf nur das PMO anlegen.";
     if ((art === "budgets" || art === "budgetwerte") && !ich.budgetSicht) return "Für das Budget fehlt Ihnen die Berechtigung.";
     var ziele = {}, n = 0;
     [alt, neu].forEach(function (rec) { if (rec) { var i = iniVon(d, art, rec); if (i) { ziele[i] = true; n++; } } });
     if (!n || Object.keys(ziele).some(function (z) { return ich.initiativen.indexOf(z) < 0; })) return "Diese Initiative ist Ihnen nicht zur Pflege zugewiesen.";
     if (art === "meilensteine" && !!(neu || {}).managementRelevant !== !!(alt || {}).managementRelevant) return "Die Management-Markierung setzt nur das PMO.";
+    if ((art === "meilensteine" || art === "entscheidungen") && String((neu || {}).vosiId || "") !== String((alt || {}).vosiId || "")) return "Die VoSi-Zuordnung setzt nur das PMO.";
     return null;
   };
 
@@ -670,5 +675,56 @@
       res.art = res.felder.length ? "geaendert" : "unveraendert";
     });
     return out;
+  };
+
+  /* ---------- VoSi-Termine (Vorstandssitzung) und Roadmap ---------- */
+  PMO.vosiOf = function (db, id) { return (db.vositermine || []).filter(function (v) { return v.id === id; })[0] || null; };
+  PMO.validateVosi = function (v, db) {
+    var e = {}, t = String(v.titel || "").trim();
+    if (!v.datum || !isDay(v.datum)) e.datum = "Bitte ein Datum angeben.";
+    else if ((db.vositermine || []).some(function (o) { return o.id !== v.id && o.datum === v.datum; })) e.datum = "Für dieses Datum gibt es schon einen VoSi-Termin.";
+    if (!t) e.titel = "Bitte einen Titel angeben."; else if (t.length > 100) e.titel = "Der Titel ist zu lang (höchstens 100 Zeichen).";
+    if (String(v.gremium || "").length > 100) e.gremium = "Der Text ist zu lang (höchstens 100 Zeichen).";
+    return e;
+  };
+  /* Zahl der Themen (Meilensteine und Entscheidungen), die einem VoSi-Termin zugeordnet sind */
+  PMO.vosiZuordnungen = function (db, vosiId) {
+    return { ms: (db.meilensteine || []).filter(function (m) { return m.vosiId === vosiId; }).length, ent: (db.entscheidungen || []).filter(function (x) { return x.vosiId === vosiId; }).length };
+  };
+  /* Themen eines Termins: zugeordnete Meilensteine und offene Entscheidungen aktiver Initiativen */
+  PMO.vosiThemen = function (db, v) {
+    var aktiv = {}; (db.initiativen || []).forEach(function (i) { if (i.aktiv) aktiv[i.id] = i; });
+    var out = [];
+    (db.meilensteine || []).forEach(function (m) {
+      if (m.vosiId !== v.id || !aktiv[m.initiativeId]) return;
+      var p = PMO.parseTermin(m.termin);
+      out.push({ art: "Meilenstein", ini: aktiv[m.initiativeId], rec: m, titel: m.titel, href: "#/initiative/" + m.initiativeId + "/plan?ms=" + m.id, nachVosi: !!p && PMO.dayKey(p.end) > v.datum });
+    });
+    (db.entscheidungen || []).forEach(function (x) {
+      if (x.vosiId !== v.id || x.status !== "offen" || !aktiv[x.initiativeId]) return;
+      out.push({ art: "Entscheidung", ini: aktiv[x.initiativeId], rec: x, titel: x.titel, href: "#/initiative/" + x.initiativeId + "/verlauf", nachVosi: false });
+    });
+    return out.sort(function (a, b) { return a.ini.titel < b.ini.titel ? -1 : a.ini.titel > b.ini.titel ? 1 : a.art < b.art ? -1 : 1; });
+  };
+  /* Roadmap: vom Vormonat bis 12 Monate voraus, nach Datum */
+  PMO.vosiRoadmap = function (db) {
+    var now = PMO.today(), heute = PMO.dayKey(now), startKey = PMO.addMonths(PMO.monthKey(now), -1), endKey = PMO.addMonths(PMO.monthKey(now), 12);
+    var von = startKey + "-01", bis = endKey + "-31", next = null;
+    var list = (db.vositermine || []).filter(function (v) { return v.datum >= von && v.datum <= bis; }).sort(function (a, b) { return a.datum < b.datum ? -1 : 1; }).map(function (v) {
+      var tage = Math.round((PMO.parseTermin(v.datum).start - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      var r = { v: v, vergangen: v.datum < heute, tage: tage, themen: PMO.vosiThemen(db, v), naechster: false };
+      if (!r.vergangen && !next) { next = r; r.naechster = true; }
+      return r;
+    });
+    return { start: startKey, ende: endKey, termine: list };
+  };
+  PMO.mgmtOhneVosi = function (db) {
+    var aktiv = {}; (db.initiativen || []).forEach(function (i) { if (i.aktiv) aktiv[i.id] = true; });
+    return (db.meilensteine || []).filter(function (m) { return aktiv[m.initiativeId] && m.status === "offen" && m.managementRelevant && !m.vosiId; });
+  };
+  /* Kennzahlen der Übersicht: nur der gepflegte Status zählt */
+  PMO.portfolioKennzahlen = function (db) {
+    var a = (db.initiativen || []).filter(function (i) { return i.aktiv; });
+    return { laufend: a.length, imPlan: a.filter(function (i) { return i.status === "im-plan"; }).length, kritisch: a.filter(function (i) { return i.status === "kritisch"; }).length };
   };
 })();

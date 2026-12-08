@@ -2,12 +2,15 @@
 
 Ein Ort für Initiativen und ihre Meilensteine. Managementübersicht und aggregierter Projektplan sind Sichten auf dieselben Daten, es gibt keine doppelte Pflege.
 
+**Stand 08.12.2026 (Build-Plan v2, Feedback Management):** Titel „APKV | QPR 2027“, schlanke Übersicht, neues Objekt VoSi-Termin, keine Handlungsfelder, Beispieldaten ersetzt durch zwei Dummy-Initiativen („A(I)PKV Rahmeninitiative“, „Stabilisierung Beitragsleistung“, Inhalte „[Dummy]“, Termine relativ zum Stichtag: `python scripts/make_sample.py --stichtag JJJJ-MM-TT`). Die FastAPI-Variante ist noch auf dem Stand v1 (kein VoSi, `tests/unit/test_server.py` übersprungen).
+
 Stand 07.12.2026: Grundgerüst nach `docs/00_Zielbild-und-Bauplan_v03.md` plus Inkremente I-1 (Workstreams und Aufgaben), I-2 (Gantt-Pläne), I-3 (Soll, Ampeln), I-4 (Risiken), I-5 (Budget) und I-6 (KPIs) und I-7 (Verlauf, Entscheidungen, Abhängigkeiten) I-9 (Export, Druck, Sicht) und I-10 (Rechte) nach `v04`. Fortschritt siehe `docs/01_Baustand.md`. Alle Daten im Repository sind fiktiv.
 
 ## Ansichten
 | Tab | Inhalt |
 |---|---|
-| Übersicht | Portfolio je Initiative (Handlungsfeld, Status, Phase x/6, nächster Meilenstein, Verantwortliche) und „Nächste Management-Meilensteine“ |
+| Übersicht | Drei Kennzahlen (laufend, im Plan, kritisch), Tabelle der Initiativen (Bezeichnung, Status, Verantwortlichkeit) und VoSi-Roadmap (Vorstandssitzungen mit zugeordneten Themen). Passt auf 1920×1080 und auf eine A4-Querseite. |
+| VoSi-Termine | Pflege der Vorstandssitzungs-Termine (nur PMO); Themen werden in der Initiative über „Vorlage in VoSi“ zugeordnet |
 | Initiativen | Liste mit Suche, Initiative anlegen |
 | Initiative (Klick) | Reiter **Überblick** (Stammdaten, Fortschritt, Workstreams, nächste Meilensteine), **Plan** (Meilensteine anlegen, ändern, löschen, für das Management markieren), **Workstreams** (Liste, Detail mit Aufgaben und Jira-Verweis), **Risiken**, **KPIs**, **Budget**, **Verlauf** (Statusberichte, Entscheidungen, Abhängigkeiten, Pflegehinweise) |
 | Projektplan | Gantt (Initiative → Workstream → Aufgabe, aufklappbar), Monatsraster oder Liste, Filter u. a. „Nur Management“, Verantwortlich. Nur lesend. |
@@ -45,7 +48,7 @@ app/web/      Oberfläche (HTML, CSS, JS ohne Build-Schritt)
   logic/      model.js (Termine, Regeln, abgeleitete Werte), store.js (Speicher: Browser oder API)
   components/ ui.js   views/ Ansichten   assets/ Allianz-Tokens, Schriften, Logo, app.css
 app/server/   FastAPI-Dienst, Validierung, Speicherung (storage/jsonfile.py)
-config/       stammwerte.json (Handlungsfelder, Phasen, Status)
+config/       stammwerte.json (Titel, Phasen, Status)
 data/sample/  fiktive Beispieldaten   data/local/ Betriebsdaten (nicht im Git)
 scripts/      build_demo.py (baut pmo-dashboard.html), make_sample.py
 tests/        unit/ (Python)   acceptance/ (AT-01 im Browser)

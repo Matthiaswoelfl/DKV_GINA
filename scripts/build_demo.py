@@ -9,6 +9,8 @@ import argparse
 import base64
 import json
 import re
+import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,8 +29,10 @@ CSP = ("default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline
        "base-uri 'none'; form-action 'none'")
 
 
-def build(data_path: Path, out_path: Path) -> Path:
+def build(data_path, out_path: Path, stichtag=None) -> Path:
     html = (WEB / "index.html").read_text(encoding="utf-8")
+    stamm0 = json.loads((ROOT / "config" / "stammwerte.json").read_text(encoding="utf-8"))
+    html = html.replace("<title>PMO-Dashboard</title>", "<title>" + stamm0["titel"] + "</title>")
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">', 1)
 
     # CSS: Schriften als data-URI einbetten
@@ -41,7 +45,12 @@ def build(data_path: Path, out_path: Path) -> Path:
     html = html.replace('src="assets/allianz-logo-white.svg"', 'src="' + svg_uri(WEB / "assets" / "allianz-logo-white.svg") + '"')
 
     # Daten einbetten
-    data = json.loads(data_path.read_text(encoding="utf-8"))
+    if data_path is None:   # Standard: Dummy-Daten relativ zum Stichtag frisch erzeugen
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import make_sample
+        data = make_sample.build(stichtag)
+    else:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
     data.pop("_hinweis", None)
     stamm = json.loads((ROOT / "config" / "stammwerte.json").read_text(encoding="utf-8"))
     stamm.pop("_hinweis", None)
@@ -66,8 +75,9 @@ def build(data_path: Path, out_path: Path) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default=str(ROOT / "data" / "sample" / "beispieldaten.json"))
+    ap.add_argument("--data", default=None, help="JSON-Datei einbetten; ohne Angabe werden Dummy-Daten frisch erzeugt")
+    ap.add_argument("--stichtag", default=date.today().isoformat(), help="Bezugsdatum der Dummy-Daten JJJJ-MM-TT (Standard: heute)")
     ap.add_argument("--out", default=str(ROOT / "pmo-dashboard.html"))
     a = ap.parse_args()
-    p = build(Path(a.data), Path(a.out))
+    p = build(Path(a.data) if a.data else None, Path(a.out), date.fromisoformat(a.stichtag))
     print("Gebaut:", p, f"({p.stat().st_size // 1024} KB)")

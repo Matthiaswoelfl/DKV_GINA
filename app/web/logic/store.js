@@ -20,8 +20,8 @@
   function show(v) { return Array.isArray(v) ? v.join(", ") : v === undefined || v === null ? "" : String(v); }
 
   var FIELDS = {
-    initiativen: ["titel", "beschreibung", "ziel", "handlungsfeld", "status", "statusBegruendung", "phase", "aktuellerStand", "spoke", "projektmanager", "bereiche", "abhaengigkeiten", "fertigstellung", "aktiv"],
-    meilensteine: ["initiativeId", "workstreamId", "titel", "beschreibung", "termin", "phase", "status", "managementRelevant"],
+    initiativen: ["titel", "beschreibung", "ziel", "status", "statusBegruendung", "phase", "aktuellerStand", "spoke", "projektmanager", "bereiche", "abhaengigkeiten", "fertigstellung", "aktiv"],
+    meilensteine: ["initiativeId", "workstreamId", "titel", "beschreibung", "termin", "phase", "status", "managementRelevant", "vosiId"],
     workstreams: ["initiativeId", "titel", "verantwortlich", "start", "ende", "status", "fortschrittsmodus", "fortschrittManuell"],
     aufgaben: ["workstreamId", "titel", "jiraKey", "jiraUrl", "status", "verantwortlich", "faellig", "quelle"],
     budgets: ["initiativeId", "titel", "freigegeben", "prognoseManuell"],
@@ -31,13 +31,14 @@
     kpizuordnungen: ["initiativeId", "kpiId", "titel", "ausgangswert", "zielwert", "zieltermin"],
     kpiwerte: ["initiativeId", "kpiId", "titel", "monat", "wert"],
     statusberichte: ["initiativeId", "titel", "datum", "ampelZeit", "ampelBudget", "ampelRisiko", "ampelUmfang", "zusammenfassung", "naechsteSchritte", "verfasser"],
-    entscheidungen: ["initiativeId", "titel", "benoetigtVon", "bis", "status", "ergebnis"],
+    entscheidungen: ["initiativeId", "titel", "benoetigtVon", "bis", "status", "ergebnis", "vosiId"],
+    vositermine: ["titel", "datum", "gremium", "notiz"],
     abhaengigkeiten: ["initiativeId", "aufInitiativeId", "titel", "beschreibung", "kritisch"],
     risiken: ["initiativeId", "titel", "beschreibung", "kategorie", "wahrscheinlichkeit", "auswirkung", "massnahme", "verantwortlich", "frist", "status"]
   };
-  var PREFIX = { initiativen: "INI", meilensteine: "MS", workstreams: "WS", aufgaben: "AUF", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH" };
-  var LABEL = { initiativen: "Initiative", meilensteine: "Meilenstein", workstreams: "Workstream", aufgaben: "Aufgabe", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit" };
-  var KINDS = ["initiativen", "workstreams", "aufgaben", "meilensteine", "risiken", "budgets", "budgetwerte", "kpis", "kpizuordnungen", "kpiwerte", "statusberichte", "entscheidungen", "abhaengigkeiten", "personen"];
+  var PREFIX = { initiativen: "INI", meilensteine: "MS", workstreams: "WS", aufgaben: "AUF", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH", vositermine: "VOS" };
+  var LABEL = { initiativen: "Initiative", meilensteine: "Meilenstein", workstreams: "Workstream", aufgaben: "Aufgabe", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", vositermine: "VoSi-Termin" };
+  var KINDS = ["initiativen", "workstreams", "aufgaben", "meilensteine", "risiken", "budgets", "budgetwerte", "kpis", "kpizuordnungen", "kpiwerte", "statusberichte", "entscheidungen", "abhaengigkeiten", "personen", "vositermine"];
   function ensureKinds(db) { KINDS.forEach(function (k) { db[k] = db[k] || []; }); db.protokoll = db.protokoll || []; return db; }
 
   /* Gemeinsame Änderungslogik (spiegelt app/server/storage.py) */
@@ -61,6 +62,7 @@
       if (kind === "meilensteine" && !rec.terminBasis) rec.terminBasis = rec.termin;
       entries.push({ zeit: ts, person: user, objekt: LABEL[kind] + " " + rec.id, feld: "(neu angelegt)", alt: "", neu: rec.titel });
     }
+    if (kind === "meilensteine" && rec.vosiId) rec.managementRelevant = true;   // VoSi-Zuordnung setzt die Management-Markierung
     rec.geaendertAm = ts;
     rec.geaendertVon = user;
     if (idx >= 0) list[idx] = rec; else list.push(rec);
@@ -172,6 +174,7 @@
         var why = PMO.pruefenSchreiben(self.db.ich, kind, null, old || null, f);
         if (why) throw new Error(why);
         if (kind === "personen" && old && old.rolle === "pmo" && f.personen.filter(function (p) { return p.rolle === "pmo"; }).length < 2) throw new Error("Die letzte PMO-Person lässt sich nicht entfernen.");
+        if (kind === "vositermine") { var z = PMO.vosiZuordnungen(f, id), n = z.ms + z.ent; if (n) throw new Error("Der VoSi-Termin kann nicht gelöscht werden: ihm sind " + n + " Themen zugeordnet (" + z.ms + " Meilensteine, " + z.ent + " Entscheidungen)."); }
         applyDelete(f, kind, id, user);
       });
       return Promise.resolve();

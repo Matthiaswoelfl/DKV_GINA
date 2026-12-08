@@ -128,7 +128,6 @@
     var aktiv = h("input", { type: "checkbox", "data-key": "aktiv", checked: ini.aktiv !== false });
     form.appendChild(h("div.grid",
       F("f-titel", "Titel", I("titel", ini.titel, { maxlength: 200 }), { required: true, wide: true }),
-      F("f-hf", "Handlungsfeld", PMO.select("handlungsfeld", [{ value: "", label: "Bitte wählen" }].concat(cfg.handlungsfelder.map(function (x) { return { value: x, label: x }; })), ini.handlungsfeld), { required: true }),
       F("f-fertig", "Fertigstellung", I("fertigstellung", ini.fertigstellung, { type: "month" }), { hint: "Monat; leer lassen, wenn offen." }),
       F("f-besch", "Beschreibung", PMO.textarea("beschreibung", ini.beschreibung, 3), { wide: true }),
       F("f-ziel", "Ziel", PMO.textarea("ziel", ini.ziel, 2), { wide: true }),
@@ -171,6 +170,8 @@
     var kindSel = PMO.select("_art", [{ value: "monat", label: "Monat" }, { value: "kw", label: "Kalenderwoche" }, { value: "tag", label: "Tag" }], kind);
     kindSel.addEventListener("change", function () { terminIn.type = KIND_TYPE[kindSel.value]; terminIn.value = ""; });
     var mg = h("input", { type: "checkbox", "data-key": "managementRelevant", checked: !!ms.managementRelevant });
+    var vosiSel = PMO.vosiSelect(db, ms.vosiId || "", !PMO.istPmo(db));
+    vosiSel.addEventListener("change", function () { if (vosiSel.value) mg.checked = true; });
     var wsOpts = [{ value: "", label: "Keinem Workstream zugeordnet" }].concat(PMO.workstreamsOf(db, ini.id).map(function (w) { return { value: w.id, label: w.titel }; }));
     form.appendChild(h("div.grid",
       F("m-titel", "Titel", PMO.input("titel", ms.titel, { maxlength: 200 }), { required: true, wide: true }),
@@ -180,6 +181,7 @@
       F("m-phase", "Prozessphase", PMO.select("phase", [{ value: "", label: "Bitte wählen" }].concat(cfg.phasen.map(function (p) { return { value: p.nr, label: p.nr + " – " + p.name }; })), ms.phase || ""), { required: true }),
       F("m-ws", "Workstream", PMO.select("workstreamId", wsOpts, ms.workstreamId || "")),
       F("m-status", "Status", PMO.select("status", cfg.meilensteinStatus.map(function (s) { return { value: s.id, label: s.name }; }), ms.status || "offen"), { required: true }),
+      F("m-vosi", "Vorlage in VoSi", vosiSel, { hint: PMO.istPmo(db) ? "Vorstandssitzung, in der dieser Meilenstein vorgelegt wird. Setzt die Management-Markierung." : "Die VoSi-Zuordnung setzt nur das PMO." }),
       h("div.field.wide", h("label.check.mgmt-check", mg, h("span", " Für Managementübersicht markieren"), h("span.hint", " Der Meilenstein erscheint dann in der Übersicht und im Projektplan mit Filter „Nur Management“.")))));
     form.appendChild(h("div.actions", h("button.btn", { type: "submit" }, "Speichern"),
       h("button.btn.ghost", { type: "button", onclick: function () { ctx.dirty = false; editMs = null; ctx.rerender(); } }, "Abbrechen")));
@@ -187,7 +189,7 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var v = collect(form);
-      var rec = Object.assign({}, ms, { initiativeId: ini.id, workstreamId: v.workstreamId || "", titel: v.titel, beschreibung: v.beschreibung, termin: v.termin, phase: v.phase ? +v.phase : 0, status: v.status, managementRelevant: !!v.managementRelevant });
+      var rec = Object.assign({}, ms, { initiativeId: ini.id, workstreamId: v.workstreamId || "", titel: v.titel, beschreibung: v.beschreibung, termin: v.termin, phase: v.phase ? +v.phase : 0, status: v.status, managementRelevant: !!v.managementRelevant || !!v.vosiId, vosiId: v.vosiId || "" });
       var errs = PMO.validateMilestone(rec, cfg);
       PMO.showErrors(form, errs);
       if (PMO.hasErrors(errs)) { PMO.toast("Bitte die markierten Felder prüfen.", "err"); return; }
@@ -209,6 +211,7 @@
           h("span.ms-body", h("strong", m.titel),
             h("span.muted.small", "Phase " + m.phase + ": " + PMO.phaseName(cfg, m.phase) + (wsName[m.workstreamId] ? " · " + wsName[m.workstreamId] : "") + (m.beschreibung ? " · " + m.beschreibung : ""))),
           m.managementRelevant ? h("span.pill.blue", "Management") : null,
+          m.vosiId && PMO.vosiOf(db, m.vosiId) ? h("span.pill.blue", { title: PMO.vosiOf(db, m.vosiId).titel }, "VoSi " + PMO.formatTermin(PMO.vosiOf(db, m.vosiId).datum)) : null,
           m.status === "offen" && PMO.msShift(m) !== 0 ? h("span.pill.shift" + (PMO.msShift(m) > 0 ? ".late" : ""), { title: "Basistermin " + PMO.formatTermin(m.terminBasis) }, (PMO.msShift(m) > 0 ? "+" : "") + PMO.msShift(m) + " Tage") : null,
           h("span.ms-state." + (m.status === "erreicht" ? "done" : PMO.isOverdue(m) ? "over" : "open"), PMO.msStateText(m))),
         h("div.ms-act",
@@ -247,7 +250,7 @@
     var tab = route.tab || "ueberblick";
     var isNew = id === "neu";
     if (lastId !== id) { editMs = null; editIni = isNew; lastId = id; if (PMO.resetWorkstreamView) PMO.resetWorkstreamView(); if (PMO.resetRisikoView) PMO.resetRisikoView(); if (PMO.resetBudgetView) PMO.resetBudgetView(); if (PMO.resetKpiView) PMO.resetKpiView(); if (PMO.resetVerlaufView) PMO.resetVerlaufView(); }
-    var ini = isNew ? { titel: "", handlungsfeld: "", status: "im-plan", phase: 1, aktiv: true, bereiche: [] } : db.initiativen.filter(function (i) { return i.id === id; })[0];
+    var ini = isNew ? { titel: "", status: "im-plan", phase: 1, aktiv: true, bereiche: [] } : db.initiativen.filter(function (i) { return i.id === id; })[0];
     if (!ini) { root.appendChild(PMO.empty("Initiative nicht gefunden.", "", h("a.btn", { href: "#/initiativen" }, "Zur Liste"))); return; }
 
     var crumbs = [["Übersicht", "#/uebersicht"], isNew ? ["Neue Initiative"] : [ini.titel, "#/initiative/" + ini.id]];
@@ -265,7 +268,7 @@
 
     var head = h("div.page-head",
       h("div", h("h1", { tabindex: "-1" }, isNew ? "Neue Initiative" : ini.titel),
-        isNew ? null : h("p.muted.small", ini.handlungsfeld + (ini.aktiv ? "" : " · archiviert") + " · zuletzt geändert " + (ini.geaendertAm || "").slice(0, 10) + " von " + (ini.geaendertVon || "–"))),
+        isNew ? null : h("p.muted.small", (ini.aktiv ? "" : "archiviert · ") + "zuletzt geändert " + (ini.geaendertAm || "").slice(0, 10) + " von " + (ini.geaendertVon || "–"))),
       isNew ? null : h("div.head-r", PMO.statusPill(cfg, ini.status), PMO.ring(+ini.phase, cfg.phasen.length), PMO.printButton(),
         tab === "ueberblick" && !editIni ? h("button.btn.ghost", { type: "button", onclick: function () { guard(ctx, function () { editIni = true; ctx.rerender(); }); } }, "Stammdaten bearbeiten") : null));
     root.appendChild(head);

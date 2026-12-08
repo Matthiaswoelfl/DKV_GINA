@@ -88,7 +88,7 @@
       ms.forEach(function (m) { if (isOpen && m.workstreamId && okWs[m.workstreamId]) (byWs[m.workstreamId] = byWs[m.workstreamId] || []).push(m); else free.push(m); });
       var txt = "Initiative " + ini.titel + ", Fortschritt " + (pct === null ? "nicht berechenbar" : pct + " %") + ", Status " + PMO.statusName(cfg, ini.status);
       rows.push({
-        level: 0, label: ini.titel, sub: ini.handlungsfeld + " · " + (pct === null ? "kein Fortschritt" : pct + " %"),
+        level: 0, label: ini.titel, sub: pct === null ? "kein Fortschritt" : pct + " %",
         href: "#/initiative/" + ini.id + "/plan", pill: PMO.statusPill(cfg, ini.status), cls: "g-ini",
         toggle: wss.length ? { open: isOpen, fn: function () { open[key] = !open[key]; PMO.ctx.rerender(); } } : null,
         bar: sp ? { start: sp.start, end: sp.end, pct: pct, cls: barCls(ini.status), text: txt, href: "#/initiative/" + ini.id + "/plan" } : null,
@@ -97,7 +97,8 @@
       if (isOpen) wss.forEach(function (w) { rows = rows.concat(wsRows(db, cfg, ini, w, byWs[w.id] || [], 1)); });
     });
     if (!rows.length) return PMO.empty("Keine Einträge für diese Auswahl.", "Passen Sie die Filter an.");
-    return h("div", PMO.ganttLegend(), PMO.gantt({ fromKey: fromKey, months: months, rows: rows, label: "Initiative / Workstream", caption: "Übergreifender Projektplan" }));
+    return h("div", PMO.ganttLegend(), PMO.gantt({ fromKey: fromKey, months: months, rows: rows, label: "Initiative / Workstream", caption: "Übergreifender Projektplan",
+      vlines: (db.vositermine || []).map(function (v) { var p = PMO.parseTermin(v.datum); return { date: p.start, label: "VoSi " + PMO.formatTermin(v.datum).slice(0, 5) + ".", text: v.titel + ", " + PMO.formatTermin(v.datum) }; }) }));
   };
 
   PMO.resetPlaene = function () { open = {}; };

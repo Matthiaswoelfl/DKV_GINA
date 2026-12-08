@@ -55,7 +55,7 @@
     var main = document.getElementById("main");
     main.textContent = "";
     renderTabs(r.name);
-    main.appendChild(h("p.print-only.small", "PMO-Dashboard, Ausdruck vom " + PMO.formatTermin(PMO.dayKey(PMO.today())) + (ctx.db && ctx.db.initiativen ? "" : "")));
+    main.appendChild(h("p.print-only.small", (((ctx.db.stammwerte && ctx.db.stammwerte.titel) || "APKV | QPR 2027") + ", Ausdruck vom ") + PMO.formatTermin(PMO.dayKey(PMO.today())) + (ctx.db && ctx.db.initiativen ? "" : "")));
     try {
       if (r.name === "uebersicht") PMO.viewUebersicht(main, ctx);
       else if (r.name === "initiativen") PMO.viewInitiativen(main, ctx);
@@ -63,13 +63,16 @@
       else if (r.name === "projektplan") PMO.viewProjektplan(main, ctx);
       else if (r.name === "entscheidungen") PMO.viewEntscheidungen(main, ctx);
       else if (r.name === "berechtigungen" && PMO.istPmo(ctx.db)) PMO.viewBerechtigungen(main, ctx);
+      else if (r.name === "vosi" && PMO.istPmo(ctx.db)) PMO.viewVosi(main, ctx);
       else main.appendChild(PMO.empty("Seite nicht gefunden.", "", h("a.btn", { href: "#/uebersicht" }, "Zur Übersicht")));
     } catch (e) {
       main.appendChild(PMO.empty("Die Ansicht konnte nicht aufgebaut werden.", String(e && e.message || e)));
       if (window.console) console.error(e);
     }
     leseModus(main, r);
-    document.title = "PMO-Dashboard";
+    var titel = (ctx.db.stammwerte && ctx.db.stammwerte.titel) || "APKV | QPR 2027";
+    document.title = titel;
+    var bt = document.getElementById("brand-t"); if (bt) bt.textContent = titel;
     var stand = document.getElementById("stand");
     var latest = ctx.db.initiativen.concat(ctx.db.meilensteine).map(function (x) { return x.geaendertAm || ""; }).sort().pop();
     var ich = PMO.ich(ctx.db);
@@ -87,6 +90,7 @@
     }
     lastHash = location.hash;
     PMO.resetInitiativeView && ctx.route && ctx.route.name === "initiative" && parseHash().name !== "initiative" && PMO.resetInitiativeView();
+    PMO.resetVosiView && PMO.resetVosiView();
     render(true);
   });
   window.addEventListener("beforeunload", function (e) { if (ctx.dirty) { e.preventDefault(); e.returnValue = ""; } });
@@ -155,7 +159,7 @@
       buildFooter();
       renderUserBox();
       if (d.benutzer) { var ub = document.getElementById("user-box"); ub.appendChild(h("span.small", "Angemeldet: " + d.benutzer)); }
-      if (!location.hash) location.hash = "#/uebersicht";
+      if (!location.hash) history.replaceState(null, "", "#/uebersicht");
       lastHash = location.hash;
       render(false);
     }).catch(function (e) {

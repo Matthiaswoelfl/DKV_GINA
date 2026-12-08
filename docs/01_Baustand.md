@@ -208,3 +208,14 @@ Nicht geprüft: Posit Connect selbst, Internet Explorer/ältere Browser, Screenr
 **Numbering:** AT-09 ist jetzt der Jira-Import, AT-10 Barrierefreiheit, AT-11 Rechte-Vorschau. Die frühere AT-09-Prüfung (Export, Druck, Sicht) läuft als „AX“.
 
 **Nicht geprüft / Grenzen:** Edge und Chrome von Hand (nur Chromium automatisiert), Screenreader, Druckvorschau auf A4 quer von Hand, Leistungsziele bei 50 Initiativen und 1.000 Aufgaben, Jira-Exporte echter Systeme (nur Test-CSV). Jira-Aufgaben lassen sich löschen (zum Aufräumen), nicht ändern. Beispieldaten haben feste Termine (Stand November 2026); `make_sample.py --stichtag` ist nicht umgesetzt.
+
+## Build-Plan v2: Feedback Management (08.12.2026)
+Umgesetzt in der HTML-Fassung (`pmo-dashboard.html`), Abnahme `tests/acceptance/runner.html` (141 Prüfungen, inkl. neuem AT-12):
+- Titel „APKV | QPR 2027“ (Kopfzeile, Tab, Druck, `config/stammwerte.json`).
+- Übersicht: drei Kacheln (laufend / im Plan / kritisch, klickbar auf gefilterte Liste), Tabelle mit drei Spalten, VoSi-Roadmap statt „Nächste Management-Meilensteine“; ein Bildschirm bei 1920×1080, eine A4-Querseite im Druck. Hinweis „Inhalte der Initiativen sind Platzhalter.“
+- Handlungsfelder entfernt (Modell, Formulare, Filter, Stammwerte, Daten).
+- Neues Objekt VoSi-Termin (`vositermine`, ID VOS-…), Pflegeseite V6 `#/vosi` (nur PMO), `vosiId` an Meilenstein und Entscheidung („Vorlage in VoSi“); Zuordnung setzt die Management-Markierung; Löschen eines Termins mit Zuordnungen wird abgewiesen; VoSi-Linien im Projektplan-Gantt.
+- Beispieldaten: genau zwei Dummy-Initiativen, relativ zum Stichtag erzeugt.
+
+Annahmen (offen, bitte bestätigen): VoSi = Vorstandssitzung; „Verantwortlichkeit“ = Projektmanager, Spoke als Zusatzzeile; die Meilensteine ohne VoSi bleiben im Projektplan über „Nur Management“ sichtbar.
+Nicht umgesetzt: FastAPI-Server (`app/server`) kennt VoSi noch nicht; `tests/unit/test_server.py` ist auf Stand v1 und wird übersprungen. Der Build-Plan v2 liegt nur als Anhang der Anfrage vor, nicht im Repository.

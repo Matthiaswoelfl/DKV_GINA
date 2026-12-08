@@ -65,6 +65,10 @@
       var d0 = new Date(from.getFullYear(), from.getMonth() + k, 1);
       overlay.appendChild(px(h("span.g-line"), "left", (k === opts.months ? 100 : pos(d0)) + "%"));
     }
+    (opts.vlines || []).forEach(function (v) {
+      if (v.date < from || v.date > to) return;
+      overlay.appendChild(px(h("span.g-vosi", { title: v.text }, h("span.g-vosi-l", v.label)), "left", pos(v.date) + "%"));
+    });
     var t = PMO.today();
     if (t >= from && t <= to) {
       overlay.appendChild(px(h("span.g-today", h("span.g-today-l", "heute")), "left", pos(t) + "%"));
@@ -79,6 +83,6 @@
     return h("p.legend.small.muted", { "aria-label": "Legende" },
       h("span.g-key.g-bar-k"), " Balken (Füllung = Fortschritt) ",
       h("span.mk.mgmt.open"), " Management-Meilenstein ", h("span.mk.open"), " sonstiger ", h("span.mk.done"), " erreicht ", h("span.mk.over"), " überfällig ",
-      h("span.g-key.g-task-k"), " Aufgabe (Fälligkeit) ", h("span.g-key.g-today-k"), " heute");
+      h("span.g-key.g-task-k"), " Aufgabe (Fälligkeit) ", h("span.g-key.g-today-k"), " heute ", h("span.g-key.g-vosi-k"), " VoSi-Termin");
   };
 })();

@@ -53,8 +53,6 @@ def pruefe_initiative(i: dict, cfg: dict) -> dict:
     e = {}
     if not str(i.get("titel") or "").strip():
         e["titel"] = "Bitte einen Titel angeben."
-    if i.get("handlungsfeld") not in cfg["handlungsfelder"]:
-        e["handlungsfeld"] = "Bitte ein Handlungsfeld wählen."
     if i.get("status") not in {s["id"] for s in cfg["status"]}:
         e["status"] = "Bitte einen Status wählen."
     elif i["status"] != "im-plan" and not str(i.get("statusBegruendung") or "").strip():

@@ -60,19 +60,22 @@
 
   /* ---------- Entscheidungen ---------- */
   PMO.entscheidungForm = function (ini, x, ctx, onDone) {
-    var isNew = !x.id;
+    var isNew = !x.id, db = ctx.db;
+    var vosiSel = PMO.vosiSelect(db, x.vosiId || "", !PMO.istPmo(db)), bisIn = I("bis", x.bis || "", { type: "date" });
+    vosiSel.addEventListener("change", function () { var v = PMO.vosiOf(db, vosiSel.value); if (v) bisIn.value = v.datum; });
     var f = h("form.card.form.entform", { novalidate: true, "aria-label": isNew ? "Entscheidung anlegen" : "Entscheidung ändern" });
     f.appendChild(h("div.grid",
       F("e-titel", "Entscheidung oder Eskalation", I("titel", x.titel, { maxlength: 200 }), { required: true, wide: true }),
       F("e-von", "Benötigt von", I("benoetigtVon", x.benoetigtVon || "", { maxlength: 100 }), { hint: "Person oder Gremium." }),
-      F("e-bis", "Bis", I("bis", x.bis || "", { type: "date" })),
+      F("e-bis", "Bis", bisIn),
+      F("e-vosi", "Vorlage in VoSi", vosiSel, { hint: PMO.istPmo(db) ? "Bei Auswahl wird „Bis“ mit dem VoSi-Datum vorbelegt." : "Die VoSi-Zuordnung setzt nur das PMO." }),
       F("e-status", "Status", PMO.select("status", [{ value: "offen", label: "Offen" }, { value: "entschieden", label: "Entschieden" }], x.status || "offen"), { required: true }),
       F("e-erg", "Ergebnis", PMO.textarea("ergebnis", x.ergebnis, 2), { wide: true, hint: "Pflicht, sobald die Entscheidung getroffen ist." })));
     f.appendChild(h("div.actions", h("button.btn", { type: "submit" }, "Speichern"), cancel(ctx)));
     f.addEventListener("input", function () { ctx.dirty = true; });
     f.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var v = collect(f), rec = Object.assign({}, x, { initiativeId: ini.id, titel: v.titel, benoetigtVon: v.benoetigtVon, bis: v.bis, status: v.status, ergebnis: v.ergebnis });
+      var v = collect(f), rec = Object.assign({}, x, { initiativeId: ini.id, titel: v.titel, benoetigtVon: v.benoetigtVon, bis: v.bis, status: v.status, ergebnis: v.ergebnis, vosiId: v.vosiId || "" });
       save(ctx, "entscheidungen", rec, f, PMO.validateEntscheidung(rec));
     });
     return f;
@@ -87,7 +90,7 @@
         var over = PMO.entscheidungUeberfaellig(x);
         return h("tr" + (x.id === hi ? ".hi" : ""), { id: "e-" + x.id },
           h("td", h("strong", x.titel)), h("td", x.benoetigtVon || "–"),
-          h("td.nowrap", x.bis ? PMO.formatTermin(x.bis) : "–", over ? h("span.over-t", " überfällig") : null),
+          h("td.nowrap", x.bis ? PMO.formatTermin(x.bis) : "–", over ? h("span.over-t", " überfällig") : null, x.vosiId && PMO.vosiOf(db, x.vosiId) ? h("span.small.muted", { title: PMO.vosiOf(db, x.vosiId).titel }, h("br"), "VoSi") : null),
           h("td", x.status === "offen" ? h("span.pill.warn", h("span", { "aria-hidden": "true" }, "▲"), "Offen") : h("span.pill.ok", h("span", { "aria-hidden": "true" }, "●"), "Entschieden")),
           h("td", x.ergebnis || "–"),
           h("td.nowrap",
