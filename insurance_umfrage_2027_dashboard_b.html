@@ -114,7 +114,8 @@ main{padding-bottom:60px;min-width:0}
 .kband{margin-top:16px;background:var(--brown);color:#fff;border-radius:var(--r-lg);padding:20px 26px;border-left:10px solid var(--orange)}
 .kband .kb-l{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#F3ECE6}
 .kband .kb-t{font-size:1.45rem;font-weight:600;line-height:1.3;margin:6px 0 10px;max-width:70ch}
-.kband .kb-t,.vtitle,.stmt .tx,.acc .at{overflow-wrap:break-word;hyphens:auto}
+.kband .kb-t,.vtitle,.stmt .tx,.acc .at{overflow-wrap:break-word}
+@media (max-width:700px){.kband .kb-t,.vtitle,.stmt .tx,.acc .at{hyphens:auto}}
 @media (max-width:700px){.kband{padding:16px}.kband .kb-t{font-size:1.15rem}.vtitle{font-size:1.35rem}}
 .kband .kb-f{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .kband .kb-n{font-size:.9rem;color:#F3ECE6}
