@@ -1,0 +1,38 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "projekt-statisch",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8772",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "C:/Users/e971686/Desktop/PMO-Dashboard_AZ"
+      ],
+      "port": 8772
+    },
+    {
+      "name": "server-lokal",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.server.main:app",
+        "--port",
+        "8773",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 8773,
+      "env": {
+        "PMO_DEV": "1",
+        "PMO_SEED_SAMPLE": "1",
+        "PMO_DATA_DIR": "C:/Users/e971686/Desktop/PMO-Dashboard_AZ/data/local/test"
+      }
+    }
+  ]
+}
