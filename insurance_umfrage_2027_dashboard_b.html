@@ -1027,9 +1027,9 @@ function themeBlock(items,showBlocks){
 }
 function qualTop(view,items,inner){
   var us=usable(items);
-  return acc(view+':qual','Qualitativ',distinctN(us.filter(function(i){return i.sub;}))+' Antwortende · '+us.length+' Texte',qualBand(view,us)+qualItemsAcc(view)+inner,true,'top qual');
+  return acc(view+':qual','Qualitativ',distinctN(us.filter(function(i){return i.sub;}))+' Antwortende · '+us.length+' Texte',qualBand(view,us)+qualItemsAcc(view)+inner,view==='mit','top qual');
 }
-function quantTop(view,kern,inner,meta){return acc(view+':quant','Quantitativ',meta,kern+inner,true,'top');}
+function quantTop(view,kern,inner,meta){return acc(view+':quant','Quantitativ',meta,kern+inner,false,'top');}
 
 VIEWFN.tb1=function(){
   if(!D.resp.length)return shell('tb1','Themenblock 1 · Zielbild','Noch keine Daten – lade Fragebögen hoch.',noData(),'Wo sind wir uns einig, wo müssen wir uns entscheiden?');
