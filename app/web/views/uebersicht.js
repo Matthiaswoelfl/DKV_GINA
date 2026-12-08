@@ -9,6 +9,14 @@
     return [h("span", i.projektmanager || "–"), i.spoke ? h("span.small.muted.block", "Spoke: " + i.spoke) : null];
   }
 
+  var TREND = { besser: ["up", "↑ besser"], schlechter: ["down", "↓ schlechter"], gleich: ["eq", "→ unverändert"] };
+  function trendChip(cfg, i) {
+    var t = PMO.statusTrend(cfg, i);
+    if (!t) return null;
+    return [h("span.trend." + TREND[t.art][0], { title: "Vorher: " + t.vorher }, TREND[t.art][1]),
+      t.seit ? h("span.small.muted", " seit " + PMO.formatTermin(t.seit).slice(0, 6)) : null];
+  }
+
   PMO.viewUebersicht = function (root, ctx) {
     var db = ctx.db, cfg = db.stammwerte;
     var k = PMO.portfolioKennzahlen(db);
@@ -28,7 +36,7 @@
       h("tbody", list.map(function (i) {
         return h("tr.portfolio-row.clickrow", { onclick: function (ev) { if (ev.target.tagName !== "A") location.hash = "#/initiative/" + i.id; } },
           h("td", h("a.row-link", { href: "#/initiative/" + i.id }, h("strong", i.titel))),
-          h("td", PMO.statusPill(cfg, i.status), i.status !== "im-plan" && i.statusBegruendung ? h("span.status-why.small.muted", { title: i.statusBegruendung }, i.statusBegruendung) : null),
+          h("td", PMO.statusPill(cfg, i.status), trendChip(cfg, i), i.status !== "im-plan" && i.statusBegruendung ? h("span.status-why.small.muted.block", { title: i.statusBegruendung }, i.statusBegruendung) : null),
           h("td", verantwortlich(i)));
       })))) : PMO.empty("Keine laufenden Initiativen.", "Legen Sie unter „Initiativen“ eine an.", h("a.btn", { href: "#/initiative/neu" }, "Initiative anlegen"));
 

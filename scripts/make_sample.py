@@ -48,8 +48,10 @@ def build(stichtag: date) -> dict:
 
     initiativen = [
         ini(1, "A(I)PKV Rahmeninitiative", "im-plan", "", 3, "Platzhalter PM 1", monat(12)),
-        ini(2, "Stabilisierung Beitragsleistung", "beobachten", "[Dummy] Platzhalter für die Demo", 2, "Platzhalter PM 2", monat(9)),
+        ini(2, "Stabilisierung Beitragsleistung", "beobachten", "Platzhalter für die Demo", 2, "Platzhalter PM 2", monat(9)),
     ]
+    initiativen[0].update({"statusVorher": "im-plan", "statusSeit": tag(-30)})
+    initiativen[1].update({"statusVorher": "im-plan", "statusSeit": tag(-10)})
 
     # ---------- VoSi-Termine (Vorstandssitzung, Platzhalter) ----------
     def vosi(n, delta_tage):

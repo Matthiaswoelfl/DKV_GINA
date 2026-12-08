@@ -363,6 +363,9 @@
     await go("#/uebersicht"); await sleep(250);
     check("A12-1 Kopfzeile: Logo und Titel „APKV | QPR 2027“, Tab-Titel gleich", !!doc().querySelector("header img, header svg, header .logo") && doc().querySelector("header").textContent.indexOf("APKV | QPR 2027") >= 0 && doc().title.indexOf("APKV | QPR 2027") >= 0, doc().title);
     check("A12-2 Genau drei Kacheln: 2 laufend / 1 im Plan / 0 kritisch", tiles().length === 3 && tiles()[0] === "2 Initiativen laufend" && tiles()[1] === "1 Im Plan" && tiles()[2] === "0 Kritisch", tiles().join(" | "));
+    var rows = doc().querySelectorAll(".ini-table tbody tr"), r2 = Array.prototype.filter.call(rows, function (r) { return r.textContent.indexOf("Stabilisierung") >= 0; })[0], r1 = Array.prototype.filter.call(rows, function (r) { return r.textContent.indexOf("A(I)PKV") >= 0; })[0];
+    check("A12-5a Beobachten: Begründung steht unter dem Status (ohne [Dummy]), Im Plan: keine Zeile", !!r2.querySelector(".status-why") && r2.querySelector(".status-why").textContent.indexOf("Dummy") < 0 && !r1.querySelector(".status-why"));
+    check("A12-5b Trend: „↓ schlechter seit …“ bei Beobachten, „→ unverändert“ bei Im Plan", /↓ schlechter/.test(r2.textContent) && /seit \d\d\.\d\d\./.test(r2.textContent) && /→ unverändert/.test(r1.textContent) && !/seit/.test(r1.textContent));
     var ini1 = db().initiativen.filter(function (i) { return i.id === "INI-001"; })[0];
     await P.ctx.store.upsert("initiativen", Object.assign({}, ini1, { status: "kritisch", statusGrund: "AT-Test" }), "Demo-Nutzer");
     await go("#/initiativen"); await go("#/uebersicht"); await sleep(250);
@@ -372,6 +375,13 @@
     await P.ctx.store.upsert("initiativen", Object.assign({}, db().initiativen.filter(function (i) { return i.id === "INI-001"; })[0], { status: "im-plan" }), "Demo-Nutzer");
     await go("#/uebersicht"); await sleep(250);
     check("A12-5 Tabelle: genau 3 Spalten, 2 Zeilen", doc().querySelectorAll(".ini-table thead th").length === 3 && doc().querySelectorAll(".ini-table tbody tr").length === 2 && Array.prototype.map.call(doc().querySelectorAll(".ini-table thead th"), function (t) { return t.textContent; }).join(",") === "Bezeichnung,Status,Verantwortlichkeit");
+    var i1 = db().initiativen.filter(function (i) { return i.id === "INI-001"; })[0];
+    await P.ctx.store.upsert("initiativen", Object.assign({}, i1, { status: "kritisch", statusBegruendung: "AT" }), "Demo-Nutzer");
+    await P.ctx.reload(); var i1n = db().initiativen.filter(function (i) { return i.id === "INI-001"; })[0];
+    check("A12-5c Statuswechsel merkt sich Vorgänger und Datum automatisch", i1n.statusVorher === "im-plan" && i1n.statusSeit === P.dayKey(P.today()) && P.statusTrend(db().stammwerte, i1n).art === "schlechter");
+    await P.ctx.store.upsert("initiativen", Object.assign({}, i1n, { status: "im-plan", statusBegruendung: "" }), "Demo-Nutzer");
+    await P.ctx.reload(); var i1m = db().initiativen.filter(function (i) { return i.id === "INI-001"; })[0];
+    check("A12-5d Zurück auf Im Plan: Trend „besser“", P.statusTrend(db().stammwerte, i1m).art === "besser");
     var src = JSON.stringify(P.ctx.store.exportJson ? P.ctx.store.exportJson() : db()) + doc().documentElement.outerHTML;
     check("A12-6 Keine Handlungsfelder, keine alten Initiativen", !/Handlungsfeld/i.test(doc().body.textContent) && !/Kundenbindung|Digitale Schadenmeldung|Kundenfeedback/.test(src));
     check("A12-7 Genau zwei Initiativen mit [Dummy]-Inhalt", db().initiativen.length === 2 && db().initiativen.map(function (i) { return i.titel; }).sort().join("|") === "A(I)PKV Rahmeninitiative|Stabilisierung Beitragsleistung" && db().initiativen.every(function (i) { return /^\[Dummy\]/.test(i.beschreibung); }));

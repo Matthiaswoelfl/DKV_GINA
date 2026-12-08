@@ -437,6 +437,14 @@
       .sort(function (a, b) { var x = a.bis || "9999", y = b.bis || "9999"; return x === y ? (a.id < b.id ? -1 : 1) : (x < y ? -1 : 1); });
   };
   PMO.entscheidungOffen = function (e) { return e.status === "offen"; };
+  /* Trend des Status gegenüber dem vorherigen Stand; ohne bekannten Vorgänger kein Trend (nichts raten) */
+  PMO.statusTrend = function (cfg, ini) {
+    if (!ini.statusVorher) return null;
+    var order = { "im-plan": 0, beobachten: 1, kritisch: 2 };
+    var a = order[ini.statusVorher], b = order[ini.status];
+    if (a === undefined || b === undefined) return null;
+    return { art: b < a ? "besser" : b > a ? "schlechter" : "gleich", vorher: PMO.statusName(cfg, ini.statusVorher), seit: b === a ? "" : (ini.statusSeit || "") };
+  };
   PMO.entscheidungUeberfaellig = function (e) { return e.status === "offen" && !!e.bis && e.bis < PMO.dayKey(PMO.today()); };
   PMO.abhaengigkeitenOf = function (db, iniId) {
     var all = db.abhaengigkeiten || [];

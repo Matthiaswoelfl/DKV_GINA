@@ -80,6 +80,7 @@ button{font:inherit;cursor:pointer}
 .bar{margin-bottom:.8rem}
 .portfolio,.ms-list{list-style:none;margin:0;padding:0}
 .portfolio{display:grid;gap:.6rem}
+/* Tabellenzeile der Übersicht: kein Kartenrahmen */
 .portfolio-row{background:#fff;border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--sh-1)}
 .portfolio-row:hover{border-color:var(--az-link);box-shadow:var(--sh-2)}
 .row-link{display:grid;grid-template-columns:150px minmax(0,1.6fr) 110px 48px minmax(0,1.2fr) minmax(0,.9fr);gap:.9rem;align-items:center;padding:.8rem 1rem;color:inherit;text-decoration:none}
@@ -333,7 +334,7 @@ a.tile{text-decoration:none;color:inherit}a.tile:hover{border-color:var(--az-lin
 a.tile:focus-visible{outline:none;box-shadow:var(--focus)}
 .sec-h{font-size:var(--fs-l);margin:.2rem 0 .5rem;color:var(--az-deep)}
 .ini-table{table-layout:fixed}.ini-table th:nth-child(1){width:42%}.ini-table th:nth-child(2){width:33%}.ini-table td{padding:.4rem .9rem;vertical-align:middle}
-.ini-table .row-link{text-decoration:none;color:var(--az-deep)}
+.ini-table .row-link{display:inline;padding:0;text-decoration:none;color:var(--az-deep)}
 .clickrow{cursor:pointer}.clickrow:hover{background:#F5F9FC}
 .block{display:block}
 .roadmap{margin-top:.8rem;padding:.7rem 1.2rem}
@@ -353,6 +354,8 @@ a.tile:focus-visible{outline:none;box-shadow:var(--focus)}
 .rm-h{margin:0;font-size:var(--fs-m);color:var(--az-deep)}.rm-mark{color:#003781}.rm-card.past .rm-mark{color:#9AA4B8}
 .rm-themen{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:.35rem;font-size:var(--fs-s)}
 .rm-ini{display:block;color:var(--ink-3);font-size:.75rem}
+.trend{display:inline-block;margin-left:.5rem;font-weight:700;font-size:.8rem;padding:0 .45rem;border-radius:999px;border:1px solid}
+.trend.up{color:#0B6B45;border-color:#0B6B45}.trend.down{color:#A5201A;border-color:#A5201A}.trend.eq{color:#4a587a;border-color:#9aa5bf}
 .status-why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:.15rem;line-height:1.3}
 .rm-ohne{margin:.7rem 0 0}
 .hint-placeholder{margin-top:.8rem}

@@ -50,6 +50,7 @@
       if (obj.version !== old.version)
         throw new ConflictError("Dieser Eintrag wurde zwischenzeitlich von " + (old.geaendertVon || "jemand anderem") + " geändert. Bitte neu laden.");
       rec = clone(old);
+      if (kind === "initiativen" && obj.status !== old.status) { rec.statusVorher = old.status; rec.statusSeit = PMO.dayKey(PMO.today()); }   // Trend: wird nur hier gesetzt
       FIELDS[kind].forEach(function (f) {
         if (show(old[f]) !== show(obj[f])) entries.push({ zeit: ts, person: user, objekt: LABEL[kind] + " " + old.id, feld: f, alt: show(old[f]), neu: show(obj[f]) });
         rec[f] = obj[f];

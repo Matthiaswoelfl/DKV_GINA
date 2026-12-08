@@ -21,7 +21,9 @@
    "aktiv": true,
    "version": 1,
    "geaendertAm": "2026-12-08T09:00:00Z",
-   "geaendertVon": "Beispiel"
+   "geaendertVon": "Beispiel",
+   "statusVorher": "im-plan",
+   "statusSeit": "2026-11-08"
   },
   {
    "id": "INI-002",
@@ -29,7 +31,7 @@
    "beschreibung": "[Dummy] Beschreibung folgt nach Abstimmung.",
    "ziel": "[Dummy] Ziel folgt nach Abstimmung.",
    "status": "beobachten",
-   "statusBegruendung": "[Dummy] Platzhalter für die Demo",
+   "statusBegruendung": "Platzhalter für die Demo",
    "phase": 2,
    "aktuellerStand": "[Dummy] Aktueller Stand folgt nach Abstimmung.",
    "spoke": "N. N.",
@@ -42,7 +44,9 @@
    "aktiv": true,
    "version": 1,
    "geaendertAm": "2026-12-08T09:00:00Z",
-   "geaendertVon": "Beispiel"
+   "geaendertVon": "Beispiel",
+   "statusVorher": "im-plan",
+   "statusSeit": "2026-11-28"
   }
  ],
  "workstreams": [
