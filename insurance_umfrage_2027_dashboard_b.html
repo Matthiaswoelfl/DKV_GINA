@@ -113,6 +113,7 @@ main{padding-top:20px;padding-bottom:20px}
 .th h4 .cnt{font-weight:500;color:var(--ink2);font-size:.88rem;margin-left:6px}
 .q{list-style:none;padding:0;margin:4px 0 0}
 .q li{border-left:4px solid var(--orange);padding:2px 0 2px 12px;margin:6px 0;overflow-wrap:anywhere;hyphens:auto}
+.q li.qx{cursor:pointer}.q li.qx:hover{background:var(--beige)}.q li.qx .more{font-size:.8rem;color:var(--ink2);white-space:nowrap;font-weight:600}
 .th.rest h4{color:var(--ink2)}
 .th.rest .q li{border-left-color:var(--beige2)}
 
@@ -632,6 +633,11 @@ function mkItems(list,getter){
 }
 function distinctN(items){var m={};items.forEach(function(it){m[it.rid]=1;});return Object.keys(m).length;}
 function trimQ(t){t=String(t).replace(/\s+/g,' ').trim();if(t.length<=200)return t;var cut=t.slice(0,200),i=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('; '));if(i>80)return cut.slice(0,i+1);return cut.replace(/\s+\S*$/,'')+' …';}
+function quoteLI(it,pre){
+  var full=String(it.t).replace(/\s+/g,' ').trim(),sh=trimQ(full),p=pre?esc(pre)+': ':'';
+  if(sh===full)return '<li>'+p+'„'+esc(full)+'“</li>';
+  return '<li class="qx" tabindex="0" role="button" aria-expanded="false" data-s="'+esc(p+'„'+sh+'“')+'" data-f="'+esc(p+'„'+full+'“')+'" title="Klicken für das vollständige Zitat">'+p+'„'+esc(sh)+'“ <span class="more">▸ mehr</span></li>';
+}
 function pickQuotes(texts,max){
   var seen={},out=[];
   texts.slice().sort(function(a,b){return Math.abs(a.t.length-110)-Math.abs(b.t.length-110);}).forEach(function(it){
@@ -656,11 +662,19 @@ function qualHTML(a,o){
   if(!a.N)return '<p class="muted">Keine Freitexte vorhanden.</p>';
   var h='';
   if(a.N<4)h+='<p class="small muted" style="margin-bottom:8px">Geringe Basis ('+a.N+' '+plural(a.N,'Antwortende/r','Antwortende')+'): einzelne Stimmen, keine Muster.</p>';
+  var used={};
+  function fresh(it){return !used[norm(it.t)];}
+  function take(texts,max){var q=pickQuotes(texts.filter(fresh),max);q.forEach(function(it){used[norm(it.t)]=1;});return q;}
+  // jede Aussage nur einmal: zuerst die kleineren (spezifischeren) Themen, danach die großen
+  var asg=a.themes.slice().sort(function(x,y){return x.n-y.n;}).map(function(m){return {m:m,q:take(m.texts,mq)};});
   a.themes.forEach(function(m){
-    h+='<div class="th"><h4>'+esc(m.t)+'<span class="cnt">'+m.n+' von '+a.N+'</span></h4><ul class="q">'+pickQuotes(m.texts,mq).map(function(it){return '<li>„'+esc(trimQ(it.t))+'“</li>';}).join('')+'</ul></div>';
+    var q=asg.filter(function(x){return x.m===m;})[0].q;
+    if(!q.length)return;
+    h+='<div class="th"><h4>'+esc(m.t)+'<span class="cnt">'+m.n+' von '+a.N+'</span></h4><ul class="q">'+q.map(function(it){return quoteLI(it);}).join('')+'</ul></div>';
   });
   if(!a.themes.length&&a.N>=4)h+='<p class="muted" style="margin-bottom:6px">Keine wiederkehrenden Themen – die Rückmeldungen sind sehr unterschiedlich.</p>';
-  if(a.rest.length)h+='<div class="th rest"><h4>'+(a.themes.length?'Weitere Aussagen':'Aussagen')+'</h4><ul class="q">'+a.rest.map(function(it){return '<li>„'+esc(trimQ(it.t))+'“</li>';}).join('')+'</ul></div>';
+  var rest=a.rest.filter(fresh);
+  if(rest.length)h+='<div class="th rest"><h4>'+(h.indexOf('class="th"')>-1?'Weitere Aussagen':'Aussagen')+'</h4><ul class="q">'+rest.map(function(it){return quoteLI(it);}).join('')+'</ul></div>';
   return h;
 }
 function qualBullet(a,what){
@@ -866,7 +880,7 @@ function buildModels(){
     var ext=[];l3.forEach(function(r){Object.keys(r.ext).forEach(function(k){if(isSub(r.ext[k]))ext.push({k:topicLabel(k,[r]),t:r.ext[k],rid:r.id});});});
     var quant='<div class="tbl-wrap"><table><thead><tr><th>Format</th><th>Takt</th><th>Zweck</th><th>Rückmeldungen</th></tr></thead><tbody>'+info.map(function(x){return '<tr><td><b>'+esc(x.f.t)+'</b></td><td>'+esc(x.f.takt)+'</td><td>'+esc(x.f.z)+'</td><td>'+(x.f.derived?'folgt der Rolle':x.a.N)+'</td></tr>';}).join('')+'</tbody></table></div>';
     var qual=info.filter(function(x){return !x.f.derived&&x.a.N;}).map(function(x){return '<div class="th"><h4>'+esc(x.f.t)+'<span class="cnt">'+x.a.N+' '+plural(x.a.N,'Antwort','Antworten')+'</span></h4>'+qualHTML(x.a,{maxQ:1})+'</div>';}).join('')||'<p class="muted">Keine Freitexte zur Abgrenzung der Formate.</p>';
-    if(ext.length)qual+='<div class="th rest"><h4>Themen außerhalb der Formate <span class="cnt">'+ext.length+'</span></h4><ul class="q">'+ext.slice(0,4).map(function(e){return '<li>'+esc(e.k)+': „'+esc(trimQ(e.t))+'“</li>';}).join('')+'</ul></div>';
+    if(ext.length)qual+='<div class="th rest"><h4>Themen außerhalb der Formate <span class="cnt">'+ext.length+'</span></h4><ul class="q">'+ext.slice(0,4).map(function(e){return quoteLI(e,e.k);}).join('')+'</ul></div>';
     var most=info.filter(function(x){return !x.f.derived;}).sort(function(a,b){return b.a.N-a.a.N;})[0];
     var tot=info.reduce(function(s,x){return s+x.a.N;},0);
     var title=tot?'Formate: Die meisten Anmerkungen gibt es zu „'+most.f.t+'“ ('+most.a.N+' Rückmeldungen)'+(ext.length?'; '+ext.length+' '+plural(ext.length,'Thema gehört','Themen gehören')+' laut Freitext in kein Format':''):'Formate: noch keine Anmerkungen zur Abgrenzung';
@@ -1004,6 +1018,10 @@ function init(){
     else if(e.key==='ArrowLeft'||e.key==='PageUp'){if(S.view==='page'&&D.resp.length){e.preventDefault();goPage(S.page-1);}}
     else if(e.key==='Escape')closeToc();
   });
+  function tq(el){var o=el.getAttribute('aria-expanded')==='true';el.setAttribute('aria-expanded',!o);el.innerHTML=esc0(el.getAttribute(o?'data-s':'data-f'))+(o?' <span class="more">▸ mehr</span>':' <span class="more">▾ weniger</span>');}
+  function esc0(x){return esc(x);}
+  document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('li.qx');if(el)tq(el);});
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('qx')){e.preventDefault();tq(e.target);}});
   window.addEventListener('hashchange',function(){var o=S.view+S.page;fromHash();if(o!==S.view+S.page)render();});
   render();measure();
   if(window.ResizeObserver)new ResizeObserver(measure).observe($('#hdr'));
