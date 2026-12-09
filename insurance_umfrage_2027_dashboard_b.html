@@ -1254,6 +1254,7 @@ function renderNav(){
 function renderBanner(){
   var h='';
   if(D.mode==='demo')h+='<div class="banner"><span>DEMO-DATEN · fiktive Antworten, keine echten Ergebnisse</span><button class="btn btn-dark no-pm" type="button" data-act="cleardemo">Demo-Daten entfernen</button></div>';
+  if(D.preload&&D.mode==='real')h+='<div class="banner warn"><span><strong>Vorbestückter Stand vom '+esc(D.preload)+'</strong> · '+D.resp.length+' Antworten und qualitative Auswertung sind geladen. Weitere Excel-Dateien lassen sich unter „Import &amp; Datenbasis“ ergänzen. Vertraulich behandeln.</span></div>';
   $('#bannerBox').innerHTML=h;
   $('#libWarn').hidden=(typeof XLSX!=='undefined');
 }
@@ -1491,7 +1492,20 @@ act=function(a){
 };
 
 /* ================= Start ================= */
+function applyPreload(){
+  var X=window.__PRELOAD;if(!X||!X.responses||!X.responses.length)return;
+  X.responses.forEach(function(x,i){
+    var label='Vorbestückt · Antwort '+(i+1);
+    var r=buildResp(x.id,x.rows,{rolle:x.rolle,name:'',ts:x.ts,schema:x.schema,file:label});
+    D.resp.push(r);
+    D.log.push({file:label,status:r.flags.length?'warn':'ok',reason:r.flags.map(function(f){return 'Hinweis: '+f;}).join('; '),rolle:x.rolle,n:x.rows.length,comp:r.comp,name:'',ids:[x.id]});
+  });
+  D.mode='real';D.preload=X.stand||'';
+  if(X.qual&&X.qual.length){D.qual=X.qual;D.qualFile=X.qualFile||'';}
+  S.view='over';
+}
 function init(){
+  safe('Vorbestückung',applyPreload);
   renderAll();measure();
   if(window.ResizeObserver)new ResizeObserver(measure).observe($('#hdr'));
   // Ergebnisse-Schnellzugriff „Kernaussagen kopieren“ in Übersicht
