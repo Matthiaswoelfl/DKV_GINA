@@ -114,6 +114,7 @@ main{padding-top:20px;padding-bottom:20px}
 .q{list-style:none;padding:0;margin:4px 0 0}
 .q li{border-left:4px solid var(--orange);padding:2px 0 2px 12px;margin:6px 0;overflow-wrap:anywhere;hyphens:auto}
 .q li.qx{cursor:pointer}.q li.qx:hover{background:var(--beige)}.q li.qx .more{font-size:.8rem;color:var(--ink2);white-space:nowrap;font-weight:600}
+.kl{padding-left:1.1em;margin:0}.kl li{margin:.45em 0}.pi{margin-top:14px;padding-top:12px;border-top:1px solid var(--beige2)}
 .th.rest h4{color:var(--ink2)}
 .th.rest .q li{border-left-color:var(--beige2)}
 
@@ -511,7 +512,7 @@ function dopInfo(list,k){
 
 var P={thr:{home:30,cons:60,cont:40,smallN:5}};   // feste Schwellen
 var D={mode:'empty',resp:[],log:[]};
-var S={page:0,view:'page',pm:false};
+var S={page:0,view:'page',pm:false,pi:{}};
 var CACHE=null;
 
 /* ================= Import / Daten laden ================= */
@@ -548,7 +549,7 @@ function applyPreload(){
     D.resp.push(r);
     D.log.push({file:label,status:r.flags.length?'warn':'ok',reason:r.flags.map(function(f){return 'Hinweis: '+f;}).join('; '),n:x.rows.length,comp:r.comp,name:'',ids:[x.id]});
   });
-  D.mode='real';D.preload=X.stand||'';
+  D.mode='real';D.preload=X.stand||'';if(X.analysis)ANA=X.analysis;
 }
 
 /* ================= Textanalyse ================= */
@@ -677,6 +678,13 @@ function qualHTML(a,o){
   if(rest.length)h+='<div class="th rest"><h4>'+(h.indexOf('class="th"')>-1?'Weitere Aussagen':'Aussagen')+'</h4><ul class="q">'+rest.map(function(it){return quoteLI(it);}).join('')+'</ul></div>';
   return h;
 }
+function themeList(a){
+  if(!a.N)return '<p class="muted">Keine Freitexte vorhanden.</p>';
+  if(!a.themes.length)return '<p class="muted">Keine wiederkehrenden Themen – die Rückmeldungen sind sehr unterschiedlich.</p>';
+  return '<ul class="kl">'+a.themes.map(function(m){return '<li><b>'+esc(m.t)+'</b> <span class="muted">· '+m.n+' von '+a.N+' Antwortenden</span></li>';}).join('')+'</ul>';
+}
+var ANA=null;
+function AN(id){return ANA&&D.mode==='real'&&ANA.n===D.resp.length&&ANA.pages?ANA.pages[id]||null:null;}
 function qualBullet(a,what){
   if(!a.N)return 'Zu '+what+' liegen keine Freitexte vor.';
   if(a.themes.length){var t=a.themes,o=t.slice(1,3).map(function(m){return m.t;});return 'Im Freitext wird vor allem „'+t[0].t+'“ angesprochen ('+t[0].n+' von '+a.N+' Antwortenden)'+(o.length?', außerdem '+joinDe(o.map(function(x){return '„'+x+'“';})):'')+'.';}
@@ -767,7 +775,7 @@ function buildModels(){
     M.kun={nr:'1.1',name:'Kunden',n:n,
       title:scaleTitle('Kunden',sp),
       quantHead:'Bewertung auf Skalen',quant:sp.map(function(x){return scaleHTML(x.sc,L);}).join('')||'<p class="muted">Keine Skalenantworten.</p>',
-      qualHead:'Post-its zu Kunden',qual:qualHTML(a),
+      qualHead:'Post-its zu Kunden',qual:qualHTML(a),qualK:themeList(a),qualN:a.N,
       erk:{zahlen:sb.zahlen,text:qualBullet(a,'Kunden'),open:sb.open.length?'Offen bleibt die Positionierung bei '+joinDe(sb.open)+'.':'Bei den Skalen zeichnet sich überwiegend eine klare Richtung ab.'},
       imp:scaleFazit(sp)};
   })();
@@ -781,7 +789,7 @@ function buildModels(){
     var quant='<h4 class="grp">Skalen</h4>'+(sp.map(function(x){return scaleHTML(x.sc,L);}).join('')||'<p class="muted">Keine Skalenantworten.</p>')+
       '<h4 class="grp">Themengebiete – Core Insurance</h4>'+barsHTML(core.rows,core.n)+
       '<h4 class="grp">Themengebiete – Funktional</h4>'+barsHTML(fn.rows,fn.n);
-    M.the={nr:'1.2',name:'Themen',n:n,title:title,quantHead:'Skalen und gewählte Themengebiete',quant:quant,qualHead:'Post-its zu Themen',qual:qualHTML(a),
+    M.the={nr:'1.2',name:'Themen',n:n,title:title,quantHead:'Skalen und gewählte Themengebiete',quant:quant,qualHead:'Post-its zu Themen',qual:qualHTML(a),qualK:themeList(a),qualN:a.N,
       erk:{zahlen:sb.zahlen.concat(top.length?['Als Themengebiete wählt das Team am häufigsten '+joinDe(top.map(function(x){return esc(x.label)+' ('+x.n+')';}))+'.']:[]),text:qualBullet(a,'Themen'),
         open:(function(){var o=[];if(sb.open.length)o.push('Offen bleibt die Positionierung bei '+joinDe(sb.open));var one=core.rows.concat(fn.rows).filter(function(x){return x.eigen;});if(one.length)o.push('als eigene Themen wurden zusätzlich genannt: '+joinDe(one.slice(0,4).map(function(x){return x.label;})));return o.length?cap(o.join('; '))+'.':'Es gibt keine auffälligen Spannungen.';})()},
       imp:(top.length?'Der Schwerpunkt für 2027 liegt auf '+joinDe(top.map(function(x){return x.label;}))+'.':'Ein Themenschwerpunkt zeichnet sich noch nicht ab.')+(sb.open.length?' Bei '+joinDe(sb.open.map(function(x){return x;}))+' ist noch eine Entscheidung nötig.':'')};
@@ -794,7 +802,7 @@ function buildModels(){
     var title=scaleTitle('Beratungsansatz',sp)+(top.length?'; Schwerpunkt: '+joinDe(top.map(function(x){return x.label;})):'');
     M.ber={nr:'1.3',name:'Beratungsansatz',n:n,title:title,quantHead:'Skala und Schwerpunkte',
       quant:'<h4 class="grp">Skala</h4>'+(sp.map(function(x){return scaleHTML(x.sc,L);}).join('')||'<p class="muted">Keine Skalenantworten.</p>')+'<h4 class="grp">Beratungsschwerpunkte (max. 2 je Antwort)</h4>'+barsHTML(sp2.rows,sp2.n),
-      qualHead:'Post-its zum Beratungsansatz',qual:qualHTML(a),
+      qualHead:'Post-its zum Beratungsansatz',qual:qualHTML(a),qualK:themeList(a),qualN:a.N,
       erk:{zahlen:sb.zahlen.concat(top.length?['Als Beratungsschwerpunkt wird am häufigsten „'+esc(top[0].label)+'“ gewählt ('+top[0].n+' von '+sp2.n+' Antwortenden).']:[]),text:qualBullet(a,'den Beratungsansatz'),open:sb.open.length?'Offen bleibt die Positionierung bei '+joinDe(sb.open)+'.':'Es gibt keine auffälligen Spannungen.'},
       imp:scaleFazit(sp)+(top.length?' Schwerpunkt der Beratung: '+joinDe(top.map(function(x){return '„'+x.label+'“';}))+'.':'')};
   })();
@@ -810,6 +818,7 @@ function buildModels(){
     M.pos={nr:'1.4',name:'Positionierung',n:n,title:title,quantHead:'Kernfähigkeiten nach Themen',
       quant:'<h4 class="grp">Genannte Kernfähigkeiten, nach Stichworten gruppiert</h4>'+barsHTML(rows,ac.N,ac.N?'Basis: '+ac.N+' Antwortende mit Kernfähigkeiten. Eine Antwort kann mehreren Themen zugeordnet sein.':'')+
         '<h4 class="grp">Beantwortet: Zusammenspiel mit …</h4>'+zs.map(function(x){return '<div class="brow"><div class="lb">'+esc(x.z.t)+'</div><div class="bar"><div class="fill" style="width:'+(n?x.a.N/n*70:0)+'%"></div><span class="val">'+x.a.N+' von '+n+'</span></div></div>';}).join(''),
+      qualK:'<h4 class="grp">Kernfähigkeiten</h4>'+themeList(ac)+'<h4 class="grp">Zusammenspiel</h4><ul class="kl">'+zs.map(function(x){return '<li><b>'+esc(x.z.t)+'</b> <span class="muted">· '+(x.a.themes.length?esc(x.a.themes[0].t)+', ':'')+x.a.N+' '+plural(x.a.N,'Antwort','Antworten')+'</span></li>';}).join('')+'</ul><h4 class="grp">Post-its zur Positionierung</h4>'+themeList(ap),qualN:ac.subs.length+ap.subs.length+zs.reduce(function(t,x){return t+x.a.subs.length;},0),
       qualHead:'Kernfähigkeiten, Zusammenspiel und Post-its',
       qual:'<div class="th"><h4>Kernfähigkeiten – Zitate</h4>'+(ac.N?qualHTML(ac,{maxQ:1}):'<p class="muted">Keine Freitexte.</p>')+'</div><h4 class="grp">Zusammenspiel</h4>'+zq+'<h4 class="grp">Post-its zur Positionierung</h4>'+qualHTML(ap),
       erk:{zahlen:[ac.N+' von '+n+' Antwortenden nennen mindestens eine Kernfähigkeit. Zum Zusammenspiel äußern sich Antwortende zu '+joinDe(zs.map(function(x){return esc(x.z.t)+' ('+x.a.N+')';}))+'.'],
@@ -825,7 +834,7 @@ function buildModels(){
     var title=a.themes.length?'Leitplanken: '+a.N+' Antwortende formulieren Ambitionen vor allem zu '+joinDe(a.themes.slice(0,3).map(function(m){return m.t;})):(a.N?'Leitplanken: sehr unterschiedlich formuliert, kein gemeinsames Muster':'Leitplanken: noch keine formuliert');
     M.leit={nr:'1.5',name:'Leitplanken',n:n,title:title,quantHead:'Worum es in den Leitplanken geht',
       quant:'<p class="small muted" style="margin-bottom:8px">'+it.length+' Leitplanken von '+a.N+' Antwortenden (Ø '+f1(a.N?it.length/a.N:0)+' je Person)</p>'+barsHTML(rows,a.N,'Eine Leitplanke kann mehreren Themen zugeordnet sein.'),
-      qualHead:'Formulierungen, nach Themen gebündelt',qual:qualHTML(a,{maxQ:3}),
+      qualHead:'Formulierungen, nach Themen gebündelt',qual:qualHTML(a,{maxQ:3}),qualK:themeList(a),qualN:a.N,
       erk:{zahlen:[it.length+' Leitplanken wurden von '+a.N+' Antwortenden formuliert (Ø '+f1(a.N?it.length/a.N:0)+' je Person).'],text:qualBullet(a,'Leitplanken'),
         open:a.themes.length>1?'Mehrere Themen konkurrieren um Priorität: '+joinDe(a.themes.slice(0,3).map(function(m){return m.t;}))+'.':'Gemeinsame Leitplanken müssen im Workshop erst formuliert werden.'},
       imp:(a.themes.length?'Gemeinsame Leitplanken sollten sich um '+joinDe(a.themes.slice(0,3).map(function(m){return m.t;}))+' drehen.':'Gemeinsame Leitplanken müssen im Workshop erst formuliert werden.')+' Festhalten auf dem Flipchart.'};
@@ -862,7 +871,7 @@ function buildModels(){
     var it=mkItems(L,function(r){return r.beitrag?[r.beitrag]:[];}),a=analyze(it,DICT.BEI,{maxT:4});
     var o=col.own.slice(0,3).map(function(s){return s.label;});
     var title='Vorschlag Practice-Auftrag: '+(o.length?'OWN bei '+joinDe(o)+(col.own.length>3?' u. a.':''):'noch kein Thema mit klarer OWN-Mehrheit')+'; '+col.klar.length+' '+plural(col.klar.length,'Thema','Themen')+' noch zu klären';
-    M.auftrag={nr:'2.2',name:'Vorschlag Practice-Auftrag',n:n,title:title,quantHead:'Vorschlag aus den Mehrheiten (≥ '+P.thr.cons+' %)',quant:h+lps,qualHead:'Begründungen zum Beitrag',qual:qualHTML(a),
+    M.auftrag={nr:'2.2',name:'Vorschlag Practice-Auftrag',n:n,title:title,quantHead:'Vorschlag aus den Mehrheiten (≥ '+P.thr.cons+' %)',quant:h+lps,qualHead:'Begründungen zum Beitrag',qual:qualHTML(a),qualK:themeList(a),qualN:a.N,
       erk:{zahlen:['Der Vorschlag ordnet '+col.own.length+' Themen OWN, '+col.enable.length+' ENABLE, '+col.connect.length+' CONNECT und '+col.not.length+' NOT OUR ROLE zu; '+col.klar.length+' '+plural(col.klar.length,'Thema ist','Themen sind')+' noch zu klären.'].concat(lpn?['Bei den eigenen Leitplanken sagen '+pcs(c[3]/lpn)+', der Auftrag zahle stark ein, '+pcs(c[1]/lpn)+' sehen kaum einen Beitrag.']:[]),
         text:qualBullet(a,'den Beitrag'),open:col.klar.length?'Noch zu klären ist die Rolle bei '+joinDe(col.klar.slice(0,4).map(function(s){return s.label;}))+'.':'Alle Themen haben eine klare Mehrheit.'},
       imp:(o.length?'Als Practice-Auftrag lässt sich ableiten: OWN bei '+joinDe(o)+(col.own.length>3?' und weiteren Themen':'')+'.':'Ein klarer OWN-Auftrag zeichnet sich noch nicht ab.')+(col.klar.length?' Bei '+col.klar.length+' '+plural(col.klar.length,'Thema','Themen')+' fehlt noch die Mehrheit.':''),wide:true};
@@ -898,7 +907,7 @@ function buildModels(){
     var most=info.filter(function(x){return !x.f.derived;}).sort(function(a,b){return b.a.N-a.a.N;})[0];
     var tot=info.reduce(function(s,x){return s+x.a.N;},0);
     var title=tot?'Formate: Die meisten Anmerkungen gibt es zu „'+most.f.t+'“ ('+most.a.N+' Rückmeldungen)'+(ext.length?'; '+ext.length+' '+plural(ext.length,'Thema gehört','Themen gehören')+' laut Freitext in kein Format':''):'Formate: noch keine Anmerkungen zur Abgrenzung';
-    M.format={nr:'3.2',name:'Abgrenzung der Formate',n:b3,title:title,quantHead:'Formate im Überblick',quant:quant,qualHead:'Anmerkungen zur Abgrenzung',qual:qual,
+    M.format={nr:'3.2',name:'Abgrenzung der Formate',n:b3,title:title,quantHead:'Formate im Überblick',quant:quant,qualHead:'Anmerkungen zur Abgrenzung',qual:qual,qualN:tot+ext.length,qualK:(info.filter(function(x){return !x.f.derived&&x.a.N;}).map(function(x){return '<li><b>'+esc(x.f.t)+'</b> <span class="muted">· '+(x.a.themes.length?esc(x.a.themes[0].t)+', ':'')+x.a.N+' '+plural(x.a.N,'Anmerkung','Anmerkungen')+'</span></li>';}).join('')?'<ul class="kl">'+info.filter(function(x){return !x.f.derived&&x.a.N;}).map(function(x){return '<li><b>'+esc(x.f.t)+'</b> <span class="muted">· '+(x.a.themes.length?esc(x.a.themes[0].t)+', ':'')+x.a.N+' '+plural(x.a.N,'Anmerkung','Anmerkungen')+'</span></li>';}).join('')+'</ul>':'<p class="muted">Keine Anmerkungen zur Abgrenzung.</p>'),
       erk:{zahlen:[tot+' Rückmeldungen betreffen die Abgrenzung der Formate; '+ext.length+' '+plural(ext.length,'Thema wird','Themen werden')+' außerhalb der Formate verortet.'],
         text:(info.filter(function(x){return x.a.themes.length;}).slice(0,2).map(function(x){return x.f.t+' („'+x.a.themes[0].t+'“)';}).join(' und ')||'')?'Angemerkt wird vor allem bei '+info.filter(function(x){return x.a.themes.length;}).slice(0,2).map(function(x){return x.f.t+' („'+x.a.themes[0].t+'“)';}).join(' und ')+'.':'Im Freitext zeigen sich keine wiederkehrenden Themen.',
         open:ext.length?'Außerhalb der Formate sehen die Antwortenden '+joinDe(ext.slice(0,3).map(function(e){return e.k;}))+'.':'Alle Themen lassen sich einem Format zuordnen.'},
@@ -910,13 +919,15 @@ function buildModels(){
     var it=mkItems(L,function(r){return r.abs?[r.abs]:[];}),a=analyze(it,DICT.MIT,{maxT:5,maxQ:2});
     var rows=a.themes.map(function(m){return {label:m.t,n:m.n};});
     var title=a.themes.length?'Mitgaben: Es geht vor allem um '+joinDe(a.themes.slice(0,3).map(function(m){return m.t;})):(a.N?'Mitgaben: sehr unterschiedliche Anliegen':'Mitgaben: keine abgegeben');
-    M.mit={nr:'4',name:'Mitgaben',n:n,title:title,quantHead:'Worum es in den Mitgaben geht',quant:barsHTML(rows,a.N,'Basis: '+a.N+' Mitgaben. Eine Mitgabe kann mehreren Themen zugeordnet sein.'),qualHead:'Mitgaben im Wortlaut',qual:qualHTML(a),
+    M.mit={nr:'4',name:'Mitgaben',n:n,title:title,quantHead:'Worum es in den Mitgaben geht',quant:barsHTML(rows,a.N,'Basis: '+a.N+' Mitgaben. Eine Mitgabe kann mehreren Themen zugeordnet sein.'),qualHead:'Mitgaben im Wortlaut',qual:qualHTML(a),qualK:themeList(a),qualN:a.N,
       erk:{zahlen:[a.N+' von '+n+' Antwortenden geben eine Mitgabe mit.'],text:qualBullet(a,'die Mitgaben'),open:a.themes.length?'Das Anliegen „'+a.themes[0].t+'“ steht an erster Stelle.':'Die Anliegen sind noch zu sortieren.'},
       imp:a.themes.length?'Die Mitgaben bündeln sich um '+joinDe(a.themes.slice(0,3).map(function(m){return '„'+m.t+'“';}))+'.':'Die Mitgaben sind sehr unterschiedlich und noch zu bündeln.'};
   })();
 
   /* 5 Abschluss + Start */
   var order=['kun','the','ber','pos','leit','rollen','auftrag','heat','format','mit'];
+  order.forEach(function(k){var an=AN(k);if(an){M[k].an=an;if(an.title)M[k].title=an.title;}});
+  M.anStart=AN('start');M.anEnde=AN('ende');M.anStale=!!(ANA&&D.mode==='real'&&ANA.n!==D.resp.length);M.anStand=ANA?ANA.stand:'';
   M.order=order;
   M.n=n;M.b3=b3;
   M.comp=L.length?mean(L.map(function(r){return r.comp;})):0;
@@ -931,18 +942,29 @@ function models(){if(!CACHE)CACHE=buildModels();return CACHE;}
 var PAGES=[{id:'start',nr:'',name:'Start'}].concat(['kun','the','ber','pos','leit','rollen','auftrag','heat','format','mit'].map(function(k){return {id:k};})).concat([{id:'ende',nr:'5',name:'Abschluss'}]);
 var SECTIONS={kun:'1 · Zielbild',the:'1 · Zielbild',ber:'1 · Zielbild',pos:'1 · Zielbild',leit:'1 · Zielbild',rollen:'2 · Practice-Auftrag',auftrag:'2 · Practice-Auftrag',heat:'3 · Formate',format:'3 · Formate',mit:'4 · Mitgaben'};
 
+function liList(a){return '<ul class="kl">'+a.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>';}
 function pageFrame(m,id){
-  var e=m.erk;
-  var ul='<ul>'+e.zahlen.map(function(z){return '<li>'+z+'</li>';}).join('')+'<li>'+esc(e.text)+'</li><li>'+esc(e.open)+'</li></ul>';
-  var box='<div class="erk dark"><h3>Kernaussagen</h3>'+ul+'<p class="imp"><b>Fazit:</b> '+esc(m.imp)+'</p></div>';
-  return '<section aria-labelledby="pgt"><p class="eye">'+esc(SECTIONS[id]||'')+' · '+esc(m.nr)+' '+esc(m.name)+' &nbsp;'+basisTag(m.n)+'</p><h2 class="aus" id="pgt">'+esc(m.title)+'</h2>'+box+
-    '<div class="cols'+(m.wide?' one':'')+'"><div class="card"><h3>'+esc(m.quantHead)+'</h3>'+m.quant+'</div><div class="card"><h3>'+esc(m.qualHead)+'</h3>'+m.qual+'</div></div></section>';
+  var e=m.erk,an=m.an,lines,fz,fq='';
+  if(an){lines=an.kern.map(function(x){return '<li>'+esc(x)+'</li>';}).join('');fz=an.fazit;fq='<p class="imp"><b>Diskussionsfrage:</b> '+esc(an.frage)+'</p>';}
+  else{lines=e.zahlen.map(function(z){return '<li>'+z+'</li>';}).join('')+'<li>'+esc(e.text)+'</li><li>'+esc(e.open)+'</li>';fz=m.imp;}
+  var box='<div class="erk dark"><h3>Kernaussagen</h3><ul>'+lines+'</ul><p class="imp"><b>Fazit:</b> '+esc(fz)+'</p>'+fq+'</div>';
+  var right;
+  if(m.qualK){
+    var open=!!S.pi[id];
+    right='<div class="card"><h3>Kernaussagen aus den Freitexten</h3>'+(an?liList(an.quali):m.qualK)+
+      '<p style="margin-top:12px"><button class="btn" type="button" data-pi="'+id+'" aria-expanded="'+open+'">'+(open?'Post-its ausblenden':'Post-its anzeigen')+' <span class="basis">n='+m.qualN+'</span></button></p>'+
+      '<div class="pi" '+(open?'':'hidden')+'>'+m.qual+'</div></div>';
+  }else right='<div class="card"><h3>'+esc(m.qualHead)+'</h3>'+(an?liList(an.quali)+'<div style="margin-top:12px"></div>':'')+m.qual+'</div>';
+  return '<section aria-labelledby="pgt"><p class="eye">'+esc(SECTIONS[id]||'')+' · '+esc(m.nr)+' '+esc(m.name)+' &nbsp;'+basisTag(m.n)+(an?' <span class="basis">Analyse zu '+D.resp.length+' Fragebögen</span>':'')+'</p><h2 class="aus" id="pgt">'+esc(m.title)+'</h2>'+box+
+    '<div class="cols'+(m.wide?' one':'')+'"><div class="card"><h3>'+esc(m.quantHead)+'</h3>'+m.quant+'</div>'+right+'</div></section>';
 }
 function renderStart(M){
   var h='<section aria-labelledby="pgt"><p class="eye">Planungssession 2027 · Auswertung</p><h2 class="aus" id="pgt">Das Team hat geantwortet – das sind die wichtigsten Erkenntnisse</h2>'+
     '<div class="kpis"><div class="kpi"><b>'+M.n+'</b>Fragebögen</div><div class="kpi"><b>'+pcs(M.comp)+'</b>Ø Vollständigkeit</div><div class="kpi"><b>'+M.texts+'</b>Freitext-Beiträge</div></div>';
   if(M.n<P.thr.smallN)h+='<p class="msg">Geringe Datenbasis (n='+M.n+'): Aussagen sind vorläufig.</p>';
   if(D.mode==='demo')h+='<p class="msg">Demo-Daten (fiktiv) – nicht für den Workshop verwenden.</p>';
+  if(M.anStale)h+='<p class="msg">Die hinterlegte Detailanalyse bezieht sich auf einen anderen Datenstand (Stand '+esc(M.anStand)+') und wird nicht angezeigt. Es gelten die automatisch erzeugten Aussagen.</p>';
+  if(M.anStart)h+='<div class="card" style="margin-bottom:14px"><h3>Kernerkenntnisse <span class="basis">Analyse zu '+M.n+' Fragebögen, Stand '+esc(M.anStand)+'</span></h3><ol class="kl" style="padding-left:1.3em">'+M.anStart.kern.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol></div>';
   h+='<div class="card"><h3>Ablauf und Kernaussagen je Abschnitt</h3><ol class="agenda" style="list-style:none">'+M.order.map(function(k,i){var m=M[k];return '<li><a href="#p'+(i+1)+'" data-p="'+(i+1)+'"><span class="nr">'+esc(m.nr)+'</span><span><span class="nm">'+esc(m.name)+'</span><span class="hl">'+esc(m.title.replace(/^[^:]+:\s*/,''))+'</span></span></a></li>';}).join('')+
     '<li><a href="#p11" data-p="11"><span class="nr">5</span><span><span class="nm">Abschluss</span><span class="hl">Das nehmen wir mit: Impulse und offene Punkte</span></span></a></li></ol></div>';
   var fl=[];if(M.flags.s3)fl.push(M.flags.s3+' '+plural(M.flags.s3,'Fragebogen hat','Fragebögen haben')+' Themenblock 3 laut Freitext nicht beantwortet und '+plural(M.flags.s3,'wird','werden')+' dort nicht gezählt.');if(M.flags.und)fl.push(M.flags.und+' '+plural(M.flags.und,'Fragebogen ordnet','Fragebögen ordnen')+' alle Themen derselben Rolle zu (Rollen undifferenziert).');
@@ -950,13 +972,17 @@ function renderStart(M){
   return h+'</section>';
 }
 function renderEnde(M){
-  var imps=M.order.map(function(k){return M[k];});
-  var h='<section aria-labelledby="pgt"><p class="eye">5 · Abschluss</p><h2 class="aus" id="pgt">Das nehmen wir mit</h2><div class="cols">'+
-    '<div class="card"><h3>Was sich abzeichnet</h3><ol style="padding-left:1.3em">'+imps.map(function(m){return '<li><b>'+esc(m.name)+':</b> '+esc(m.title.replace(/^[^:]+:\s*/,''))+'</li>';}).join('')+'</ol></div>'+
-    '<div class="card"><h3>Offene Punkte aus den Daten</h3><ul>'+imps.map(function(m){return '<li><b>'+esc(m.name)+':</b> '+esc(m.erk.open)+'</li>';}).join('')+'</ul></div></div>'+
-    '<div class="erk dark"><h3>Fazit je Abschnitt</h3><ul>'+imps.map(function(m){return '<li><b>'+esc(m.nr)+'</b> '+esc(m.imp)+'</li>';}).join('')+'</ul>'+
+  var imps=M.order.map(function(k){return M[k];}),ae=M.anEnde,left,right;
+  if(ae){
+    left='<div class="card"><h3>Spannungsfelder für die Session</h3><ul class="kl">'+ae.spannung.map(function(x){return '<li><b>'+esc(x[0])+'</b> '+esc(x[1])+'</li>';}).join('')+'</ul></div>';
+    right='<div class="card"><h3>Impulse für die Arbeitspakete 2027</h3><ol class="kl" style="padding-left:1.3em">'+ae.impulse.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>'+(ae.hinweis?'<p class="small muted" style="margin-top:10px">'+esc(ae.hinweis)+'</p>':'')+'</div>';
+  }else{
+    left='<div class="card"><h3>Was sich abzeichnet</h3><ol style="padding-left:1.3em">'+imps.map(function(m){return '<li><b>'+esc(m.name)+':</b> '+esc(m.title.replace(/^[^:]+:\s*/,''))+'</li>';}).join('')+'</ol></div>';
+    right='<div class="card"><h3>Offene Punkte aus den Daten</h3><ul>'+imps.map(function(m){return '<li><b>'+esc(m.name)+':</b> '+esc(m.erk.open)+'</li>';}).join('')+'</ul></div>';
+  }
+  return '<section aria-labelledby="pgt"><p class="eye">5 · Abschluss</p><h2 class="aus" id="pgt">Das nehmen wir mit</h2><div class="cols">'+left+right+'</div>'+
+    '<div class="erk dark"><h3>Fazit je Abschnitt</h3><ul>'+imps.map(function(m){return '<li><b>'+esc(m.nr)+'</b> '+esc(m.an?m.an.fazit:m.imp)+'</li>';}).join('')+'</ul>'+
     '<p class="imp"><b>Leitplanken und nächste Schritte</b> halten wir gemeinsam auf dem Flipchart fest.</p></div></section>';
-  return h;
 }
 function renderImport(){
   var h='<section aria-labelledby="pgt"><p class="eye">Vorbereitung</p><h2 class="aus" id="pgt">Daten &amp; Import</h2>';
@@ -1036,6 +1062,7 @@ function init(){
   function esc0(x){return esc(x);}
   document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('li.qx');if(el)tq(el);});
   document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('qx')){e.preventDefault();tq(e.target);}});
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pi]');if(!b)return;var id=b.getAttribute('data-pi'),box=b.parentNode.nextElementSibling,o=box.hasAttribute('hidden');S.pi[id]=o;if(o)box.removeAttribute('hidden');else box.setAttribute('hidden','');b.setAttribute('aria-expanded',o);b.firstChild.textContent=o?'Post-its ausblenden ':'Post-its anzeigen ';});
   window.addEventListener('hashchange',function(){var o=S.view+S.page;fromHash();if(o!==S.view+S.page)render();});
   render();measure();
   if(window.ResizeObserver)new ResizeObserver(measure).observe($('#hdr'));
