@@ -679,15 +679,15 @@ function qualHTML(a,o){
 }
 function qualBullet(a,what){
   if(!a.N)return 'Zu '+what+' liegen keine Freitexte vor.';
-  if(a.themes.length)return 'Im Freitext ('+a.N+' '+plural(a.N,'Antwort','Antworten')+') am häufigsten: '+joinDe(a.themes.slice(0,3).map(function(m){return m.t+' ('+m.n+')';}))+'.';
-  return 'Im Freitext ('+a.N+' '+plural(a.N,'Antwort','Antworten')+') keine wiederkehrenden Themen.';
+  if(a.themes.length){var t=a.themes,o=t.slice(1,3).map(function(m){return m.t;});return 'Im Freitext wird vor allem „'+t[0].t+'“ angesprochen ('+t[0].n+' von '+a.N+' Antwortenden)'+(o.length?', außerdem '+joinDe(o.map(function(x){return '„'+x+'“';})):'')+'.';}
+  return 'Im Freitext zeigt sich kein gemeinsames Muster – die Rückmeldungen sind sehr unterschiedlich.';
 }
 
 /* ================= Darstellung: Bausteine ================= */
 function scaleRead(sc,v){
   var n=v.length;if(n<2)return {n:n,m:mean(v),cls:'few',txt:'zu wenige Antworten'};
   var m=mean(v),s=sd(v),lo=v.filter(function(x){return x<=2;}).length/n,hi=v.filter(function(x){return x>=6;}).length/n;
-  if(s>=1.8||(lo>=.3&&hi>=.3))return {n:n,m:m,s:s,cls:'split',txt:'Meinungen gespalten',short:'gespalten zwischen „'+sc.l+'“ und „'+sc.r+'“'};
+  if(s>=1.8||(lo>=.3&&hi>=.3))return {n:n,m:m,s:s,lo:lo,hi:hi,cls:'split',txt:'Meinungen gespalten',short:'gespalten zwischen „'+sc.l+'“ und „'+sc.r+'“'};
   if(m<=2.5)return {n:n,m:m,s:s,cls:'L',txt:'klar Richtung „'+sc.l+'“',short:'klar „'+sc.l+'“'};
   if(m>=5.5)return {n:n,m:m,s:s,cls:'R',txt:'klar Richtung „'+sc.r+'“',short:'klar „'+sc.r+'“'};
   if(m<=3.4)return {n:n,m:m,s:s,cls:'l',txt:'Tendenz zu „'+sc.l+'“',short:'tendenziell „'+sc.l+'“'};
@@ -729,14 +729,28 @@ function scalePage(L,prefix){
   var scs=scaleList(L).filter(function(s){return s.fid.indexOf(prefix)===0;});
   return scs.map(function(sc){var v=scaleVals(L,sc.fid);return {sc:sc,v:v,rd:scaleRead(sc,v)};});
 }
+function scaleSentence(x){
+  var sc=x.sc,rd=x.rd,d=' (Ø '+f1(rd.m)+', n='+rd.n+')';
+  if(rd.cls==='L'||rd.cls==='R'){var a=rd.cls==='L'?sc.l:sc.r,b=rd.cls==='L'?sc.r:sc.l;return 'Die Tendenz geht klar in Richtung „'+esc(a)+'“ – und nicht „'+esc(b)+'“'+d+'.';}
+  if(rd.cls==='l'||rd.cls==='r'){var a2=rd.cls==='l'?sc.l:sc.r,b2=rd.cls==='l'?sc.r:sc.l;return 'Es zeichnet sich eine Tendenz zu „'+esc(a2)+'“ ab, weniger zu „'+esc(b2)+'“'+d+'.';}
+  if(rd.cls==='split')return 'Bei „'+esc(sc.l)+'“ und „'+esc(sc.r)+'“ sind die Meinungen gespalten: '+pcs(rd.lo)+' neigen zu „'+esc(sc.l)+'“, '+pcs(rd.hi)+' zu „'+esc(sc.r)+'“'+d+'.';
+  return 'Zwischen „'+esc(sc.l)+'“ und „'+esc(sc.r)+'“ gibt es keine klare Richtung; beide Pole finden Zustimmung'+d+'.';
+}
 function scaleBullets(sp){
   var out=[],open=[];
   sp.forEach(function(x){
-    if(!x.v.length)return;
-    out.push('„'+esc(x.sc.l)+' ↔ '+esc(x.sc.r)+'“: '+esc(x.rd.txt.charAt(0).toUpperCase()+x.rd.txt.slice(1))+' (Ø '+f1(x.rd.m)+', n='+x.rd.n+').');
+    if(!x.v.length||x.rd.cls==='few')return;
+    out.push(scaleSentence(x));
     if(x.rd.cls==='split'||x.rd.cls==='mid')open.push('„'+x.sc.l+' ↔ '+x.sc.r+'“');
   });
   return {zahlen:out,open:open};
+}
+function scaleFazit(sp){
+  var pro=[],open=[];
+  sp.forEach(function(x){if(!x.v.length)return;var c=x.rd.cls;if(c==='L'||c==='l')pro.push(x.sc.l);else if(c==='R'||c==='r')pro.push(x.sc.r);else if(c==='split'||c==='mid')open.push(x.sc.l+' ↔ '+x.sc.r);});
+  var t=pro.length?'Die Mehrheit spricht sich für '+joinDe(pro.map(function(x){return '„'+x+'“';}))+' aus':'Bei den Skalen zeichnet sich noch keine klare Richtung ab';
+  if(open.length)t+='; bei '+joinDe(open.map(function(x){return '„'+x+'“';}))+' ist noch eine gemeinsame Entscheidung nötig';
+  return t+'.';
 }
 function scaleTitle(prefix,sp){
   var parts=sp.filter(function(x){return x.v.length>1;}).map(function(x){return x.rd.short;});
@@ -754,8 +768,8 @@ function buildModels(){
       title:scaleTitle('Kunden',sp),
       quantHead:'Bewertung auf Skalen',quant:sp.map(function(x){return scaleHTML(x.sc,L);}).join('')||'<p class="muted">Keine Skalenantworten.</p>',
       qualHead:'Post-its zu Kunden',qual:qualHTML(a),
-      erk:{zahlen:sb.zahlen,text:qualBullet(a,'Kunden'),open:sb.open.length?'Uneinig bzw. ausgewogen bei '+joinDe(sb.open)+'.':'Bei den Skalen zeigt sich überwiegend eine klare Richtung.'},
-      imp:'Welche Kundengruppen priorisieren wir 2027 – und welche bewusst nicht?'};
+      erk:{zahlen:sb.zahlen,text:qualBullet(a,'Kunden'),open:sb.open.length?'Offen bleibt die Positionierung bei '+joinDe(sb.open)+'.':'Bei den Skalen zeichnet sich überwiegend eine klare Richtung ab.'},
+      imp:scaleFazit(sp)};
   })();
 
   /* 1.2 Themen */
@@ -768,9 +782,9 @@ function buildModels(){
       '<h4 class="grp">Themengebiete – Core Insurance</h4>'+barsHTML(core.rows,core.n)+
       '<h4 class="grp">Themengebiete – Funktional</h4>'+barsHTML(fn.rows,fn.n);
     M.the={nr:'1.2',name:'Themen',n:n,title:title,quantHead:'Skalen und gewählte Themengebiete',quant:quant,qualHead:'Post-its zu Themen',qual:qualHTML(a),
-      erk:{zahlen:sb.zahlen.concat(top.length?['Meistgewählte Themengebiete: '+joinDe(top.map(function(x){return esc(x.label)+' ('+x.n+')';}))+'.']:[]),text:qualBullet(a,'Themen'),
-        open:(function(){var o=[];if(sb.open.length)o.push('Ausgewogen bzw. gespalten bei '+joinDe(sb.open));var one=core.rows.concat(fn.rows).filter(function(x){return x.eigen;});if(one.length)o.push('eigene Nennungen: '+joinDe(one.slice(0,4).map(function(x){return x.label;})));return o.length?cap(o.join('; '))+'.':'Keine auffälligen Spannungen.';})()},
-      imp:'Auf welche Themen wollen wir 2027 den Hauptteil der Kraft legen – und was lassen wir bewusst liegen?'};
+      erk:{zahlen:sb.zahlen.concat(top.length?['Als Themengebiete wählt das Team am häufigsten '+joinDe(top.map(function(x){return esc(x.label)+' ('+x.n+')';}))+'.']:[]),text:qualBullet(a,'Themen'),
+        open:(function(){var o=[];if(sb.open.length)o.push('Offen bleibt die Positionierung bei '+joinDe(sb.open));var one=core.rows.concat(fn.rows).filter(function(x){return x.eigen;});if(one.length)o.push('als eigene Themen wurden zusätzlich genannt: '+joinDe(one.slice(0,4).map(function(x){return x.label;})));return o.length?cap(o.join('; '))+'.':'Es gibt keine auffälligen Spannungen.';})()},
+      imp:(top.length?'Der Schwerpunkt für 2027 liegt auf '+joinDe(top.map(function(x){return x.label;}))+'.':'Ein Themenschwerpunkt zeichnet sich noch nicht ab.')+(sb.open.length?' Bei '+joinDe(sb.open.map(function(x){return x;}))+' ist noch eine Entscheidung nötig.':'')};
   })();
 
   /* 1.3 Beratungsansatz */
@@ -781,8 +795,8 @@ function buildModels(){
     M.ber={nr:'1.3',name:'Beratungsansatz',n:n,title:title,quantHead:'Skala und Schwerpunkte',
       quant:'<h4 class="grp">Skala</h4>'+(sp.map(function(x){return scaleHTML(x.sc,L);}).join('')||'<p class="muted">Keine Skalenantworten.</p>')+'<h4 class="grp">Beratungsschwerpunkte (max. 2 je Antwort)</h4>'+barsHTML(sp2.rows,sp2.n),
       qualHead:'Post-its zum Beratungsansatz',qual:qualHTML(a),
-      erk:{zahlen:sb.zahlen.concat(top.length?['Meistgewählter Schwerpunkt: '+esc(top[0].label)+' ('+top[0].n+' von '+sp2.n+').']:[]),text:qualBullet(a,'den Beratungsansatz'),open:sb.open.length?'Ausgewogen bzw. gespalten bei '+joinDe(sb.open)+'.':'Keine auffälligen Spannungen.'},
-      imp:'Wo hört unsere Beratung auf – Zielbild, Konzeption oder Umsetzung? Und wer liefert den Rest?'};
+      erk:{zahlen:sb.zahlen.concat(top.length?['Als Beratungsschwerpunkt wird am häufigsten „'+esc(top[0].label)+'“ gewählt ('+top[0].n+' von '+sp2.n+' Antwortenden).']:[]),text:qualBullet(a,'den Beratungsansatz'),open:sb.open.length?'Offen bleibt die Positionierung bei '+joinDe(sb.open)+'.':'Es gibt keine auffälligen Spannungen.'},
+      imp:scaleFazit(sp)+(top.length?' Schwerpunkt der Beratung: '+joinDe(top.map(function(x){return '„'+x.label+'“';}))+'.':'')};
   })();
 
   /* 1.4 Positionierung */
@@ -798,10 +812,10 @@ function buildModels(){
         '<h4 class="grp">Beantwortet: Zusammenspiel mit …</h4>'+zs.map(function(x){return '<div class="brow"><div class="lb">'+esc(x.z.t)+'</div><div class="bar"><div class="fill" style="width:'+(n?x.a.N/n*70:0)+'%"></div><span class="val">'+x.a.N+' von '+n+'</span></div></div>';}).join(''),
       qualHead:'Kernfähigkeiten, Zusammenspiel und Post-its',
       qual:'<div class="th"><h4>Kernfähigkeiten – Zitate</h4>'+(ac.N?qualHTML(ac,{maxQ:1}):'<p class="muted">Keine Freitexte.</p>')+'</div><h4 class="grp">Zusammenspiel</h4>'+zq+'<h4 class="grp">Post-its zur Positionierung</h4>'+qualHTML(ap),
-      erk:{zahlen:['Kernfähigkeiten: '+ac.N+' von '+n+' Antwortenden haben mindestens eine genannt.'].concat(zs.map(function(x){return 'Zusammenspiel mit '+esc(x.z.t)+': '+x.a.N+' Antworten.';})),
+      erk:{zahlen:[ac.N+' von '+n+' Antwortenden nennen mindestens eine Kernfähigkeit. Zum Zusammenspiel äußern sich Antwortende zu '+joinDe(zs.map(function(x){return esc(x.z.t)+' ('+x.a.N+')';}))+'.'],
         text:qualBullet(ac,'Kernfähigkeiten'),
-        open:(function(){var o=zs.filter(function(x){return x.a.N<Math.max(2,n/3);}).map(function(x){return x.z.t;});return o.length?'Das Zusammenspiel mit '+joinDe(o)+' wird kaum beschrieben – hier fehlt ein gemeinsames Bild.':'Das Zusammenspiel wird bei allen drei Partnern beschrieben.';})()},
-      imp:'Wofür steht die Practice in einem Satz – und was ist dabei unser Beitrag gegenüber DK, EraX und Analytics?'};
+        open:(function(){var o=zs.filter(function(x){return x.a.N<Math.max(2,n/3);}).map(function(x){return x.z.t;});return o.length?'Das Zusammenspiel mit '+joinDe(o)+' wird kaum beschrieben – hier fehlt noch ein gemeinsames Bild.':'Das Zusammenspiel wird bei allen drei Partnern beschrieben.';})()},
+      imp:(ac.themes.length?'Die Practice positioniert sich über '+joinDe(ac.themes.slice(0,3).map(function(m){return m.t;}))+'.':'Eine gemeinsame Positionierung ist noch zu formulieren.')+' Der Beitrag gegenüber DK, EraX und Analytics muss dafür klarer beschrieben werden.'};
   })();
 
   /* 1.5 Leitplanken */
@@ -812,9 +826,9 @@ function buildModels(){
     M.leit={nr:'1.5',name:'Leitplanken',n:n,title:title,quantHead:'Worum es in den Leitplanken geht',
       quant:'<p class="small muted" style="margin-bottom:8px">'+it.length+' Leitplanken von '+a.N+' Antwortenden (Ø '+f1(a.N?it.length/a.N:0)+' je Person)</p>'+barsHTML(rows,a.N,'Eine Leitplanke kann mehreren Themen zugeordnet sein.'),
       qualHead:'Formulierungen, nach Themen gebündelt',qual:qualHTML(a,{maxQ:3}),
-      erk:{zahlen:[it.length+' Leitplanken von '+a.N+' Antwortenden.'],text:qualBullet(a,'Leitplanken'),
+      erk:{zahlen:[it.length+' Leitplanken wurden von '+a.N+' Antwortenden formuliert (Ø '+f1(a.N?it.length/a.N:0)+' je Person).'],text:qualBullet(a,'Leitplanken'),
         open:a.themes.length>1?'Mehrere Themen konkurrieren um Priorität: '+joinDe(a.themes.slice(0,3).map(function(m){return m.t;}))+'.':'Gemeinsame Leitplanken müssen im Workshop erst formuliert werden.'},
-      imp:'Welche 3–5 Leitplanken tragen wir gemeinsam? Festhalten auf dem Flipchart.'};
+      imp:(a.themes.length?'Gemeinsame Leitplanken sollten sich um '+joinDe(a.themes.slice(0,3).map(function(m){return m.t;}))+' drehen.':'Gemeinsame Leitplanken müssen im Workshop erst formuliert werden.')+' Festhalten auf dem Flipchart.'};
   })();
 
   /* 2.1 Rolle je Thema */
@@ -831,9 +845,9 @@ function buildModels(){
     var ownCons=cons.filter(function(s){return s.top==='own';});
     var title=shown.length?('Rolle der Practice: Bei '+cons.length+' von '+shown.length+' Themen herrscht Einigkeit, '+cont.length+' '+plural(cont.length,'ist','sind')+' strittig'+(ownCons.length?'; klar „OWN“: '+joinDe(ownCons.slice(0,2).map(function(s){return s.label;})):'')):'Rolle der Practice: noch keine Antworten';
     M.rollen={nr:'2.1',name:'Rolle der Practice je Thema',n:n,title:title,quantHead:'Verteilung der Rollen je Thema',quant:quant,qualHead:'Einigkeit und Streit',qual:qual,
-      erk:{zahlen:[cons.length+' von '+shown.length+' Themen mit klarer Mehrheit, '+cont.length+' strittig.'],text:'Einigkeit: '+(cons.length?joinDe(cons.slice(0,3).map(function(s){return s.label+' ('+rt(s.top)+')';})):'bei keinem Thema')+'.',
-        open:cont.length?'Strittig: '+joinDe(cont.slice(0,3).map(function(s){return s.label;}))+'.':'Kein Thema ist ausgesprochen strittig.'},
-      imp:'Wo ist die Practice Eigentümer (OWN), wo Ermöglicher (ENABLE), wo nur Vernetzer (CONNECT)?'};
+      erk:{zahlen:['Bei '+cons.length+' von '+shown.length+' Themen besteht Einigkeit über die Rolle der Practice, '+cont.length+' '+plural(cont.length,'ist','sind')+' strittig.'],text:cons.length?'Klare Mehrheiten gibt es bei '+joinDe(cons.slice(0,3).map(function(s){return s.label+' ('+rt(s.top)+')';}))+'.':'Bei keinem Thema gibt es eine klare Mehrheit.',
+        open:cont.length?'Strittig sind '+joinDe(cont.slice(0,3).map(function(s){return s.label;}))+'.':'Kein Thema ist ausgesprochen strittig.'},
+      imp:'Die Rolle der Practice ist bei '+cons.length+' von '+shown.length+' Themen geklärt'+(cont.length?'; bei '+cont.length+' ist eine Entscheidung nötig.':'.')};
   })();
 
   /* 2.2 Vorschlag Practice-Auftrag */
@@ -849,9 +863,9 @@ function buildModels(){
     var o=col.own.slice(0,3).map(function(s){return s.label;});
     var title='Vorschlag Practice-Auftrag: '+(o.length?'OWN bei '+joinDe(o)+(col.own.length>3?' u. a.':''):'noch kein Thema mit klarer OWN-Mehrheit')+'; '+col.klar.length+' '+plural(col.klar.length,'Thema','Themen')+' noch zu klären';
     M.auftrag={nr:'2.2',name:'Vorschlag Practice-Auftrag',n:n,title:title,quantHead:'Vorschlag aus den Mehrheiten (≥ '+P.thr.cons+' %)',quant:h+lps,qualHead:'Begründungen zum Beitrag',qual:qualHTML(a),
-      erk:{zahlen:['OWN: '+col.own.length+', ENABLE: '+col.enable.length+', CONNECT: '+col.connect.length+', NOT OUR ROLE: '+col.not.length+', zu klären: '+col.klar.length+'.'].concat(lpn?['Beitrag zu den Leitplanken: '+pcs(c[3]/lpn)+' „zahlt stark ein“, '+pcs(c[1]/lpn)+' „kaum“.']:[]),
-        text:qualBullet(a,'den Beitrag'),open:col.klar.length?'Zu klären: '+joinDe(col.klar.slice(0,4).map(function(s){return s.label;}))+'.':'Alle Themen haben eine klare Mehrheit.'},
-      imp:'Tragen wir diesen Vorschlag? Was muss sich ändern, damit er zu den Leitplanken passt?',wide:true};
+      erk:{zahlen:['Der Vorschlag ordnet '+col.own.length+' Themen OWN, '+col.enable.length+' ENABLE, '+col.connect.length+' CONNECT und '+col.not.length+' NOT OUR ROLE zu; '+col.klar.length+' '+plural(col.klar.length,'Thema ist','Themen sind')+' noch zu klären.'].concat(lpn?['Bei den eigenen Leitplanken sagen '+pcs(c[3]/lpn)+', der Auftrag zahle stark ein, '+pcs(c[1]/lpn)+' sehen kaum einen Beitrag.']:[]),
+        text:qualBullet(a,'den Beitrag'),open:col.klar.length?'Noch zu klären ist die Rolle bei '+joinDe(col.klar.slice(0,4).map(function(s){return s.label;}))+'.':'Alle Themen haben eine klare Mehrheit.'},
+      imp:(o.length?'Als Practice-Auftrag lässt sich ableiten: OWN bei '+joinDe(o)+(col.own.length>3?' und weiteren Themen':'')+'.':'Ein klarer OWN-Auftrag zeichnet sich noch nicht ab.')+(col.klar.length?' Bei '+col.klar.length+' '+plural(col.klar.length,'Thema','Themen')+' fehlt noch die Mehrheit.':''),wide:true};
   })();
 
   /* 3.1 Heatmap */
@@ -869,9 +883,9 @@ function buildModels(){
     var title=b3?'Formate: '+dop.length+' '+plural(dop.length,'Thema läuft','Themen laufen')+' doppelt, '+noh.length+' '+plural(noh.length,'hat','haben')+' kein Format'+(dop.length?' – am deutlichsten bei '+dop[0].label:''):'Formate: noch keine Antworten zu Themenblock 3';
     M.heat={nr:'3.1',name:'Themen × Formate',n:b3,wide:true,title:title,quantHead:'Wo werden Themen behandelt? (Anteil der Antwortenden)',quant:b3?tbl+'<p class="small muted" style="margin-top:8px">Basis: '+b3+' Fragebögen mit Antworten zu Themenblock 3'+(n-b3>0?' ('+(n-b3)+' ohne Antworten zu Block 3 ausgenommen)':'')+'. „Insurance Practice JF“ folgt der Rolle (OWN, ENABLE, CONNECT).</p>':'<p class="muted">Keine Antworten zu Themenblock 3.</p>',
       qualHead:'Dopplungen und Lücken',qual:qual,
-      erk:{zahlen:[dop.length+' Themen mit Dopplung, '+noh.length+' ohne Zuhause (Basis '+b3+').'],text:qualBullet(a,'Dopplungen'),
-        open:noh.length?'Ohne Zuhause: '+joinDe(noh.slice(0,3).map(function(r){return r.label;}))+'.':'Alle Themen haben ein Format.'},
-      imp:'Welche Themen legen wir in ein Format zusammen, welche bekommen erstmals eines?'};
+      erk:{zahlen:['Bei '+dop.length+' '+plural(dop.length,'Thema laufen','Themen laufen')+' Aufgaben in mehreren Formaten parallel, '+noh.length+' '+plural(noh.length,'hat','haben')+' kein Format (Basis: '+b3+' Antworten).'],text:qualBullet(a,'Dopplungen'),
+        open:noh.length?'Kein Zuhause haben '+joinDe(noh.slice(0,3).map(function(r){return r.label;}))+'.':'Alle Themen sind mindestens einem Format zugeordnet.'},
+      imp:(dop.length?'Dopplungen bei '+joinDe(dop.slice(0,3).map(function(r){return r.label;}))+' sollten aufgelöst werden.':'Es gibt keine nennenswerten Dopplungen.')+(noh.length?' '+joinDe(noh.slice(0,3).map(function(r){return r.label;}))+' braucht ein Format.':'')};
   })();
 
   /* 3.2 Formate */
@@ -885,10 +899,10 @@ function buildModels(){
     var tot=info.reduce(function(s,x){return s+x.a.N;},0);
     var title=tot?'Formate: Die meisten Anmerkungen gibt es zu „'+most.f.t+'“ ('+most.a.N+' Rückmeldungen)'+(ext.length?'; '+ext.length+' '+plural(ext.length,'Thema gehört','Themen gehören')+' laut Freitext in kein Format':''):'Formate: noch keine Anmerkungen zur Abgrenzung';
     M.format={nr:'3.2',name:'Abgrenzung der Formate',n:b3,title:title,quantHead:'Formate im Überblick',quant:quant,qualHead:'Anmerkungen zur Abgrenzung',qual:qual,
-      erk:{zahlen:[tot+' Freitext-Rückmeldungen zu den Formaten, '+ext.length+' Themen außerhalb der Formate.'],
-        text:info.filter(function(x){return x.a.themes.length;}).slice(0,2).map(function(x){return x.f.t+': '+x.a.themes[0].t;}).join('; ')||'Keine wiederkehrenden Themen im Freitext.',
-        open:ext.length?'Außerhalb der Formate: '+joinDe(ext.slice(0,3).map(function(e){return e.k;}))+'.':'Alle Themen lassen sich einem Format zuordnen.'},
-      imp:'Welches Format behalten, schärfen oder streichen wir?'};
+      erk:{zahlen:[tot+' Rückmeldungen betreffen die Abgrenzung der Formate; '+ext.length+' '+plural(ext.length,'Thema wird','Themen werden')+' außerhalb der Formate verortet.'],
+        text:(info.filter(function(x){return x.a.themes.length;}).slice(0,2).map(function(x){return x.f.t+' („'+x.a.themes[0].t+'“)';}).join(' und ')||'')?'Angemerkt wird vor allem bei '+info.filter(function(x){return x.a.themes.length;}).slice(0,2).map(function(x){return x.f.t+' („'+x.a.themes[0].t+'“)';}).join(' und ')+'.':'Im Freitext zeigen sich keine wiederkehrenden Themen.',
+        open:ext.length?'Außerhalb der Formate sehen die Antwortenden '+joinDe(ext.slice(0,3).map(function(e){return e.k;}))+'.':'Alle Themen lassen sich einem Format zuordnen.'},
+      imp:(most&&most.a.N?'Die meisten Anmerkungen betreffen „'+most.f.t+'“; dessen Abgrenzung sollte geschärft werden.':'Zur Abgrenzung der Formate liegen noch kaum Anmerkungen vor.')+(ext.length?' Themen außerhalb der Formate brauchen ein Zuhause.':'')};
   })();
 
   /* 4 Mitgaben */
@@ -897,8 +911,8 @@ function buildModels(){
     var rows=a.themes.map(function(m){return {label:m.t,n:m.n};});
     var title=a.themes.length?'Mitgaben: Es geht vor allem um '+joinDe(a.themes.slice(0,3).map(function(m){return m.t;})):(a.N?'Mitgaben: sehr unterschiedliche Anliegen':'Mitgaben: keine abgegeben');
     M.mit={nr:'4',name:'Mitgaben',n:n,title:title,quantHead:'Worum es in den Mitgaben geht',quant:barsHTML(rows,a.N,'Basis: '+a.N+' Mitgaben. Eine Mitgabe kann mehreren Themen zugeordnet sein.'),qualHead:'Mitgaben im Wortlaut',qual:qualHTML(a),
-      erk:{zahlen:[a.N+' von '+n+' Antwortenden haben eine Mitgabe formuliert.'],text:qualBullet(a,'die Mitgaben'),open:a.themes.length?'Welche Mitgabe setzen wir zuerst um: '+a.themes[0].t+'?':'Anliegen sind noch zu sortieren.'},
-      imp:'Welche Mitgabe setzen wir als Erstes um?'};
+      erk:{zahlen:[a.N+' von '+n+' Antwortenden geben eine Mitgabe mit.'],text:qualBullet(a,'die Mitgaben'),open:a.themes.length?'Das Anliegen „'+a.themes[0].t+'“ steht an erster Stelle.':'Die Anliegen sind noch zu sortieren.'},
+      imp:a.themes.length?'Die Mitgaben bündeln sich um '+joinDe(a.themes.slice(0,3).map(function(m){return '„'+m.t+'“';}))+'.':'Die Mitgaben sind sehr unterschiedlich und noch zu bündeln.'};
   })();
 
   /* 5 Abschluss + Start */
@@ -920,7 +934,7 @@ var SECTIONS={kun:'1 · Zielbild',the:'1 · Zielbild',ber:'1 · Zielbild',pos:'1
 function pageFrame(m,id){
   var e=m.erk;
   var ul='<ul>'+e.zahlen.map(function(z){return '<li>'+z+'</li>';}).join('')+'<li>'+esc(e.text)+'</li><li>'+esc(e.open)+'</li></ul>';
-  var box='<div class="erk dark"><h3>Kernaussagen</h3>'+ul+'<p class="imp"><b>Diskussionsimpuls:</b> '+esc(m.imp)+'</p></div>';
+  var box='<div class="erk dark"><h3>Kernaussagen</h3>'+ul+'<p class="imp"><b>Fazit:</b> '+esc(m.imp)+'</p></div>';
   return '<section aria-labelledby="pgt"><p class="eye">'+esc(SECTIONS[id]||'')+' · '+esc(m.nr)+' '+esc(m.name)+' &nbsp;'+basisTag(m.n)+'</p><h2 class="aus" id="pgt">'+esc(m.title)+'</h2>'+box+
     '<div class="cols'+(m.wide?' one':'')+'"><div class="card"><h3>'+esc(m.quantHead)+'</h3>'+m.quant+'</div><div class="card"><h3>'+esc(m.qualHead)+'</h3>'+m.qual+'</div></div></section>';
 }
@@ -940,7 +954,7 @@ function renderEnde(M){
   var h='<section aria-labelledby="pgt"><p class="eye">5 · Abschluss</p><h2 class="aus" id="pgt">Das nehmen wir mit</h2><div class="cols">'+
     '<div class="card"><h3>Was sich abzeichnet</h3><ol style="padding-left:1.3em">'+imps.map(function(m){return '<li><b>'+esc(m.name)+':</b> '+esc(m.title.replace(/^[^:]+:\s*/,''))+'</li>';}).join('')+'</ol></div>'+
     '<div class="card"><h3>Offene Punkte aus den Daten</h3><ul>'+imps.map(function(m){return '<li><b>'+esc(m.name)+':</b> '+esc(m.erk.open)+'</li>';}).join('')+'</ul></div></div>'+
-    '<div class="erk dark"><h3>Diskussionsimpulse für den Workshop</h3><ul>'+imps.map(function(m){return '<li><b>'+esc(m.nr)+'</b> '+esc(m.imp)+'</li>';}).join('')+'</ul>'+
+    '<div class="erk dark"><h3>Fazit je Abschnitt</h3><ul>'+imps.map(function(m){return '<li><b>'+esc(m.nr)+'</b> '+esc(m.imp)+'</li>';}).join('')+'</ul>'+
     '<p class="imp"><b>Leitplanken und nächste Schritte</b> halten wir gemeinsam auf dem Flipchart fest.</p></div></section>';
   return h;
 }
