@@ -85,6 +85,19 @@ const ok = (n, c, i) => { console.log((c ? "OK    " : "FEHLT ") + n + (i ? " –
   await p.click('a.subtab:has-text("Ergebnis")'); await w(); await p.click('button:has-text("Decision-Log-Entwurf")'); await w(900);
   ok("C3 Decision-Log-Eintrag entsteht", (await p.evaluate(() => PMO.ctx.db.decisionlog.length)) >= 1);
 
+  /* Portfolio-KPIs und Budget */
+  await go("#/b/kpis");
+  await p.setInputFiles("input[type=file]", { name: "b.csv", mimeType: "text/csv", buffer: Buffer.from("Monat;Plan;Ist\n2027-04;100000;95.000\nxx;1;2\n") }); await w();
+  ok("K1 Import zeigt Vorschau mit Fehlerzeile", /Monat nicht lesbar/.test(await txt()));
+  await p.click('button:has-text("Zeilen übernehmen")'); await w(800);
+  ok("K2 Import übernimmt gültige Zeilen (95.000 = 95000)", (await p.evaluate(() => PMO.budgetApkv(PMO.ctx.db).rec.monate.filter(m => m.monat === "2027-04")[0].ist)) === 95000);
+  const nk = await p.evaluate(() => PMO.ctx.db.kpiwerte.length);
+  await p.fill("section.card >> nth=3 >> input[type=number]", "55"); await p.click('section.card >> nth=3 >> button:has-text("Messwert erfassen")'); await w(800);
+  ok("K3 Messwert erfassen", (await p.evaluate(() => PMO.ctx.db.kpiwerte.length)) === nk + 1);
+  await p.click('button:has-text("KPI anlegen")'); await w(); await p.fill("input[data-key=titel]", "Test KPI"); await p.click('button:has-text("Speichern")'); await w(800);
+  ok("K4 KPI anlegen", /Test KPI/.test(await txt()));
+  await als("leser.test"); await go("#/b/kpis"); ok("K5 Leser: keine Pflege", !(await p.$('button:has-text("KPI anlegen")'))); await als("");
+
   for (const h of ["#/b/uebersicht", "#/b/vorhaben", "#/b/projektplan", "#/b/kpis", "#/termine", "#/ausgang", "#/admin/rechte", "#/a/pitches", "#/a/bogen", "#/c/uebersicht", "#/c/decisionlog", "#/c/doku"]) { await go(h); }
   ok("Z1 keine Konsolenfehler", errs.length === 0, errs.slice(0, 3).join(" | "));
   ok("Z2 keine Netzwerkzugriffe", net.length === 0, net.slice(0, 2).join(" "));
