@@ -127,6 +127,7 @@
     document.title = titel;
     var bt = document.getElementById("brand-t"); if (bt) bt.textContent = titel;
     main.appendChild(h("p.print-only.small", titel + ", Ausdruck vom " + PMO.formatTermin(PMO.heute())));
+    document.body.classList.toggle("pur", r.modul === "a" && (r.tab === "leinwand" || r.tab === "stimme"));
     try {
       if (!erlaubt(r, db)) PMO.viewKeinZugriff(main, ctx);
       else if (r.name === "uebersicht") PMO.viewUebersicht(main, ctx);
@@ -135,7 +136,7 @@
       else if (r.name === "projektplan") PMO.viewProjektplan(main, ctx);
       else if (r.name === "kpis") PMO.viewPortfolioKpis(main, ctx);
       else if (r.name === "entscheidungen") PMO.viewEntscheidungen(main, ctx);
-      else if (r.name === "a") PMO.viewBewertung(main, ctx, r.tab);
+      else if (r.name === "a") PMO.viewBewertung(main, ctx, r.tab, r.sub);
       else if (r.name === "c") PMO.viewBwr(main, ctx, r);
       else if (r.name === "termine") PMO.viewTermine(main, ctx, r);
       else if (r.name === "ausgang") PMO.viewAusgang(main, ctx);
@@ -246,7 +247,7 @@
       if (!ctx.store || e.key !== ctx.store.key) return;
       if (ctx.dirty) { PMO.toast("In einem anderen Tab wurde gespeichert. Bitte diesen Eintrag verwerfen und neu laden, sonst gibt es einen Versionskonflikt.", "err"); return; }
       var d = ctx.store.refresh();
-      if (d) { ctx.db = d; renderUserBox(); ctx.rerender(); PMO.toast("In einem anderen Tab geändert, Daten neu geladen.", "ok"); }
+      if (d) { ctx.db = d; renderUserBox(); ctx.rerender(); if (!document.body.classList.contains("pur")) PMO.toast("In einem anderen Tab geändert, Daten neu geladen.", "ok"); }
     });
   }
   PMO.ctx = ctx;

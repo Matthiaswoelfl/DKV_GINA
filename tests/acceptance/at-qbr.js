@@ -85,6 +85,28 @@ const ok = (n, c, i) => { console.log((c ? "OK    " : "FEHLT ") + n + (i ? " –
   await p.click('a.subtab:has-text("Ergebnis")'); await w(); await p.click('button:has-text("Decision-Log-Entwurf")'); await w(900);
   ok("C3 Decision-Log-Eintrag entsteht", (await p.evaluate(() => PMO.ctx.db.decisionlog.length)) >= 1);
 
+  /* Leinwand und Abstimmungslink in eigenen Tabs */
+  await p.evaluate(() => PMO.ctx.store.upsert("termine", { typ: "QBR-Bewertung", titel: "AT QBR", start: "2027-07-12T09:30", ende: "2027-07-12T15:30", quartal: "Q3 2027", ort: "", besprochen: [], diskutieren: [], steht: [], vorhabenIds: [], notiz: "" }, "Test")); await w();
+  await go("#/a/sitzung"); await p.click('button:has-text("Neue Sitzung")'); await w(300);
+  const cb2 = await p.$$("form input[type=checkbox]"); for (let i = 0; i < cb2.length; i++) { if (i < 1) await cb2[i].check(); else await cb2[i].uncheck(); }
+  await p.click('button:has-text("Sitzung anlegen")'); await w(800);
+  const sid = await p.evaluate(() => PMO.ctx.db.sitzungen.slice(-1)[0].id);
+  await p.click('button:has-text("Aufrufen")'); await w(800);
+  const lw = await ctx.newPage(); await lw.goto(URL + "#/a/leinwand"); await lw.waitForTimeout(900);
+  const lt = async () => (await lw.innerText("main")).replace(/\s+/g, " ");
+  ok("L1 Leinwand zeigt Vorhaben, ohne Kopfzeile", /Vorhaben/.test(await lt()) && !(await lw.isVisible(".hdr")));
+  const sw = await ctx.newPage(); await sw.goto(URL + "#/a/stimme/tok-2"); await sw.waitForTimeout(900);
+  await sw.click('button:has-text("B")'); await sw.waitForTimeout(900);
+  await p.reload(); await w(900); await go("#/a/sitzung");
+  ok("L2 Stimme aus dem Link kommt in der Steuerung an", /1 von 5 abgestimmt/.test(await txt()));
+  await lw.reload(); await lw.waitForTimeout(900);
+  ok("L3 Leinwand zeigt vor dem Aufdecken keine Werte", /1 von 5 abgestimmt/.test(await lt()) && (await lw.$$(".praes-chip")).length === 0);
+  await p.click("text=Stimmen simulieren"); await w(900); await p.click('button:has-text("Aufdecken")'); await w(900);
+  await lw.reload(); await lw.waitForTimeout(900);
+  ok("L4 nach dem Aufdecken zeigt die Leinwand die Kategorien", (await lw.$$(".praes-chip")).length === 5);
+  await lw.close(); await sw.close();
+  await p.evaluate(id => { const s = PMO.ctx.db.sitzungen.filter(x => x.id === id)[0]; return PMO.ctx.store.upsert("sitzungen", Object.assign({}, s, { status: "abgeschlossen", aktuellesVorhabenId: "" }), "Test"); }, sid); await w();
+
   /* Termine: Dokumente und Präsentation */
   await go("#/termine/TER-012");
   await p.setInputFiles("main input[type=file]", { name: "protokoll.txt", mimeType: "text/plain", buffer: Buffer.from("Hallo Protokoll") }); await w(900);

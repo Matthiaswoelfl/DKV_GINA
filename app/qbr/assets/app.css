@@ -430,3 +430,6 @@ td.ueb{background:#FFF4E0}
 
 .praes{position:fixed;inset:0;z-index:100;background:#fff;color:#0A1F44;padding:2rem 4rem;overflow:auto;outline:none}.praes h2{font-size:2.4rem;margin:2rem 0 1rem}.praes ul{font-size:1.8rem;line-height:1.5}.praes-kopf,.praes-fuss{display:flex;justify-content:space-between;align-items:center;gap:1rem}.praes-fuss{margin-top:2rem}
 @media print{.praes{display:none}}
+
+body.pur .hdr,body.pur #prozess,body.pur #tabs-nav,body.pur .ftr{display:none}
+.leinwand{padding:2rem 3rem;max-width:1100px;margin:0 auto}.leinwand h2{font-size:2.6rem;margin:1.5rem 0 1rem}.leinwand h3{font-size:1.6rem}.praes-text{font-size:1.3rem;line-height:1.5}.praes-sub{font-size:1.4rem;color:#4a5a73}.praes-chips{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.praes-chip{font-size:2.6rem;font-weight:700;border:2px solid #003781;border-radius:10px;padding:.4rem 1.1rem;min-width:3.2rem;text-align:center}

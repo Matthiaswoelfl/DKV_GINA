@@ -52,7 +52,8 @@
     if (x.art === "Jira schreiben") return h("table.tbl", h("thead", h("tr", h("th", { scope: "col" }, "Änderung in Jira"))), h("tbody", h("tr", h("td", x.inhalt))));
     if (x.art === "Outlook-Termin") return h("div.vorschau", h("p.small", h("strong", "Einladung: "), x.betreff), h("p.small", "Teilnehmer: " + x.empfaenger), h("p", x.inhalt));
     if (x.art === "Confluence-Seite") return h("div.vorschau", h("h4", x.betreff), h("pre", x.inhalt));
-    return h("div.vorschau", h("p.small", h("strong", "An: "), x.empfaenger), h("p.small", h("strong", "Betreff: "), x.betreff), h("pre", x.inhalt));
+    var lk = /#\/a\/stimme\/[\w-]+/.exec(x.inhalt || "");
+    return h("div.vorschau", h("p.small", h("strong", "An: "), x.empfaenger), h("p.small", h("strong", "Betreff: "), x.betreff), h("pre", x.inhalt), lk ? h("p.small", h("a", { href: lk[0], target: "_blank", rel: "noopener" }, "Link öffnen (neuer Tab)")) : null);
   }
   PMO.viewAusgang = function (root, ctx) {
     var db = ctx.db, kann = PMO.darf(db, "ausgang", "steuern"), alle = db.ausgang || [];

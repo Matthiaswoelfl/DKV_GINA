@@ -129,8 +129,8 @@
   }
 
   /* ---------- Abstimmungskarte des Vorstands ---------- */
-  function abstimmung(db, s, ctx) {
-    var platz = meinPlatz(db), vid = s.aktuellesVorhabenId;
+  function abstimmung(db, s, ctx, platzIn) {
+    var platz = platzIn || meinPlatz(db), vid = s.aktuellesVorhabenId;
     if (!platz) return null;
     var box = h("section.card", h("h3", "Ihre Abstimmung (Vorstandsmitglied " + platz + ")"));
     if (s.status !== "laufend" || !vid || (s.schritt !== "kategorie" && s.schritt !== "score")) { box.appendChild(h("p.muted", "Gerade läuft keine Abstimmung.")); return box; }
@@ -141,6 +141,7 @@
       return h("button.btn" + (mein && String(mein.wert) === String(o) ? "" : ".ghost"), { type: "button", "aria-pressed": !!(mein && String(mein.wert) === String(o)), onclick: function () { stimmeAbgeben(ctx, s, vid, platz, run, o).then(function () { ctx.rerender(); }).catch(function (e) { fail(e, ctx); }); } }, String(o));
     })));
     box.appendChild(h("p.small.muted", mein ? "Ihre Stimme ist abgegeben und kann bis zum Aufdecken geändert werden." : "Noch keine Stimme abgegeben."));
+    if (s.aufgedeckt) box.appendChild(h("p", "Aufgedeckt: ", stimmenZu(db, s, vid, run).map(function (x) { return String(x.wert); }).sort().join(", ")));
     return box;
   }
 
@@ -182,6 +183,7 @@
             setS(ctx, s, { teilnehmer: s.teilnehmer.map(function (q) { return q.platz === p.platz ? Object.assign({}, q, { pause: !q.pause }) : q; }) });
           } }, p.pause ? "Zurückholen" : "Pause") : null);
       })));
+    kopf.appendChild(h("a.btn.sm.ghost", { href: "#/a/leinwand", target: "_blank", rel: "noopener" }, "Leinwand öffnen"));
     if (steuern && s.status !== "freigegeben") kopf.appendChild(h("button.btn.sm.ghost", { type: "button", onclick: function () {
       seq(s.teilnehmer, function (p) {
         return ctx.store.upsert("ausgang", { art: "Outlook-Mail", betreff: "Ihr Abstimmungslink: " + (t ? t.titel : "QBR-Bewertung"), empfaenger: p.anzeigename, inhalt: "Persönlicher Link (simuliert): #/a/stimme/" + p.token, bezug: s.terminId, erzeugtDurch: "Regel", status: "Entwurf", freigegebenAm: "", freigegebenVon: "" }, ctx.user());
@@ -264,8 +266,47 @@
     root.appendChild(h("p.small.muted", "Einzelstimmen erscheinen hier nicht (Stimmgeheimnis)."));
   }
 
-  PMO.viewBewertung = function (root, ctx, tab) {
+  /* ---------- Leinwand und persönliche Abstimmungsseite (eigene Tabs, Abgleich über localStorage-Ereignis) ---------- */
+  function lesen(db, ini) {
+    return h("div.praes-text", PITCH.slice(0, 2).map(function (p) { return h("p", h("strong", p[1] + ": "), ini[p[0]] || "–"); }));
+  }
+  function leinwand(root, db) {
+    var s = sitzung(db), kopf = h("div.praes-kopf", h("span", "QBR-Bewertung · Leinwand"), h("a.btn.ghost", { href: "#/a/sitzung" }, "Zur Steuerung"));
+    var box = h("div.leinwand", kopf); root.appendChild(box);
+    if (!s || !s.aktuellesVorhabenId || s.status !== "laufend") {
+      var fertig = s ? bewertungenVon(db, s).length : 0;
+      box.appendChild(h("h2", s && s.status === "freigegeben" ? "Ergebnis ist freigegeben" : s && s.status === "sanity-check" ? "Alle Vorhaben bewertet. Sanity-Check läuft." : "Warten auf das nächste Vorhaben"));
+      if (s) box.appendChild(h("p.praes-sub", fertig + " von " + ((s.vorhabenIds || []).length || fertig) + " Vorhaben bewertet"));
+      return;
+    }
+    var vid = s.aktuellesVorhabenId, ini = vh(db, vid) || { titel: vid }, run = runKey(s), st = stimmenZu(db, s, vid, run), akt = aktive(s);
+    box.appendChild(h("h2", ini.titel)); box.appendChild(lesen(db, ini));
+    if (s.schritt === "kategorie") {
+      box.appendChild(h("h3", "Kategorie"));
+      if (!s.aufgedeckt) box.appendChild(h("p.praes-sub", st.length + " von " + akt.length + " abgestimmt"));
+      else box.appendChild(h("div.praes-chips", st.map(function (x) { return h("span.praes-chip", String(x.wert)); }), h("p.praes-sub", st.every(function (x) { return x.wert === st[0].wert; }) ? "Einstimmig" : "Keine Einigung: Portfoliomanagerin entscheidet")));
+    } else if (s.schritt === "score") {
+      box.appendChild(h("h3", "Score, Runde " + (s.runde || 1) + " · Kategorie " + s.kat));
+      if (!s.aufgedeckt) box.appendChild(h("p.praes-sub", st.length + " von " + akt.length + " abgestimmt"));
+      else { var w = st.map(function (x) { return +x.wert; }), sp = spanne(w); box.appendChild(h("div.praes-chips", w.slice().sort(function (a, b) { return b - a; }).map(function (x) { return h("span.praes-chip", String(x)); }), h("p.praes-sub", "Durchschnitt " + zahl(mittel(w)) + " · Spanne " + sp + (sp >= (s.schwelle || 4) ? " · Starke Abweichung" : "")))); }
+    } else box.appendChild(h("h3", "Demo und Abschluss"));
+  }
+  function stimmeSeite(root, db, ctx, token) {
+    var s = sitzung(db), t = s && s.teilnehmer.filter(function (x) { return x.token === token; })[0];
+    var box = h("div.leinwand", h("div.praes-kopf", h("span", "Abstimmung"))); root.appendChild(box);
+    if (!s || !t) { box.appendChild(h("h2", "Dieser Link ist ungültig.")); return; }
+    box.appendChild(h("p.praes-sub", t.anzeigename + (t.pause ? " (Pause)" : "")));
+    var vid = s.aktuellesVorhabenId, ini = vid ? vh(db, vid) : null;
+    if (!ini || s.status !== "laufend") { box.appendChild(h("h2", "Gerade läuft keine Abstimmung.")); return; }
+    box.appendChild(h("h2", ini.titel)); box.appendChild(lesen(db, ini));
+    if (t.pause) { box.appendChild(h("p", "Sie sind auf Pause und zählen für dieses Vorhaben nicht mit.")); return; }
+    var k = abstimmung(db, s, ctx, t.platz); if (k) box.appendChild(k);
+  }
+
+  PMO.viewBewertung = function (root, ctx, tab, sub) {
     var db = ctx.db;
+    if (tab === "leinwand") return leinwand(root, db);
+    if (tab === "stimme") return stimmeSeite(root, db, ctx, sub);
     if (tab === "pitches") tabPitches(root, db);
     else if (tab === "rangfolge") tabRangfolge(root, db, ctx);
     else if (tab === "bogen") tabBogen(root, db, ctx);

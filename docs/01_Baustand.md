@@ -221,17 +221,17 @@ Annahmen (offen, bitte bestätigen): VoSi = Vorstandssitzung; „Verantwortlichk
 Nicht umgesetzt: FastAPI-Server (`app/server`) kennt VoSi noch nicht; `tests/unit/test_server.py` ist auf Stand v1 und wird übersprungen. Der Build-Plan v2 liegt nur als Anhang der Anfrage vor, nicht im Repository.
 
 ## Build-Plan v3: Klick-Prototyp „Portfolio-Dashboard | APKV | QBR Q1 2027“ (Stand 10.12.2026)
-Eigene Datei `qbr-tool-prototyp.html` (Quellen `app/qbr`, Bau `python3 scripts/build_qbr.py`, Beispieldaten `scripts/make_qbr_sample.py`, Stammwerte `config/stammwerte-qbr.json`). `pmo-dashboard.html` (v2) bleibt unverändert. Plan: `docs/04_Build-Plan_v3.md`. Abnahme: `node tests/acceptance/at-qbr.js` (35 Prüfungen, bestanden; Größe 684 KB, keine Netzwerkzugriffe).
+Eigene Datei `qbr-tool-prototyp.html` (Quellen `app/qbr`, Bau `python3 scripts/build_qbr.py`, Beispieldaten `scripts/make_qbr_sample.py`, Stammwerte `config/stammwerte-qbr.json`). `pmo-dashboard.html` (v2) bleibt unverändert. Plan: `docs/04_Build-Plan_v3.md`. Abnahme: `node tests/acceptance/at-qbr.js` (39 Prüfungen, bestanden; Größe 684 KB, keine Netzwerkzugriffe).
 
 Umgesetzt:
 - B0/B1: drei Module A Bewertung, B Tracking, C BWR im Kopf umschaltbar; Rechte je Rolle und Person und Modul (aus/lesen/ändern/steuern), Admin-Seiten Rechte, Personen, Einstellungen (inkl. Demo-Datum); Prozessleiste; „Ansicht als“; letzter Admin nicht löschbar.
 - B2: Übersicht nach Skizze, Rahmen-Initiativen, Vorhaben (Pitch-Tab, Bewertung, Fortschritt zugesagter Epics, Statuskarte mit Überschreiben), Epics mit Einheit, Zusage/neuer Scope und Confidence (100/80/50/20/0); Status aus Confidence abgeleitet (Plan 14.1).
 - B4: Portfolio-KPIs pflegen (Karten mit Ziel, Abstand, Trend, Verlauf, Messwerte, Auswahl für die Übersicht, max. 4), Budget APKV mit Kurve, Jahresfreigabe und CSV-Import mit Vorschau (simuliert).
 - B3: Termine mit drei Feldern (bei BWR automatisch aus den Themen ergänzt), „Ins Decision Log übernehmen“, Dokumente (Upload txt/md/docx/pdf bis 10 MB, Ablage in IndexedDB im Browser, Anzeige von Text, Download, nicht bei QBR-Bewertung und Sanity-Check, Datenschutz-Hinweis), Präsentationsmodus.
-- B5: Modul A in einem Fenster: Sitzung, Abstimmung (verdeckt, Pause, neue Runde ab Schwelle, Demo-Termin-Vorschlag), Pitches, Rangfolge mit begründetem Verschieben, Sanity-Check, Freigabe mit Ausgang-Entwürfen, Bewertungsbogen. Stimmen werden nicht protokolliert und nach dem Vorhaben gelöscht.
+- B5: Modul A mit Leinwand (`#/a/leinwand`) und persönlichen Abstimmungslinks (`#/a/stimme/<token>`) in eigenen Tabs, Abgleich über das localStorage-Ereignis; Sitzung, Abstimmung (auch im Hauptfenster): Sitzung, Abstimmung (verdeckt, Pause, neue Runde ab Schwelle, Demo-Termin-Vorschlag), Pitches, Rangfolge mit begründetem Verschieben, Sanity-Check, Freigabe mit Ausgang-Entwürfen, Bewertungsbogen. Stimmen werden nicht protokolliert und nach dem Vorhaben gelöscht.
 - B6: Modul C: Übersicht, BWR je Termin (Vorbereitung, Themen mit automatischen Anlässen, Agenda, Live-Ergebnis, Ergebnis), Thema einreichen, Decision Log mit Watch-List, Dokumentation.
 - B7: Freigabe-Ausgang mit Filtern, Vorschau je Art (Mail, Termin, Jira-Diff, Confluence-Seite), Kennzeichnung KI-Entwurf (simuliert), Jira-Symbol ⓙ an Feldern, Änderungen erzeugen „Jira schreiben“, „Aus Jira aktualisieren“ zeigt „Anbindung folgt“, Confluence-Seite aus dem BWR.
 
 Abweichungen vom Plan: interne Schlüssel bleiben `initiativen` (Vorhaben) und `workstreams` (Epics); Budget ist für alle mit Lesen auf B sichtbar; Start im Modul B.
 
-Noch offen: B5 Leinwand und persönliche Abstimmungslinks in eigenen Tabs (BroadcastChannel), Kategorienwechsel in der Rangfolge; B6 Timebox-Uhr; B8 Projektplan-Anpassungen; B9 Feinschliff (u. a. Übersicht passt nicht auf 1080 px Höhe, Termin-Texte doppeln den Typ). Der FastAPI-Server kennt v3 nicht.
+Noch offen: B5 Kategorienwechsel in der Rangfolge; B6 Timebox-Uhr; B8 Projektplan-Anpassungen; B9 Feinschliff (u. a. Übersicht passt nicht auf 1080 px Höhe, Termin-Texte doppeln den Typ). Der FastAPI-Server kennt v3 nicht.
