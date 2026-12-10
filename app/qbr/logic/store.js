@@ -35,16 +35,18 @@
     kpiwerte: ["initiativeId", "kpiId", "titel", "monat", "wert"],
     statusberichte: ["initiativeId", "titel", "datum", "ampelZeit", "ampelBudget", "ampelRisiko", "ampelUmfang", "zusammenfassung", "naechsteSchritte", "verfasser"],
     entscheidungen: ["initiativeId", "titel", "benoetigtVon", "bis", "status", "ergebnis", "terminId"],
-    termine: ["typ", "titel", "start", "ende", "quartal", "ort", "besprochen", "diskutieren", "steht", "vorhabenIds", "notiz"],
+    termine: ["typ", "titel", "start", "ende", "quartal", "ort", "besprochen", "diskutieren", "steht", "vorhabenIds", "notiz", "durchgefuehrt"],
     sitzungen: ["terminId", "teilnehmer", "schwelle", "status", "aktuellesVorhabenId", "freigegebenAm", "freigegebenVon", "vorhabenIds", "schritt", "runde", "aufgedeckt", "kat", "einstimmig", "katBegruendung"],
+    themen: ["terminId", "vorhabenId", "anlass", "quelle", "confidence", "aenderung", "vorschlag", "art", "vorstandNoetig", "pruefungZiel", "pruefungGrund", "minuten", "reihenfolge", "einheiten", "status", "ergebnis"],
+    decisionlog: ["datum", "quelle", "terminId", "vorhabenId", "themaId", "art", "entscheidung", "begruendung", "umsetzendeEinheit", "frist", "watchlist", "status", "jiraRelevant"],
     stimmen: ["sitzungId", "vorhabenId", "platz", "runde", "wert"],
     bewertungen: ["vorhabenId", "sitzungId", "kategorie", "kategorieEinstimmig", "kategorieBegruendung", "runden", "durchschnitt", "demoBedarf", "demoTerminId", "rangUrsprung", "rangFinal", "rangBegruendung", "abgeschlossen"],
     ausgang: ["art", "betreff", "empfaenger", "inhalt", "bezug", "erzeugtDurch", "status", "freigegebenAm", "freigegebenVon"],
     abhaengigkeiten: ["initiativeId", "aufInitiativeId", "titel", "beschreibung", "kritisch"],
     risiken: ["initiativeId", "titel", "beschreibung", "kategorie", "wahrscheinlichkeit", "auswirkung", "massnahme", "verantwortlich", "frist", "status"]
   };
-  var PREFIX = { rahmen: "RI", initiativen: "VH", meilensteine: "MS", workstreams: "EP", aufgaben: "AUF", confidence: "CW", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", budgetapkv: "BA", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH", termine: "TER", sitzungen: "BS", stimmen: "ST", bewertungen: "BWT", ausgang: "AUS" };
-  var LABEL = { rahmen: "Rahmen-Initiative", initiativen: "Vorhaben", meilensteine: "Meilenstein", workstreams: "Epic", aufgaben: "Aufgabe", confidence: "Confidence", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", budgetapkv: "Budget APKV", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", termine: "Termin", stimmen: "Stimme", sitzungen: "Bewertungssitzung", bewertungen: "Bewertung", ausgang: "Ausgangseintrag", einstellungen: "Einstellung", rollenrechte: "Rollenrecht" };
+  var PREFIX = { rahmen: "RI", initiativen: "VH", meilensteine: "MS", workstreams: "EP", aufgaben: "AUF", confidence: "CW", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", budgetapkv: "BA", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH", termine: "TER", sitzungen: "BS", stimmen: "ST", themen: "TH", decisionlog: "DL", bewertungen: "BWT", ausgang: "AUS" };
+  var LABEL = { rahmen: "Rahmen-Initiative", initiativen: "Vorhaben", meilensteine: "Meilenstein", workstreams: "Epic", aufgaben: "Aufgabe", confidence: "Confidence", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", budgetapkv: "Budget APKV", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", termine: "Termin", stimmen: "Stimme", themen: "BWR-Thema", decisionlog: "Decision-Log-Eintrag", sitzungen: "Bewertungssitzung", bewertungen: "Bewertung", ausgang: "Ausgangseintrag", einstellungen: "Einstellung", rollenrechte: "Rollenrecht" };
   var KINDS = Object.keys(FIELDS);
   function ensureKinds(db) { KINDS.forEach(function (k) { db[k] = db[k] || []; }); db.protokoll = db.protokoll || []; db.einstellungen = db.einstellungen || {}; db.rollenrechte = db.rollenrechte || {}; return db; }
 

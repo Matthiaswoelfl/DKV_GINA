@@ -94,7 +94,7 @@
     if (r.modul === "b") { tabs = B_TABS; base = "#/b/"; }
     else if (r.modul === "a" || r.modul === "c") { var t = PMO.MODUL_TABS[r.modul].tabs; tabs = Object.keys(t).map(function (k) { return [k, t[k]]; }); base = "#/" + r.modul + "/"; }
     document.getElementById("tabs-nav").hidden = !tabs.length;
-    var act = r.modul === "b" ? (r.name === "initiative" ? "vorhaben" : r.name === "initiativen" ? "vorhaben" : r.name === "entscheidungen" ? "" : r.name) : (r.tab || tabs[0] && tabs[0][0]);
+    var act = r.modul === "b" ? (r.name === "initiative" ? "vorhaben" : r.name === "initiativen" ? "vorhaben" : r.name === "entscheidungen" ? "" : r.name) : (r.tab === "bwr" ? "uebersicht" : r.tab || tabs[0] && tabs[0][0]);
     tabs.forEach(function (t) { nav.appendChild(h("a.tab", { href: base + t[0], "aria-current": t[0] === act ? "page" : false }, t[1])); });
   }
 
@@ -135,7 +135,7 @@
       else if (r.name === "kpis") PMO.viewPortfolioKpis(main, ctx);
       else if (r.name === "entscheidungen") PMO.viewEntscheidungen(main, ctx);
       else if (r.name === "a") PMO.viewBewertung(main, ctx, r.tab);
-      else if (r.name === "c") PMO.viewPlatzhalter(main, ctx, r.name, r.tab);
+      else if (r.name === "c") PMO.viewBwr(main, ctx, r);
       else if (r.name === "termine") PMO.viewTermine(main, ctx, r);
       else if (r.name === "ausgang") PMO.viewAusgang(main, ctx);
       else if (r.name === "admin") PMO.viewAdmin(main, ctx, r);
@@ -163,6 +163,7 @@
     PMO.resetTermineView && PMO.resetTermineView();
     PMO.resetAdminView && PMO.resetAdminView();
     PMO.resetBewertungView && PMO.resetBewertungView();
+    PMO.resetBwrView && PMO.resetBwrView();
     render(true);
   });
   window.addEventListener("beforeunload", function (e) { if (ctx.dirty) { e.preventDefault(); e.returnValue = ""; } });
