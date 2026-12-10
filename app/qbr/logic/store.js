@@ -36,14 +36,15 @@
     statusberichte: ["initiativeId", "titel", "datum", "ampelZeit", "ampelBudget", "ampelRisiko", "ampelUmfang", "zusammenfassung", "naechsteSchritte", "verfasser"],
     entscheidungen: ["initiativeId", "titel", "benoetigtVon", "bis", "status", "ergebnis", "terminId"],
     termine: ["typ", "titel", "start", "ende", "quartal", "ort", "besprochen", "diskutieren", "steht", "vorhabenIds", "notiz"],
-    sitzungen: ["terminId", "teilnehmer", "schwelle", "status", "aktuellesVorhabenId", "freigegebenAm", "freigegebenVon"],
-    bewertungen: ["vorhabenId", "sitzungId", "kategorie", "kategorieEinstimmig", "kategorieBegruendung", "runden", "durchschnitt", "demoBedarf", "demoTerminId", "rangUrsprung", "rangFinal", "abgeschlossen"],
+    sitzungen: ["terminId", "teilnehmer", "schwelle", "status", "aktuellesVorhabenId", "freigegebenAm", "freigegebenVon", "vorhabenIds", "schritt", "runde", "aufgedeckt", "kat", "einstimmig", "katBegruendung"],
+    stimmen: ["sitzungId", "vorhabenId", "platz", "runde", "wert"],
+    bewertungen: ["vorhabenId", "sitzungId", "kategorie", "kategorieEinstimmig", "kategorieBegruendung", "runden", "durchschnitt", "demoBedarf", "demoTerminId", "rangUrsprung", "rangFinal", "rangBegruendung", "abgeschlossen"],
     ausgang: ["art", "betreff", "empfaenger", "inhalt", "bezug", "erzeugtDurch", "status", "freigegebenAm", "freigegebenVon"],
     abhaengigkeiten: ["initiativeId", "aufInitiativeId", "titel", "beschreibung", "kritisch"],
     risiken: ["initiativeId", "titel", "beschreibung", "kategorie", "wahrscheinlichkeit", "auswirkung", "massnahme", "verantwortlich", "frist", "status"]
   };
-  var PREFIX = { rahmen: "RI", initiativen: "VH", meilensteine: "MS", workstreams: "EP", aufgaben: "AUF", confidence: "CW", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", budgetapkv: "BA", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH", termine: "TER", sitzungen: "BS", bewertungen: "BWT", ausgang: "AUS" };
-  var LABEL = { rahmen: "Rahmen-Initiative", initiativen: "Vorhaben", meilensteine: "Meilenstein", workstreams: "Epic", aufgaben: "Aufgabe", confidence: "Confidence", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", budgetapkv: "Budget APKV", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", termine: "Termin", sitzungen: "Bewertungssitzung", bewertungen: "Bewertung", ausgang: "Ausgangseintrag", einstellungen: "Einstellung", rollenrechte: "Rollenrecht" };
+  var PREFIX = { rahmen: "RI", initiativen: "VH", meilensteine: "MS", workstreams: "EP", aufgaben: "AUF", confidence: "CW", risiken: "RIS", budgets: "BUD", budgetwerte: "BW", budgetapkv: "BA", kpis: "KPI", kpizuordnungen: "KZ", kpiwerte: "KW", personen: "PER", statusberichte: "SB", entscheidungen: "ENT", abhaengigkeiten: "ABH", termine: "TER", sitzungen: "BS", stimmen: "ST", bewertungen: "BWT", ausgang: "AUS" };
+  var LABEL = { rahmen: "Rahmen-Initiative", initiativen: "Vorhaben", meilensteine: "Meilenstein", workstreams: "Epic", aufgaben: "Aufgabe", confidence: "Confidence", risiken: "Risiko", budgets: "Budget", budgetwerte: "Budgetwert", budgetapkv: "Budget APKV", kpis: "KPI", kpizuordnungen: "KPI-Zuordnung", kpiwerte: "KPI-Messwert", personen: "Person", statusberichte: "Statusbericht", entscheidungen: "Entscheidung", abhaengigkeiten: "Abhängigkeit", termine: "Termin", stimmen: "Stimme", sitzungen: "Bewertungssitzung", bewertungen: "Bewertung", ausgang: "Ausgangseintrag", einstellungen: "Einstellung", rollenrechte: "Rollenrecht" };
   var KINDS = Object.keys(FIELDS);
   function ensureKinds(db) { KINDS.forEach(function (k) { db[k] = db[k] || []; }); db.protokoll = db.protokoll || []; db.einstellungen = db.einstellungen || {}; db.rollenrechte = db.rollenrechte || {}; return db; }
 
@@ -73,7 +74,7 @@
     rec.geaendertAm = ts;
     rec.geaendertVon = user;
     if (idx >= 0) list[idx] = rec; else list.push(rec);
-    db.protokoll = (db.protokoll || []).concat(entries);
+    if (kind !== "stimmen") db.protokoll = (db.protokoll || []).concat(entries);   // Stimmen bleiben geheim
     return rec;
   }
 
@@ -83,6 +84,7 @@
     if (idx < 0) return;
     var rec = db[kind][idx], ts = nowIso(), log = [];
     db[kind].splice(idx, 1);
+    if (kind === "stimmen") return;
     log.push({ zeit: ts, person: user, objekt: LABEL[kind] + " " + id, feld: "(gelöscht)", alt: rec.titel, neu: "" });
     if (kind === "kpizuordnungen") {   // Messwerte dieser Zuordnung mitlöschen
       db.kpiwerte = db.kpiwerte.filter(function (w) {

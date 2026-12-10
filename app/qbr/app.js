@@ -134,7 +134,8 @@
       else if (r.name === "projektplan") PMO.viewProjektplan(main, ctx);
       else if (r.name === "kpis") PMO.viewPortfolioKpis(main, ctx);
       else if (r.name === "entscheidungen") PMO.viewEntscheidungen(main, ctx);
-      else if (r.name === "a" || r.name === "c") PMO.viewPlatzhalter(main, ctx, r.name, r.tab);
+      else if (r.name === "a") PMO.viewBewertung(main, ctx, r.tab);
+      else if (r.name === "c") PMO.viewPlatzhalter(main, ctx, r.name, r.tab);
       else if (r.name === "termine") PMO.viewTermine(main, ctx, r);
       else if (r.name === "ausgang") PMO.viewAusgang(main, ctx);
       else if (r.name === "admin") PMO.viewAdmin(main, ctx, r);
@@ -161,6 +162,7 @@
     PMO.resetInitiativeView && ctx.route && ctx.route.name === "initiative" && parseHash().name !== "initiative" && PMO.resetInitiativeView();
     PMO.resetTermineView && PMO.resetTermineView();
     PMO.resetAdminView && PMO.resetAdminView();
+    PMO.resetBewertungView && PMO.resetBewertungView();
     render(true);
   });
   window.addEventListener("beforeunload", function (e) { if (ctx.dirty) { e.preventDefault(); e.returnValue = ""; } });

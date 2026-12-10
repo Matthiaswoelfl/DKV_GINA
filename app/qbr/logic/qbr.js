@@ -78,7 +78,8 @@
     if (art === "ausgang") return RANG[st.ausgang] >= 2 ? null : "Für den Ausgang fehlt Ihnen die Berechtigung.";
     if (art === "termine" || art === "dokumente") return RANG[st.termine] >= 2 ? null : "Termine dürfen Sie nur lesen.";
     if (art === "themen" || art === "decisionlog") return RANG[st.c] >= 2 ? null : "Das BWR dürfen Sie nur lesen.";
-    if (["sitzungen", "stimmen", "bewertungen"].indexOf(art) >= 0) return RANG[st.a] >= 3 ? null : "Die Bewertung steuert nur die Portfoliomanagerin.";
+    if (art === "stimmen") return (ich.rolle === "vorstand" || RANG[st.a] >= 3) ? null : "Abstimmen dürfen nur Vorstandsmitglieder.";
+    if (["sitzungen", "bewertungen"].indexOf(art) >= 0) return RANG[st.a] >= 3 ? null : "Die Bewertung steuert nur die Portfoliomanagerin.";
     if (B_ART.indexOf(art) < 0) return null;
     if (RANG[st.b] < 2) return "Das Tracking dürfen Sie nur lesen. Ihre Rolle: " + PMO.rolleName(ich.rolle) + ".";
     if (ich.rolle === "tribe" || ich.rolle === "einheit") {
@@ -222,7 +223,7 @@
   };
 
   /* ---------- Bewertung (Modul A) für die Übersicht ---------- */
-  PMO.bewertungOf = function (db, vid) { return (db.bewertungen || []).filter(function (b) { return b.vorhabenId === vid; })[0] || null; };
+  PMO.bewertungOf = function (db, vid) { var l = (db.bewertungen || []).filter(function (b) { return b.vorhabenId === vid; }); return l[l.length - 1] || null; };
   PMO.rangfolgeFrei = function (db) { return (db.sitzungen || []).some(function (s) { return s.status === "freigegeben"; }) || PMO.istPmo(db) || PMO.darf(db, "a", "steuern"); };
 
   /* ---------- Termine ---------- */
