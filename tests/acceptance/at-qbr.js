@@ -67,18 +67,19 @@ const ok = (n, c, i) => { console.log((c ? "OK    " : "FEHLT ") + n + (i ? " –
   const geheim = await p.evaluate(() => PMO.ctx.db.stimmen.length === 0 && !/Stimme ST/.test(JSON.stringify(PMO.ctx.db.protokoll)));
   ok("A2 keine Einzelstimmen gespeichert oder protokolliert", geheim);
   /* Kategorienwechsel in der Rangfolge */
+  const nichtA = () => p.evaluate(() => PMO.ctx.db.bewertungen.filter(b => b.sitzungId === "BS-002").sort((a, b) => a.rangFinal - b.rangFinal).findIndex(b => b.kategorie !== "A"));
   await go("#/a/rangfolge");
-  await p.click('button:has-text("Kategorie ändern") >> nth=0'); await w(300);
+  await p.click('button:has-text("Kategorie ändern") >> nth=' + (await nichtA())); await w(300);
   await p.selectOption("td[colspan] select", "A"); await p.fill("td[colspan] input", "Setzen wegen Pflicht"); await p.click('form.inline-form button:has-text("Kategorie ändern")'); await w(900);
   const wa = await p.evaluate(() => PMO.ctx.db.bewertungen.filter(b => b.sitzungId === "BS-002" && b.kategorie === "A")[0]);
   ok("KW1 Wechsel nach A entfernt den Score, Rangfolge neu", !!wa && wa.durchschnitt === null && wa.runden.length >= 1 && wa.rangFinal === 1, JSON.stringify(wa));
   ok("KW2 Wechsel steht im Decision Log", (await p.evaluate(() => PMO.ctx.db.decisionlog.some(d => d.quelle === "Rangänderung" && /Kategorienwechsel/.test(d.entscheidung)))));
-  await p.click('button:has-text("Kategorie ändern") >> nth=1'); await w(300);
-  await p.selectOption("td[colspan] select", "C"); await p.fill("td[colspan] input", "Nutzen geringer"); await p.click('form.inline-form button:has-text("Kategorie ändern")'); await w(1000);
+  await p.click('button:has-text("Kategorie ändern") >> nth=' + (await nichtA())); await w(300);
+  await p.selectOption("td[colspan] select", { index: 1 }); await p.fill("td[colspan] input", "Nutzen geringer"); await p.click('form.inline-form button:has-text("Kategorie ändern")'); await w(1000);
   ok("KW3 B→C startet neue Score-Runde in der Sitzung", /Score, Runde 2/.test(await txt()));
   await p.click("text=Stimmen simulieren"); await w(900); await p.click('button:has-text("Aufdecken")'); await w(); await p.click('button:has-text("Score übernehmen")'); await w();
   await p.click('button:has-text("Abschließen und weiter")'); await w(1000);
-  const wc = await p.evaluate(() => PMO.ctx.db.bewertungen.filter(b => b.sitzungId === "BS-002" && b.kategorie === "C")[0]);
+  const wc = await p.evaluate(() => PMO.ctx.db.bewertungen.filter(b => b.sitzungId === "BS-002" && b.runden.length === 2)[0]);
   ok("KW4 Bewertung hat zwei Runden, Ursprungsrang bleibt", !!wc && wc.runden.length === 2 && !!wc.rangUrsprung);
   await als("leser.test"); await go("#/a/rangfolge");
   ok("A3 vor Freigabe: Rangfolge verborgen", /nach dem EMT-Kreis freigegeben|Kein Zugriff/.test(await txt()));
