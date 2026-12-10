@@ -15,7 +15,9 @@
     form.appendChild(h("div.grid",
       F("w-titel", "Titel", I("titel", ws.titel, { maxlength: 200 }), { required: true, wide: true }),
       F("w-wer", "Verantwortlich", I("verantwortlich", ws.verantwortlich)),
-      F("w-status", "Status", PMO.select("status", cfg.status.map(function (s) { return { value: s.id, label: s.name }; }), ws.status || "im-plan"), { required: true }),
+      F("w-einheit", "Einheit", I("einheit", ws.einheit, { maxlength: 80 }), { required: true, hint: "z. B. Tribe 1, Betrieb, Fachbereich." }),
+      F("w-status", "Arbeitsstand", PMO.select("status", PMO.EPIC_STATUS.map(function (s) { return { value: s[0], label: s[1] }; }), ws.status || "offen"), { required: true }),
+      F("w-zus", "Zugesagt", h("label.check", h("input", { type: "checkbox", "data-key": "zugesagt", checked: ws.zugesagt !== false }), " Teil der Zusage (sonst neuer Scope)")),
       F("w-start", "Start", I("start", ws.start, { type: "date" }), { required: true }),
       F("w-ende", "Ende", I("ende", ws.ende, { type: "date" }), { required: true }),
       F("w-modus", "Fortschritt", PMO.select("fortschrittsmodus", cfg.fortschrittsmodi.map(function (m) { return { value: m.id, label: m.name }; }), ws.fortschrittsmodus || "aufgaben"), { required: true, hint: "„Aus Aufgaben“ zählt erledigte Aufgaben. „Manuell“ ist für Epics ohne Aufgaben." }),
@@ -27,7 +29,7 @@
       ev.preventDefault();
       var v = collect(form);
       var man = v.fortschrittManuell === "" ? null : Number(v.fortschrittManuell);
-      var rec = Object.assign({}, ws, { initiativeId: ini.id, titel: v.titel, verantwortlich: v.verantwortlich, start: v.start, ende: v.ende, status: v.status,
+      var rec = Object.assign({}, ws, { initiativeId: ini.id, titel: v.titel, verantwortlich: v.verantwortlich, einheit: v.einheit, zugesagt: !!v.zugesagt, start: v.start, ende: v.ende, status: v.status,
         fortschrittsmodus: v.fortschrittsmodus, fortschrittManuell: v.fortschrittsmodus === "manuell" ? man : null });
       var errs = PMO.validateWorkstream(rec, cfg);
       PMO.showErrors(form, errs);
@@ -60,17 +62,18 @@
       }), h("button.btn.ghost", { type: "button", onclick: function () { guard(ctx, function () { PMO.jiraImportStart(); ctx.rerender(); }); } }, "Jira-CSV importieren"),
         h("button.btn", { type: "button", onclick: function () { guard(ctx, function () { editWs = "neu"; ctx.rerender(); }); } }, "Epic anlegen"))));
     if (PMO.jiraImportOpen()) sec.appendChild(PMO.jiraImportPanel(db, ini, cfg, ctx));
-    if (editWs === "neu") sec.appendChild(wsForm(db, ini, { fortschrittsmodus: "aufgaben", status: "im-plan" }, cfg, ctx));
+    if (editWs === "neu") sec.appendChild(wsForm(db, ini, { fortschrittsmodus: "aufgaben", status: "offen", einheit: PMO.eigeneEinheit(db) ? PMO.ich(db).einheit || "" : "", zugesagt: true }, cfg, ctx));
     if (!wss.length) sec.appendChild(h("div.card", PMO.empty("Noch keine Epics.", "Ein Epic ist der Beitrag eines Teams, bündelt Aufgaben und hat einen Zeitraum. Legen Sie den ersten an.")));
     else sec.appendChild(h("div.card.tablecard", h("table.tbl",
-      h("thead", h("tr", ["Epic", "Verantwortlich", "Zeitraum", "Status", "Fortschritt", "Aufgaben", ""].map(function (t) { return h("th", { scope: "col" }, t); }))),
+      h("thead", h("tr", ["Epic", "Einheit", "Zeitraum", "Confidence", "Status", "Fortschritt", "Aufgaben", ""].map(function (t) { return h("th", { scope: "col" }, t); }))),
       h("tbody", wss.map(function (w) {
         var p = PMO.wsProgress(db, w), c = PMO.taskCounts(db, w.id);
         return h("tr",
           h("td", h("a", { href: "#/b/vorhaben/" + ini.id + "/workstreams/" + w.id }, w.titel)),
-          h("td", w.verantwortlich || "–"),
+          h("td", w.einheit || "–", w.zugesagt === false ? h("span.small.muted", " · neuer Scope") : null),
           h("td.nowrap", PMO.formatTermin(w.start) + " – " + PMO.formatTermin(w.ende)),
-          h("td", PMO.statusPill(cfg, w.status)),
+          h("td", confCell(db, w)),
+          h("td", PMO.statusPill(cfg, PMO.epicStatus(db, w))),
           h("td", PMO.progressBar(p.pct, "Fortschritt " + w.titel, p.pct === null ? null : PMO.wsSoll(w)), p.geschaetzt ? h("span.muted.small", "geschätzt") : null),
           h("td", h("a", { href: "#/b/vorhaben/" + ini.id + "/workstreams/" + w.id }, c.total + " gesamt"),
             c.offen ? h("span.small.muted", " · " + c.offen + " offen") : null,
@@ -79,6 +82,31 @@
           h("td.nowrap", h("a.btn.sm.ghost", { href: "#/b/vorhaben/" + ini.id + "/workstreams/" + w.id, "aria-label": "Epic " + w.titel + " öffnen" }, "Öffnen")));
       })))));
     content.appendChild(sec);
+  }
+
+  /* ---------- Confidence ---------- */
+  function confCell(db, w) {
+    var c = PMO.epicConfidence(db, w);
+    if (c.aktuell === null) return h("span.muted.small", "kein Wert");
+    return h("span.conf", h("strong", c.aktuell + " %"), " ", PMO.sparkline(c.werte.map(function (x) { return +x.wert; }), "Confidence " + w.titel), c.aktualisiert ? null : h("span.small.muted", " veraltet"));
+  }
+  function confCard(db, ws, ctx) {
+    var c = PMO.epicConfidence(db, ws), out = [confCell(db, ws)];
+    if (PMO.darf(db, "b", "aendern") && (!PMO.eigeneEinheit(db) || ws.einheit === PMO.ich(db).einheit)) {
+      var datum = h("input", { type: "date", value: PMO.heute(), "aria-label": "Stichtag" });
+      var wert = PMO.select("wert", PMO.CONFIDENCE.map(function (x) { return { value: x, label: x + " %" }; }), c.aktuell === null ? 100 : c.aktuell);
+      var f = h("form.inline-form", { novalidate: true }, h("label.small", "Stichtag ", datum), h("label.small", "Wert ", wert), h("button.btn.sm", { type: "submit" }, "Confidence setzen"));
+      f.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var vorhanden = (db.confidence || []).filter(function (x) { return x.epicId === ws.id && x.stichtag === datum.value; })[0];
+        var rec = Object.assign({}, vorhanden || {}, { epicId: ws.id, stichtag: datum.value, wert: +wert.value });
+        var errs = PMO.validateConfidence(rec);
+        if (errs.wert || errs.stichtag) { PMO.toast(errs.wert || errs.stichtag, "err"); return; }
+        ctx.store.upsert("confidence", rec, ctx.user()).then(function () { PMO.toast("Gespeichert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+      });
+      out.push(f);
+    }
+    return out;
   }
 
   /* ---------- Aufgabe ---------- */
@@ -144,12 +172,13 @@
     var ms = PMO.milestonesOf(db, ini.id).filter(function (m) { return m.workstreamId === ws.id; });
     var editing = editWs === ws.id;
     content.appendChild(h("div.page-head", h("h2", ws.titel),
-      h("div.head-r", PMO.statusPill(cfg, ws.status),
+      h("div.head-r", PMO.statusPill(cfg, PMO.epicStatus(db, ws)),
         editing ? null : h("button.btn.ghost", { type: "button", onclick: function () { guard(ctx, function () { editWs = ws.id; ctx.rerender(); }); } }, "Epic bearbeiten"),
         h("button.btn.sm.danger", { type: "button", onclick: function () { deleteWs(ws, ini, ctx, c.total); } }, "Löschen"))));
     if (editing) content.appendChild(wsForm(db, ini, ws, cfg, ctx));
     else content.appendChild(h("div.cards.cards-s",
-      card("Verantwortlich", h("p.big", ws.verantwortlich || "–")),
+      card("Einheit", [h("p.big", ws.einheit || "–"), ws.zugesagt === false ? h("p.small.muted", "Neuer Scope (nach der Zusage)") : null]),
+      card("Confidence", confCard(db, ws, ctx), "wide"),
       card("Zeitraum", h("p", PMO.formatTermin(ws.start) + " bis " + PMO.formatTermin(ws.ende))),
       card("Fortschritt", [PMO.progressBar(p.pct, "Fortschritt", p.pct === null ? null : PMO.wsSoll(ws)), h("p.small.muted.mt", p.total ? p.done + " von " + p.total + " Aufgaben erledigt" + (p.geschaetzt ? " · Wert manuell geschätzt" : "") : (p.geschaetzt ? "Manuell geschätzt" : "Noch keine Aufgaben"))]),
       card("Aufgaben", h("p", c.offen + " offen" + (c.blockiert ? ", " + c.blockiert + " blockiert" : "") + (c.ueberfaellig ? ", " + c.ueberfaellig + " überfällig" : "")))));
@@ -167,7 +196,7 @@
     content.appendChild(sec);
     if (editTask) setTimeout(function () { var f = content.querySelector(".taskform input"); if (f) f.focus(); }, 30);
   }
-  function card(title, body) { return h("section.card", h("h3", title), body); }
+  function card(title, body, cls) { return h("section.card" + (cls ? "." + cls : ""), h("h3", title), body); }
 
   PMO.viewWorkstreams = function (content, ctx, ini, route) {
     var db = ctx.db, cfg = db.stammwerte, key = ini.id + "/" + (route.sub || "");
