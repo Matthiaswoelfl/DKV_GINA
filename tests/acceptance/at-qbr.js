@@ -142,6 +142,15 @@ const ok = (n, c, i) => { console.log((c ? "OK    " : "FEHLT ") + n + (i ? " –
   ok("K4 KPI anlegen", /Test KPI/.test(await txt()));
   await als("leser.test"); await go("#/b/kpis"); ok("K5 Leser: keine Pflege", !(await p.$('button:has-text("KPI anlegen")'))); await als("");
 
+  /* Feinschliff */
+  await p.setViewportSize({ width: 1920, height: 1080 }); await go("#/b/uebersicht");
+  ok("F1 Übersicht passt auf 1920×1080 ohne Scrollen", (await p.evaluate(() => document.documentElement.scrollHeight)) <= 1081);
+  await p.setViewportSize({ width: 1400, height: 1000 });
+  await go("#/c/bwr/TER-010"); await p.click('a.subtab:has-text("Live")'); await w();
+  ok("F2 Timebox-Uhr vorhanden", !!(await p.$(".uhr")) || /Keine Themen/.test(await txt()));
+  await go("#/b/uebersicht"); await p.keyboard.press("Tab"); await p.keyboard.press("Tab");
+  ok("F3 Tastatur: Fokus landet auf einem bedienbaren Element", await p.evaluate(() => /^(A|BUTTON|SELECT|INPUT)$/.test(document.activeElement.tagName)));
+  await p.keyboard.press("Alt+3"); await w(); ok("F4 Alt+3 wechselt in Modul C", /#\/c\//.test(await p.evaluate(() => location.hash)));
   for (const h of ["#/b/uebersicht", "#/b/vorhaben", "#/b/projektplan", "#/b/kpis", "#/termine", "#/ausgang", "#/admin/rechte", "#/a/pitches", "#/a/bogen", "#/c/uebersicht", "#/c/decisionlog", "#/c/doku"]) { await go(h); }
   ok("Z1 keine Konsolenfehler", errs.length === 0, errs.slice(0, 3).join(" | "));
   ok("Z2 keine Netzwerkzugriffe", net.length === 0, net.slice(0, 2).join(" "));

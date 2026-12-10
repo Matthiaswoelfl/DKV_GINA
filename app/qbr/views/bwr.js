@@ -135,11 +135,27 @@
       } }, "Einladungen vorbereiten")));
   }
 
+  /* Timebox-Uhr je Thema: zählt von der Timebox herunter, warnt bei Ablauf */
+  var timer = null;
+  function stopUhr() { if (timer) { clearInterval(timer); timer = null; } }
+  function uhr(x) {
+    var rest = (+x.minuten || 10) * 60, anzeige = h("strong.uhr", { "aria-live": "off" }, fmt(rest)), hinweis = h("span.small", { role: "status" });
+    function fmt(r) { var m = Math.floor(Math.abs(r) / 60), sek = Math.abs(r) % 60; return (r < 0 ? "−" : "") + ("0" + m).slice(-2) + ":" + ("0" + sek).slice(-2); }
+    var btn = h("button.btn.sm.ghost", { type: "button" }, "Timebox starten");
+    btn.addEventListener("click", function () {
+      if (timer) { stopUhr(); btn.textContent = "Timebox starten"; return; }
+      stopUhr(); btn.textContent = "Timebox anhalten";
+      timer = setInterval(function () { rest--; anzeige.textContent = fmt(rest); if (rest === 0) { hinweis.textContent = " Zeit abgelaufen"; hinweis.className = "small err-c"; } }, 1000);
+    });
+    return h("p", "Timebox: ", anzeige, " ", btn, hinweis);
+  }
   function live(c, db, ctx, t, kann) {
+    stopUhr();
     var l = themenVon(db, t.id).filter(function (x) { return x.status === "auf Agenda" || x.status === "behandelt"; });
     if (!l.length) { c.appendChild(h("div.card", PMO.empty("Keine Themen auf der Agenda."))); return; }
     l.forEach(function (x, i) {
       var box = h("section.card", h("h3", (i + 1) + ". " + vhName(db, x.vorhabenId)), h("p.small", x.anlass + " · " + x.art + " · Timebox " + x.minuten + " Min" + (x.vorstandNoetig ? " · Vorstand entscheidet" : "")), x.aenderung ? h("p.small.muted", x.aenderung) : null);
+      if (!x.ergebnis) box.appendChild(uhr(x));
       if (x.ergebnis) box.appendChild(h("p", tag("behandelt", "ok"), " ", x.art === "Feedback" ? "Feedback: " + (x.ergebnis.feedback || "–") : (x.ergebnis.angenommen ? "Vorschlag angenommen" : "Vorschlag nicht angenommen") + (x.ergebnis.einwand ? " (Einwand, " + x.ergebnis.runden + " Runden)" : ""), x.ergebnis.feedback && x.art !== "Feedback" ? " · " + x.ergebnis.feedback : ""));
       else if (kann) {
         var ein = PMO.select("einwand", [{ value: "nein", label: "Nein, kein Einwand" }, { value: "ja", label: "Ja, Einwand" }], "nein"), fb = PMO.input("fb", "", { placeholder: x.art === "Feedback" ? "Feedback" : "Argumente / Notiz", style: "min-width:20rem" });
@@ -153,7 +169,7 @@
       }
       c.appendChild(box);
     });
-    c.appendChild(h("p.small.muted", "Gespeichert wird nur das Ergebnis, nicht wer wie gestimmt hat. Eine Timebox-Uhr folgt im Feinschliff."));
+    c.appendChild(h("p.small.muted", "Gespeichert wird nur das Ergebnis, nicht wer wie gestimmt hat."));
   }
 
   function ergebnis(c, db, ctx, t, kann) {
@@ -252,5 +268,5 @@
     else if (r.tab === "doku") doku(root, db);
     else uebersicht(root, db, ctx);
   };
-  PMO.resetBwrView = function () { };
+  PMO.resetBwrView = function () { stopUhr(); };
 })();

@@ -69,7 +69,7 @@ Nicht geprüft: Posit Connect selbst, Internet Explorer/ältere Browser, Screenr
 - **Übergreifender Projektplan**: Darstellung „Gantt“ (neu, Standard), „Monatsraster“ (bisherige Zeitachse), „Liste“. Gantt: Initiative → Workstream → Aufgabe aufklappbar, „Alle aufklappen/einklappen“, zusätzliche Filter Verantwortlich und Status des Workstreams.
 - Klick auf Balken oder Marke öffnet Workstream bzw. Meilenstein. Zeiten ändert man im Workstream, Meilensteine im Reiter „Plan“.
 
-**Prüfergebnis:** Python-Tests 18 bestanden. AT-01 bis AT-03 im Demo-Build (38 Prüfungen) und gegen den Server mit strenger CSP (39 Prüfungen) bestanden. AT-03: Workstream-Zeit ändern, beide Pläne zeigen sie ohne zweite Pflege; Filter; Zurücksetzen.
+**Prüfergebnis:** Python-Tests 18 bestanden. AT-01 bis AT-03 im Demo-Build (38 Prüfungen) und gegen den Server mit strenger CSP (43 Prüfungen) bestanden. AT-03: Workstream-Zeit ändern, beide Pläne zeigen sie ohne zweite Pflege; Filter; Zurücksetzen.
 
 **Grenzen:** Balken lassen sich nicht ziehen (Pflege per Formular). Aufgaben haben nur Fälligkeit, keinen Zeitraum. Der Gantt-Plan ist visuell geprüft, nicht mit Screenreader (Balken und Marken tragen Textbeschreibungen). Mobilansicht nicht geprüft.
 
@@ -221,7 +221,7 @@ Annahmen (offen, bitte bestätigen): VoSi = Vorstandssitzung; „Verantwortlichk
 Nicht umgesetzt: FastAPI-Server (`app/server`) kennt VoSi noch nicht; `tests/unit/test_server.py` ist auf Stand v1 und wird übersprungen. Der Build-Plan v2 liegt nur als Anhang der Anfrage vor, nicht im Repository.
 
 ## Build-Plan v3: Klick-Prototyp „Portfolio-Dashboard | APKV | QBR Q1 2027“ (Stand 10.12.2026)
-Eigene Datei `qbr-tool-prototyp.html` (Quellen `app/qbr`, Bau `python3 scripts/build_qbr.py`, Beispieldaten `scripts/make_qbr_sample.py`, Stammwerte `config/stammwerte-qbr.json`). `pmo-dashboard.html` (v2) bleibt unverändert. Plan: `docs/04_Build-Plan_v3.md`. Abnahme: `node tests/acceptance/at-qbr.js` (39 Prüfungen, bestanden; Größe 684 KB, keine Netzwerkzugriffe).
+Eigene Datei `qbr-tool-prototyp.html` (Quellen `app/qbr`, Bau `python3 scripts/build_qbr.py`, Beispieldaten `scripts/make_qbr_sample.py`, Stammwerte `config/stammwerte-qbr.json`). `pmo-dashboard.html` (v2) bleibt unverändert. Plan: `docs/04_Build-Plan_v3.md`. Abnahme: `node tests/acceptance/at-qbr.js` (43 Prüfungen, bestanden; Größe 684 KB, keine Netzwerkzugriffe).
 
 Umgesetzt:
 - B0/B1: drei Module A Bewertung, B Tracking, C BWR im Kopf umschaltbar; Rechte je Rolle und Person und Modul (aus/lesen/ändern/steuern), Admin-Seiten Rechte, Personen, Einstellungen (inkl. Demo-Datum); Prozessleiste; „Ansicht als“; letzter Admin nicht löschbar.
@@ -234,4 +234,6 @@ Umgesetzt:
 
 Abweichungen vom Plan: interne Schlüssel bleiben `initiativen` (Vorhaben) und `workstreams` (Epics); Budget ist für alle mit Lesen auf B sichtbar; Start im Modul B.
 
-Noch offen: B5 Kategorienwechsel in der Rangfolge; B6 Timebox-Uhr; B8 Projektplan-Anpassungen; B9 Feinschliff (u. a. Übersicht passt nicht auf 1080 px Höhe, Termin-Texte doppeln den Typ). Der FastAPI-Server kennt v3 nicht.
+Noch offen: B5 Kategorienwechsel in der Rangfolge; B9: Excel-Import der Jahrespriorisierung, Kategorienwechsel in der Rangfolge. Der FastAPI-Server kennt v3 nicht.
+
+Feinschliff (B8/B9): Übersicht passt bei 1920×1080 auf einen Bildschirm und druckt auf eine A4-Querseite; Timebox-Uhr je BWR-Thema (Countdown, Warnung bei Ablauf); Termin-Texte bereinigt; Tastatur (Alt+1/2/3, Fokus) und Druck der übrigen Seiten geprüft (je 1–3 Seiten).

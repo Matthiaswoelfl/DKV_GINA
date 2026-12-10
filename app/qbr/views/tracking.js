@@ -101,7 +101,7 @@
     }
     var kpis = (db.kpis || []).filter(function (x) { return x.ebene === "Portfolio" && x.aufUebersicht; }).slice(0, 4);
     var heute = PMO.heute(), bis = PMO.dayKey(new Date(PMO.today().getTime() + 56 * 864e5));
-    var termine = PMO.termineSortiert(db).filter(function (t) { var d = (t.ende || t.start).slice(0, 10); return d >= heute && t.start.slice(0, 10) <= bis; }).slice(0, 8);
+    var termine = PMO.termineSortiert(db).filter(function (t) { var d = (t.ende || t.start).slice(0, 10); return d >= heute && t.start.slice(0, 10) <= bis; }).slice(0, 6);
     var sorter = h("button.btn.sm.ghost", { type: "button", onclick: function () { sortModus = sortModus === "rang" ? "status" : "rang"; ctx.rerender(); } }, "Sortierung: " + (sortModus === "rang" ? "Rangfolge" : "Status") + " (umschalten)");
 
     root.appendChild(h("section.uebersicht",
