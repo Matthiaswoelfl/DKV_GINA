@@ -15,6 +15,9 @@ Stand 07.12.2026: Grundgerüst nach `docs/00_Zielbild-und-Bauplan_v03.md` plus I
 | Initiative (Klick) | Reiter **Überblick** (Stammdaten, Fortschritt, Workstreams, nächste Meilensteine), **Plan** (Meilensteine anlegen, ändern, löschen, für das Management markieren), **Workstreams** (Liste, Detail mit Aufgaben und Jira-Verweis), **Risiken**, **KPIs**, **Budget**, **Verlauf** (Statusberichte, Entscheidungen, Abhängigkeiten, Pflegehinweise) |
 | Projektplan | Gantt (Initiative → Workstream → Aufgabe, aufklappbar), Monatsraster oder Liste, Filter u. a. „Nur Management“, Verantwortlich. Nur lesend. |
 
+## Klick-Prototyp v3 (qbr-tool-prototyp.html)
+Eigene Datei „Portfolio-Dashboard | APKV | QBR Q1 2027“ mit den Modulen Bewertung, Tracking und BWR. Bau: `python3 scripts/build_qbr.py`; Abnahme: `node tests/acceptance/at-qbr.js`. Stand und offene Punkte: `docs/01_Baustand.md`.
+
 ## Die eine HTML-Datei (ohne Installation)
 `pmo-dashboard.html` im Projektordner per Doppelklick öffnen: läuft offline, ohne Server, ohne Internet (Edge, Chrome). Änderungen werden im Browser gespeichert (`localStorage`, Schlüssel `pmo-dashboard-az-v3`). In der Fußzeile: **Exportieren** (`pmo-daten-JJJJ-MM-TT.json`), **Importieren** (wird vollständig geprüft, ungültige Dateien werden mit den ersten fünf Fehlern abgewiesen, nichts wird teilweise übernommen), **Zurücksetzen** (Beispieldaten) und das Feld **Bearbeiter:in** für das Änderungsprotokoll. Alle Daten sind fiktiv.
 

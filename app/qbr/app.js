@@ -37,7 +37,8 @@
   function startHash(db) {
     var m = PMO.module(db);
     if (!m.length) return PMO.darf(db, "termine", "lesen") ? "#/termine" : "#/";
-    return "#/" + m[0] + (m[0] === "b" ? "/uebersicht" : m[0] === "a" ? "/sitzung" : "/uebersicht");
+    var f = m.indexOf("b") >= 0 ? "b" : m[0];   // Start bevorzugt im Tracking
+    return "#/" + f + (f === "a" ? "/sitzung" : "/uebersicht");
   }
   function erlaubt(r, db) {
     if (r.modul) return PMO.darf(db, r.modul, "lesen");

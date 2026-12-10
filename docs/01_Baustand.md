@@ -219,3 +219,18 @@ Umgesetzt in der HTML-Fassung (`pmo-dashboard.html`), Abnahme `tests/acceptance/
 
 Annahmen (offen, bitte bestätigen): VoSi = Vorstandssitzung; „Verantwortlichkeit“ = Projektmanager, Spoke als Zusatzzeile; die Meilensteine ohne VoSi bleiben im Projektplan über „Nur Management“ sichtbar.
 Nicht umgesetzt: FastAPI-Server (`app/server`) kennt VoSi noch nicht; `tests/unit/test_server.py` ist auf Stand v1 und wird übersprungen. Der Build-Plan v2 liegt nur als Anhang der Anfrage vor, nicht im Repository.
+
+## Build-Plan v3: Klick-Prototyp „Portfolio-Dashboard | APKV | QBR Q1 2027“ (Stand 10.12.2026)
+Eigene Datei `qbr-tool-prototyp.html` (Quellen `app/qbr`, Bau `python3 scripts/build_qbr.py`, Beispieldaten `scripts/make_qbr_sample.py`, Stammwerte `config/stammwerte-qbr.json`). `pmo-dashboard.html` (v2) bleibt unverändert. Plan: `docs/04_Build-Plan_v3.md`. Abnahme: `node tests/acceptance/at-qbr.js` (21 Prüfungen, bestanden; Größe 684 KB, keine Netzwerkzugriffe).
+
+Umgesetzt:
+- B0/B1: drei Module A Bewertung, B Tracking, C BWR im Kopf umschaltbar; Rechte je Rolle und Person und Modul (aus/lesen/ändern/steuern), Admin-Seiten Rechte, Personen, Einstellungen (inkl. Demo-Datum); Prozessleiste; „Ansicht als“; letzter Admin nicht löschbar.
+- B2: Übersicht nach Skizze, Rahmen-Initiativen, Vorhaben (Pitch-Tab, Bewertung, Fortschritt zugesagter Epics, Statuskarte mit Überschreiben), Epics mit Einheit, Zusage/neuer Scope und Confidence (100/80/50/20/0); Status aus Confidence abgeleitet (Plan 14.1).
+- B3 (teilweise): Termine mit drei Feldern (besprochen / diskutieren / steht).
+- B5: Modul A in einem Fenster: Sitzung, Abstimmung (verdeckt, Pause, neue Runde ab Schwelle, Demo-Termin-Vorschlag), Pitches, Rangfolge mit begründetem Verschieben, Sanity-Check, Freigabe mit Ausgang-Entwürfen, Bewertungsbogen. Stimmen werden nicht protokolliert und nach dem Vorhaben gelöscht.
+- B6: Modul C: Übersicht, BWR je Termin (Vorbereitung, Themen mit automatischen Anlässen, Agenda, Live-Ergebnis, Ergebnis), Thema einreichen, Decision Log mit Watch-List, Dokumentation.
+- Ausgang: Grundfunktion (Freigeben/Verwerfen, simuliert).
+
+Abweichungen vom Plan: interne Schlüssel bleiben `initiativen` (Vorhaben) und `workstreams` (Epics); Budget ist für alle mit Lesen auf B sichtbar; Start im Modul B.
+
+Noch offen: B3 Dokument-Upload und Präsentationsmodus; B4 Portfolio-KPIs pflegen, Budget-APKV-Import; B5 Leinwand und persönliche Abstimmungslinks in eigenen Tabs (BroadcastChannel), Kategorienwechsel in der Rangfolge; B6 Timebox-Uhr; B7 KI-Simulation im Ausgang, Jira-Symbole; B8 Projektplan-Anpassungen; B9 Feinschliff (u. a. Übersicht passt nicht auf 1080 px Höhe, Termin-Texte doppeln den Typ). Der FastAPI-Server kennt v3 nicht.
