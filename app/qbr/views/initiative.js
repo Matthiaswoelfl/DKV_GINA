@@ -129,7 +129,7 @@
     var form = h("form.card.form", { novalidate: true, "aria-label": isNew ? "Vorhaben anlegen" : "Stammdaten bearbeiten" });
     var aktiv = h("input", { type: "checkbox", "data-key": "aktiv", checked: ini.aktiv !== false });
     form.appendChild(h("div.grid",
-      F("f-titel", "Titel", I("titel", ini.titel, { maxlength: 200 }), { required: true, wide: true }),
+      F("f-titel", "Titel " + PMO.JIRA, I("titel", ini.titel, { maxlength: 200 }), { required: true, wide: true }),
       F("f-fertig", "Fertigstellung", I("fertigstellung", ini.fertigstellung, { type: "month" }), { hint: "Monat; leer lassen, wenn offen." }),
       F("f-besch", "Beschreibung", PMO.textarea("beschreibung", ini.beschreibung, 3), { wide: true }),
       F("f-ziel", "Ziel", PMO.textarea("ziel", ini.ziel, 2), { wide: true }),
@@ -150,6 +150,8 @@
       PMO.showErrors(form, errs);
       if (PMO.hasErrors(errs)) { PMO.toast("Bitte die markierten Felder prüfen.", "err"); return; }
       ctx.store.upsert("initiativen", rec, ctx.user()).then(function (saved) {
+        return isNew ? saved : PMO.jiraSchreiben(ctx, ini.id, "Titel", ini.titel, rec.titel).then(function () { return saved; });
+      }).then(function (saved) {
         ctx.dirty = false; editIni = false; PMO.toast("Gespeichert", "ok");
         if (isNew) location.hash = "#/b/vorhaben/" + saved.id; else ctx.rerender();
       }).catch(function (e) { fail(e, ctx); });

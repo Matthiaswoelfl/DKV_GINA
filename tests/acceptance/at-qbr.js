@@ -85,6 +85,16 @@ const ok = (n, c, i) => { console.log((c ? "OK    " : "FEHLT ") + n + (i ? " –
   await p.click('a.subtab:has-text("Ergebnis")'); await w(); await p.click('button:has-text("Decision-Log-Entwurf")'); await w(900);
   ok("C3 Decision-Log-Eintrag entsteht", (await p.evaluate(() => PMO.ctx.db.decisionlog.length)) >= 1);
 
+  /* Ausgang und Jira (simuliert) */
+  const j0 = await p.evaluate(() => PMO.ctx.db.ausgang.filter(a => a.art === "Jira schreiben").length);
+  await go("#/b/vorhaben/VH-002/workstreams"); await p.click("table a >> nth=0"); await w();
+  await p.selectOption("form.inline-form select", "50"); await p.click("form.inline-form button"); await w(900);
+  ok("J1 Confidence-Änderung erzeugt „Jira schreiben“", (await p.evaluate(() => PMO.ctx.db.ausgang.filter(a => a.art === "Jira schreiben").length)) === j0 + 1);
+  await go("#/ausgang"); await p.click('button:has-text("Freigeben") >> nth=0'); await w(800);
+  ok("J2 Freigabe setzt Status und Protokoll", (await p.evaluate(() => PMO.ctx.db.ausgang.filter(a => a.status === "freigegeben").length)) >= 1 && (await p.evaluate(() => PMO.ctx.db.protokoll.some(x => /Ausgang|Freigabe/.test(x.objekt) && x.neu === "freigegeben"))));
+  await p.click('button:has-text("Aus Jira aktualisieren")'); await w(300);
+  ok("J3 „Aus Jira aktualisieren“ zeigt Anbindung folgt", /Anbindung folgt/.test(await p.innerText("#toast")));
+
   /* Portfolio-KPIs und Budget */
   await go("#/b/kpis");
   await p.setInputFiles("input[type=file]", { name: "b.csv", mimeType: "text/csv", buffer: Buffer.from("Monat;Plan;Ist\n2027-04;100000;95.000\nxx;1;2\n") }); await w();

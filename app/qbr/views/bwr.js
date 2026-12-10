@@ -168,6 +168,10 @@
             .then(function () { return jira ? ctx.store.upsert("ausgang", { art: "Jira schreiben", betreff: "Entscheidung zu " + x.vorhabenId, empfaenger: "Jira (simuliert)", inhalt: x.anlass, bezug: x.vorhabenId, erzeugtDurch: "KI-Entwurf simuliert", status: "Entwurf", freigegebenAm: "", freigegebenVon: "" }, ctx.user()) : null; });
         }).then(function () { PMO.toast(neu.length + " Einträge als Entwurf übernommen (simuliert)", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
       } }, "Decision-Log-Entwurf (KI-Entwurf, simuliert)"),
+      h("button.btn.ghost", { type: "button", onclick: function () {
+        var th = themenVon(db, t.id).filter(function (x) { return x.status !== "aussortiert"; });
+        save(ctx, "ausgang", { art: "Confluence-Seite", betreff: "BWR " + PMO.formatTermin(tag10(t)) + ": Dokumentation", empfaenger: "Confluence (simuliert)", inhalt: "Agenda\n" + th.map(function (x, i) { return (i + 1) + ". " + vhName(db, x.vorhabenId) + " (" + x.anlass + ")"; }).join("\n") + "\n\nDecision Log\n" + dl.map(function (d) { return "- " + d.entscheidung; }).join("\n"), bezug: t.id, erzeugtDurch: "Regel", status: "Entwurf", freigegebenAm: "", freigegebenVon: "" }, "Confluence-Seite im Ausgang abgelegt (simuliert)");
+      } }, "Confluence-Seite vorbereiten"),
       h("button.btn.ghost", { type: "button", onclick: function () { save(ctx, "termine", Object.assign({}, t, { durchgefuehrt: !t.durchgefuehrt }), t.durchgefuehrt ? "Wieder geöffnet" : "BWR als durchgeführt markiert"); } }, t.durchgefuehrt ? "Wieder öffnen" : "Als durchgeführt setzen")));
     c.appendChild(h("p.small.muted", "Dokumente (Transkript, Protokoll) kommen mit dem Upload an den Terminen."));
   }

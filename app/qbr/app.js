@@ -166,6 +166,7 @@
     PMO.resetBewertungView && PMO.resetBewertungView();
     PMO.resetBwrView && PMO.resetBwrView();
     PMO.resetKpiView && PMO.resetKpiView();
+    PMO.resetAusgangView && PMO.resetAusgangView();
     render(true);
   });
   window.addEventListener("beforeunload", function (e) { if (ctx.dirty) { e.preventDefault(); e.returnValue = ""; } });

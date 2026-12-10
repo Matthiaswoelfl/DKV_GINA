@@ -2567,7 +2567,7 @@ td.ueb{background:#FFF4E0}
     var form = h("form.card.form", { novalidate: true, "aria-label": isNew ? "Vorhaben anlegen" : "Stammdaten bearbeiten" });
     var aktiv = h("input", { type: "checkbox", "data-key": "aktiv", checked: ini.aktiv !== false });
     form.appendChild(h("div.grid",
-      F("f-titel", "Titel", I("titel", ini.titel, { maxlength: 200 }), { required: true, wide: true }),
+      F("f-titel", "Titel " + PMO.JIRA, I("titel", ini.titel, { maxlength: 200 }), { required: true, wide: true }),
       F("f-fertig", "Fertigstellung", I("fertigstellung", ini.fertigstellung, { type: "month" }), { hint: "Monat; leer lassen, wenn offen." }),
       F("f-besch", "Beschreibung", PMO.textarea("beschreibung", ini.beschreibung, 3), { wide: true }),
       F("f-ziel", "Ziel", PMO.textarea("ziel", ini.ziel, 2), { wide: true }),
@@ -2588,6 +2588,8 @@ td.ueb{background:#FFF4E0}
       PMO.showErrors(form, errs);
       if (PMO.hasErrors(errs)) { PMO.toast("Bitte die markierten Felder prüfen.", "err"); return; }
       ctx.store.upsert("initiativen", rec, ctx.user()).then(function (saved) {
+        return isNew ? saved : PMO.jiraSchreiben(ctx, ini.id, "Titel", ini.titel, rec.titel).then(function () { return saved; });
+      }).then(function (saved) {
         ctx.dirty = false; editIni = false; PMO.toast("Gespeichert", "ok");
         if (isNew) location.hash = "#/b/vorhaben/" + saved.id; else ctx.rerender();
       }).catch(function (e) { fail(e, ctx); });
@@ -2766,10 +2768,10 @@ td.ueb{background:#FFF4E0}
     var isNew = !ws.id;
     var form = h("form.card.form", { novalidate: true, "aria-label": isNew ? "Epic anlegen" : "Epic ändern" });
     form.appendChild(h("div.grid",
-      F("w-titel", "Titel", I("titel", ws.titel, { maxlength: 200 }), { required: true, wide: true }),
+      F("w-titel", "Titel " + PMO.JIRA, I("titel", ws.titel, { maxlength: 200 }), { required: true, wide: true }),
       F("w-wer", "Verantwortlich", I("verantwortlich", ws.verantwortlich)),
       F("w-einheit", "Einheit", I("einheit", ws.einheit, { maxlength: 80 }), { required: true, hint: "z. B. Tribe 1, Betrieb, Fachbereich." }),
-      F("w-status", "Arbeitsstand", PMO.select("status", PMO.EPIC_STATUS.map(function (s) { return { value: s[0], label: s[1] }; }), ws.status || "offen"), { required: true }),
+      F("w-status", "Arbeitsstand " + PMO.JIRA, PMO.select("status", PMO.EPIC_STATUS.map(function (s) { return { value: s[0], label: s[1] }; }), ws.status || "offen"), { required: true }),
       F("w-zus", "Zugesagt", h("label.check", h("input", { type: "checkbox", "data-key": "zugesagt", checked: ws.zugesagt !== false }), " Teil der Zusage (sonst neuer Scope)")),
       F("w-start", "Start", I("start", ws.start, { type: "date" }), { required: true }),
       F("w-ende", "Ende", I("ende", ws.ende, { type: "date" }), { required: true }),
@@ -2788,6 +2790,9 @@ td.ueb{background:#FFF4E0}
       PMO.showErrors(form, errs);
       if (PMO.hasErrors(errs)) { PMO.toast("Bitte die markierten Felder prüfen.", "err"); return; }
       ctx.store.upsert("workstreams", rec, ctx.user()).then(function (saved) {
+        if (ws.id) return PMO.jiraSchreiben(ctx, ws.id, "Titel", ws.titel, rec.titel).then(function () { return PMO.jiraSchreiben(ctx, ws.id, "Status", ws.status, rec.status); }).then(function () { return saved; });
+        return saved;
+      }).then(function (saved) {
         ctx.dirty = false; editWs = null; PMO.toast("Gespeichert", "ok");
         if (isNew) location.hash = "#/b/vorhaben/" + ini.id + "/workstreams/" + saved.id; else ctx.rerender();
       }).catch(function (e) { fail(e, ctx); });
@@ -2855,7 +2860,7 @@ td.ueb{background:#FFF4E0}
         var rec = Object.assign({}, vorhanden || {}, { epicId: ws.id, stichtag: datum.value, wert: +wert.value });
         var errs = PMO.validateConfidence(rec);
         if (errs.wert || errs.stichtag) { PMO.toast(errs.wert || errs.stichtag, "err"); return; }
-        ctx.store.upsert("confidence", rec, ctx.user()).then(function () { PMO.toast("Gespeichert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+        ctx.store.upsert("confidence", rec, ctx.user()).then(function () { return PMO.jiraSchreiben(ctx, ws.id, "Confidence", c.aktuell === null ? "–" : c.aktuell + " %", rec.wert + " %"); }).then(function () { PMO.toast("Gespeichert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
       });
       out.push(f);
     }
@@ -2931,7 +2936,7 @@ td.ueb{background:#FFF4E0}
     if (editing) content.appendChild(wsForm(db, ini, ws, cfg, ctx));
     else content.appendChild(h("div.cards.cards-s",
       card("Einheit", [h("p.big", ws.einheit || "–"), ws.zugesagt === false ? h("p.small.muted", "Neuer Scope (nach der Zusage)") : null]),
-      card("Confidence", confCard(db, ws, ctx), "wide"),
+      card("Confidence " + PMO.JIRA, confCard(db, ws, ctx), "wide"),
       card("Zeitraum", h("p", PMO.formatTermin(ws.start) + " bis " + PMO.formatTermin(ws.ende))),
       card("Fortschritt", [PMO.progressBar(p.pct, "Fortschritt", p.pct === null ? null : PMO.wsSoll(ws)), h("p.small.muted.mt", p.total ? p.done + " von " + p.total + " Aufgaben erledigt" + (p.geschaetzt ? " · Wert manuell geschätzt" : "") : (p.geschaetzt ? "Manuell geschätzt" : "Noch keine Aufgaben"))]),
       card("Aufgaben", h("p", c.offen + " offen" + (c.blockiert ? ", " + c.blockiert + " blockiert" : "") + (c.ueberfaellig ? ", " + c.ueberfaellig + " überfällig" : "")))));
@@ -4545,6 +4550,10 @@ td.ueb{background:#FFF4E0}
             .then(function () { return jira ? ctx.store.upsert("ausgang", { art: "Jira schreiben", betreff: "Entscheidung zu " + x.vorhabenId, empfaenger: "Jira (simuliert)", inhalt: x.anlass, bezug: x.vorhabenId, erzeugtDurch: "KI-Entwurf simuliert", status: "Entwurf", freigegebenAm: "", freigegebenVon: "" }, ctx.user()) : null; });
         }).then(function () { PMO.toast(neu.length + " Einträge als Entwurf übernommen (simuliert)", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
       } }, "Decision-Log-Entwurf (KI-Entwurf, simuliert)"),
+      h("button.btn.ghost", { type: "button", onclick: function () {
+        var th = themenVon(db, t.id).filter(function (x) { return x.status !== "aussortiert"; });
+        save(ctx, "ausgang", { art: "Confluence-Seite", betreff: "BWR " + PMO.formatTermin(tag10(t)) + ": Dokumentation", empfaenger: "Confluence (simuliert)", inhalt: "Agenda\n" + th.map(function (x, i) { return (i + 1) + ". " + vhName(db, x.vorhabenId) + " (" + x.anlass + ")"; }).join("\n") + "\n\nDecision Log\n" + dl.map(function (d) { return "- " + d.entscheidung; }).join("\n"), bezug: t.id, erzeugtDurch: "Regel", status: "Entwurf", freigegebenAm: "", freigegebenVon: "" }, "Confluence-Seite im Ausgang abgelegt (simuliert)");
+      } }, "Confluence-Seite vorbereiten"),
       h("button.btn.ghost", { type: "button", onclick: function () { save(ctx, "termine", Object.assign({}, t, { durchgefuehrt: !t.durchgefuehrt }), t.durchgefuehrt ? "Wieder geöffnet" : "BWR als durchgeführt markiert"); } }, t.durchgefuehrt ? "Wieder öffnen" : "Als durchgeführt setzen")));
     c.appendChild(h("p.small.muted", "Dokumente (Transkript, Protokoll) kommen mit dem Upload an den Terminen."));
   }
@@ -4669,24 +4678,50 @@ td.ueb{background:#FFF4E0}
   };
 
   /* ---------- Freigabe-Ausgang (E-6) ---------- */
+  /* Jira-Anbindung (simuliert): Änderung an einem (J)-Feld erzeugt einen Ausgangseintrag „Jira schreiben“ */
+  PMO.JIRA = "ⓙ";
+  PMO.jiraSchreiben = function (ctx, bezug, feld, alt, neu) {
+    if (String(alt) === String(neu)) return Promise.resolve(null);
+    return ctx.store.upsert("ausgang", { art: "Jira schreiben", betreff: "Jira: " + feld + " von " + bezug, empfaenger: "Jira (simuliert)", inhalt: feld + ": " + alt + " → " + neu, bezug: bezug, erzeugtDurch: "Regel", status: "Entwurf", freigegebenAm: "", freigegebenVon: "" }, ctx.user());
+  };
+
+  var filter = "Entwurf", artFilter = "";
+  PMO.resetAusgangView = function () { filter = "Entwurf"; artFilter = ""; };
+  function vorschau(x) {
+    var m = /^(.+?): (.*) → (.*)$/.exec(x.inhalt || "");
+    if (x.art === "Jira schreiben" && m) return h("table.tbl", h("thead", h("tr", ["Feld", "alt", "neu"].map(function (t) { return h("th", { scope: "col" }, t); }))), h("tbody", h("tr", h("td", m[1]), h("td", m[2]), h("td", h("strong", m[3])))));
+    if (x.art === "Jira schreiben") return h("table.tbl", h("thead", h("tr", h("th", { scope: "col" }, "Änderung in Jira"))), h("tbody", h("tr", h("td", x.inhalt))));
+    if (x.art === "Outlook-Termin") return h("div.vorschau", h("p.small", h("strong", "Einladung: "), x.betreff), h("p.small", "Teilnehmer: " + x.empfaenger), h("p", x.inhalt));
+    if (x.art === "Confluence-Seite") return h("div.vorschau", h("h4", x.betreff), h("pre", x.inhalt));
+    return h("div.vorschau", h("p.small", h("strong", "An: "), x.empfaenger), h("p.small", h("strong", "Betreff: "), x.betreff), h("pre", x.inhalt));
+  }
   PMO.viewAusgang = function (root, ctx) {
-    var db = ctx.db, kann = PMO.darf(db, "ausgang", "steuern"), liste = db.ausgang || [];
-    root.appendChild(h("div.page-head", h("h1", "Freigabe-Ausgang"),
-      kann && liste.some(function (x) { return x.status === "Entwurf"; }) ? h("button.btn", { type: "button", onclick: function () { alle("freigegeben"); } }, "Alle Entwürfe freigeben") : null));
-    root.appendChild(h("p.muted.small", "Nichts verlässt diese Datei. Mails, Termine und Jira-Änderungen liegen hier als Entwurf; die Freigabe ist simuliert und wird protokolliert."));
+    var db = ctx.db, kann = PMO.darf(db, "ausgang", "steuern"), alle = db.ausgang || [];
+    var liste = alle.filter(function (x) { return (!filter || x.status === filter) && (!artFilter || x.art === artFilter); });
+    var offen = alle.filter(function (x) { return x.status === "Entwurf"; });
     function setze(x, status) {
       return ctx.store.upsert("ausgang", Object.assign({}, x, { status: status, freigegebenAm: status === "freigegeben" ? PMO.heute() : "", freigegebenVon: status === "freigegeben" ? ctx.user() : "" }), ctx.user());
     }
-    function alle(status) {
-      liste.filter(function (x) { return x.status === "Entwurf"; }).reduce(function (p, x) { return p.then(function () { return setze(x, status); }); }, Promise.resolve())
-        .then(function () { PMO.toast("Freigegeben (simuliert, nicht versendet)", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+    function sammel(l, status) {
+      l.reduce(function (p, x) { return p.then(function () { return setze(x, status); }); }, Promise.resolve())
+        .then(function () { PMO.toast(status === "freigegeben" ? "Freigegeben (simuliert, nicht versendet)" : "Verworfen", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
     }
-    if (!liste.length) { root.appendChild(h("div.card", PMO.empty("Der Ausgang ist leer."))); return; }
+    root.appendChild(h("div.page-head", h("h1", "Freigabe-Ausgang"), h("div.head-r",
+      h("button.btn.ghost", { type: "button", onclick: function () { PMO.toast("Anbindung folgt: Aus Jira aktualisieren ist im Prototyp nicht verbunden.", "ok"); } }, "Aus Jira aktualisieren"),
+      kann && liste.some(function (x) { return x.status === "Entwurf"; }) ? h("button.btn", { type: "button", onclick: function () { sammel(liste.filter(function (x) { return x.status === "Entwurf"; }), "freigegeben"); } }, "Angezeigte Entwürfe freigeben") : null)));
+    root.appendChild(h("p.muted.small", "Nichts verlässt diese Datei. Mails, Termine, Jira-Änderungen und Confluence-Seiten liegen hier als Entwurf; die Freigabe ist simuliert und wird protokolliert."));
+    var st = PMO.select("st", [{ value: "Entwurf", label: "Entwürfe (" + offen.length + ")" }, { value: "freigegeben", label: "Freigegeben" }, { value: "verworfen", label: "Verworfen" }, { value: "", label: "Alle" }], filter);
+    var ar = PMO.select("ar", [{ value: "", label: "Alle Arten" }].concat(["Outlook-Mail", "Outlook-Termin", "Jira schreiben", "Confluence-Seite"].map(function (a) { return { value: a, label: a }; })), artFilter);
+    st.addEventListener("change", function () { filter = st.value; ctx.rerender(); });
+    ar.addEventListener("change", function () { artFilter = ar.value; ctx.rerender(); });
+    root.appendChild(h("p", h("label.small", "Status ", st), " ", h("label.small", "Art ", ar)));
+    if (!liste.length) { root.appendChild(h("div.card", PMO.empty("Nichts in dieser Auswahl."))); return; }
     root.appendChild(h("div.cards", liste.map(function (x) {
-      return h("section.card", { id: x.id }, h("h3", x.betreff), h("p.small.muted", x.art + " an " + x.empfaenger + " · " + x.erzeugtDurch + " · Bezug " + x.bezug),
-        h("pre.vorschau", x.inhalt), h("p.small", h("strong", x.status === "freigegeben" ? "freigegeben (simuliert, nicht versendet)" : x.status), x.freigegebenVon ? " von " + x.freigegebenVon + " am " + PMO.formatTermin(x.freigegebenAm) : ""),
-        kann && x.status === "Entwurf" ? h("div.actions", h("button.btn.sm", { type: "button", onclick: function () { setze(x, "freigegeben").then(function () { PMO.toast("Freigegeben (simuliert)", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); }); } }, "Freigeben"),
-          h("button.btn.sm.ghost", { type: "button", onclick: function () { setze(x, "verworfen").then(function () { ctx.rerender(); }).catch(function (e) { fail(e, ctx); }); } }, "Verwerfen")) : null);
+      var ki = /KI/.test(x.erzeugtDurch || "");
+      return h("section.card", { id: x.id }, h("h3", x.betreff), h("p.small.muted", x.art + " · Bezug " + x.bezug + " · ", ki ? h("span.tag", "KI-Entwurf (simuliert)") : x.erzeugtDurch),
+        vorschau(x), h("p.small", h("strong", x.status === "freigegeben" ? "freigegeben (simuliert, nicht versendet)" : x.status), x.freigegebenVon ? " von " + x.freigegebenVon + " am " + PMO.formatTermin(x.freigegebenAm) : ""),
+        kann && x.status === "Entwurf" ? h("div.actions", h("button.btn.sm", { type: "button", onclick: function () { sammel([x], "freigegeben"); } }, "Freigeben"),
+          h("button.btn.sm.ghost", { type: "button", onclick: function () { sammel([x], "verworfen"); } }, "Verwerfen")) : null);
     })));
   };
 })();
@@ -5017,6 +5052,7 @@ td.ueb{background:#FFF4E0}
     PMO.resetBewertungView && PMO.resetBewertungView();
     PMO.resetBwrView && PMO.resetBwrView();
     PMO.resetKpiView && PMO.resetKpiView();
+    PMO.resetAusgangView && PMO.resetAusgangView();
     render(true);
   });
   window.addEventListener("beforeunload", function (e) { if (ctx.dirty) { e.preventDefault(); e.returnValue = ""; } });

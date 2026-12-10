@@ -13,10 +13,10 @@
     var isNew = !ws.id;
     var form = h("form.card.form", { novalidate: true, "aria-label": isNew ? "Epic anlegen" : "Epic ändern" });
     form.appendChild(h("div.grid",
-      F("w-titel", "Titel", I("titel", ws.titel, { maxlength: 200 }), { required: true, wide: true }),
+      F("w-titel", "Titel " + PMO.JIRA, I("titel", ws.titel, { maxlength: 200 }), { required: true, wide: true }),
       F("w-wer", "Verantwortlich", I("verantwortlich", ws.verantwortlich)),
       F("w-einheit", "Einheit", I("einheit", ws.einheit, { maxlength: 80 }), { required: true, hint: "z. B. Tribe 1, Betrieb, Fachbereich." }),
-      F("w-status", "Arbeitsstand", PMO.select("status", PMO.EPIC_STATUS.map(function (s) { return { value: s[0], label: s[1] }; }), ws.status || "offen"), { required: true }),
+      F("w-status", "Arbeitsstand " + PMO.JIRA, PMO.select("status", PMO.EPIC_STATUS.map(function (s) { return { value: s[0], label: s[1] }; }), ws.status || "offen"), { required: true }),
       F("w-zus", "Zugesagt", h("label.check", h("input", { type: "checkbox", "data-key": "zugesagt", checked: ws.zugesagt !== false }), " Teil der Zusage (sonst neuer Scope)")),
       F("w-start", "Start", I("start", ws.start, { type: "date" }), { required: true }),
       F("w-ende", "Ende", I("ende", ws.ende, { type: "date" }), { required: true }),
@@ -35,6 +35,9 @@
       PMO.showErrors(form, errs);
       if (PMO.hasErrors(errs)) { PMO.toast("Bitte die markierten Felder prüfen.", "err"); return; }
       ctx.store.upsert("workstreams", rec, ctx.user()).then(function (saved) {
+        if (ws.id) return PMO.jiraSchreiben(ctx, ws.id, "Titel", ws.titel, rec.titel).then(function () { return PMO.jiraSchreiben(ctx, ws.id, "Status", ws.status, rec.status); }).then(function () { return saved; });
+        return saved;
+      }).then(function (saved) {
         ctx.dirty = false; editWs = null; PMO.toast("Gespeichert", "ok");
         if (isNew) location.hash = "#/b/vorhaben/" + ini.id + "/workstreams/" + saved.id; else ctx.rerender();
       }).catch(function (e) { fail(e, ctx); });
@@ -102,7 +105,7 @@
         var rec = Object.assign({}, vorhanden || {}, { epicId: ws.id, stichtag: datum.value, wert: +wert.value });
         var errs = PMO.validateConfidence(rec);
         if (errs.wert || errs.stichtag) { PMO.toast(errs.wert || errs.stichtag, "err"); return; }
-        ctx.store.upsert("confidence", rec, ctx.user()).then(function () { PMO.toast("Gespeichert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+        ctx.store.upsert("confidence", rec, ctx.user()).then(function () { return PMO.jiraSchreiben(ctx, ws.id, "Confidence", c.aktuell === null ? "–" : c.aktuell + " %", rec.wert + " %"); }).then(function () { PMO.toast("Gespeichert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
       });
       out.push(f);
     }
@@ -178,7 +181,7 @@
     if (editing) content.appendChild(wsForm(db, ini, ws, cfg, ctx));
     else content.appendChild(h("div.cards.cards-s",
       card("Einheit", [h("p.big", ws.einheit || "–"), ws.zugesagt === false ? h("p.small.muted", "Neuer Scope (nach der Zusage)") : null]),
-      card("Confidence", confCard(db, ws, ctx), "wide"),
+      card("Confidence " + PMO.JIRA, confCard(db, ws, ctx), "wide"),
       card("Zeitraum", h("p", PMO.formatTermin(ws.start) + " bis " + PMO.formatTermin(ws.ende))),
       card("Fortschritt", [PMO.progressBar(p.pct, "Fortschritt", p.pct === null ? null : PMO.wsSoll(ws)), h("p.small.muted.mt", p.total ? p.done + " von " + p.total + " Aufgaben erledigt" + (p.geschaetzt ? " · Wert manuell geschätzt" : "") : (p.geschaetzt ? "Manuell geschätzt" : "Noch keine Aufgaben"))]),
       card("Aufgaben", h("p", c.offen + " offen" + (c.blockiert ? ", " + c.blockiert + " blockiert" : "") + (c.ueberfaellig ? ", " + c.ueberfaellig + " überfällig" : "")))));
