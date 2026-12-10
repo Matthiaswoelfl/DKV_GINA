@@ -427,3 +427,6 @@ td.ueb{background:#FFF4E0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
 @media (max-width:1100px){.tiles5{grid-template-columns:repeat(2,1fr)}.zwei{grid-template-columns:1fr}}
 @media print{.prozess,.hdr-sub,.modswitch,.hdr-links,.user-box{display:none!important}}
+
+.praes{position:fixed;inset:0;z-index:100;background:#fff;color:#0A1F44;padding:2rem 4rem;overflow:auto;outline:none}.praes h2{font-size:2.4rem;margin:2rem 0 1rem}.praes ul{font-size:1.8rem;line-height:1.5}.praes-kopf,.praes-fuss{display:flex;justify-content:space-between;align-items:center;gap:1rem}.praes-fuss{margin-top:2rem}
+@media print{.praes{display:none}}

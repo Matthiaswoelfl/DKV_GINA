@@ -85,6 +85,18 @@ const ok = (n, c, i) => { console.log((c ? "OK    " : "FEHLT ") + n + (i ? " –
   await p.click('a.subtab:has-text("Ergebnis")'); await w(); await p.click('button:has-text("Decision-Log-Entwurf")'); await w(900);
   ok("C3 Decision-Log-Eintrag entsteht", (await p.evaluate(() => PMO.ctx.db.decisionlog.length)) >= 1);
 
+  /* Termine: Dokumente und Präsentation */
+  await go("#/termine/TER-012");
+  await p.setInputFiles("main input[type=file]", { name: "protokoll.txt", mimeType: "text/plain", buffer: Buffer.from("Hallo Protokoll") }); await w(900);
+  ok("D1 Upload an BWR-Termin", /protokoll\.txt/.test(await txt()) && (await p.evaluate(() => PMO.ctx.db.dokumente.length)) === 1);
+  await p.click('button:has-text("Anzeigen")'); await w(500);
+  ok("D2 Textdatei wird angezeigt", /Hallo Protokoll/.test(await txt()));
+  await p.setInputFiles("main input[type=file]", { name: "x.exe", mimeType: "application/octet-stream", buffer: Buffer.from("x") }); await w(400);
+  ok("D3 falscher Dateityp abgelehnt", (await p.evaluate(() => PMO.ctx.db.dokumente.length)) === 1);
+  await go("#/termine/TER-002"); ok("D4 QBR-Bewertung: kein Upload", !(await p.$("main input[type=file]")));
+  await go("#/termine/TER-012"); await p.click('button:has-text("Präsentationsmodus")'); await w(300);
+  ok("D5 Präsentationsmodus öffnet", !!(await p.$(".praes")));
+  await p.keyboard.press("Escape"); await w(200); ok("D6 Esc schließt", !(await p.$(".praes")));
   /* Ausgang und Jira (simuliert) */
   const j0 = await p.evaluate(() => PMO.ctx.db.ausgang.filter(a => a.art === "Jira schreiben").length);
   await go("#/b/vorhaben/VH-002/workstreams"); await p.click("table a >> nth=0"); await w();
