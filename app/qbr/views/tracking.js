@@ -159,7 +159,8 @@
         ctx.store.upsert("rahmen", { titel: ti.value.trim(), beschreibung: "", jiraKey: "" }, ctx.user()).then(function () { PMO.toast("Rahmen-Initiative angelegt", "ok"); ctx.rerender(); }).catch(function (e) { PMO.fail(e, ctx); });
       } }, ti, h("button.btn.sm.ghost", { type: "submit" }, "Rahmen-Initiative anlegen"));
     }
-    root.appendChild(h("section", h("div.page-head", h("h1", "Vorhaben"), PMO.istPmo(db) ? h("a.btn", { href: "#/b/vorhaben/neu" }, "Vorhaben anlegen") : null),
+    root.appendChild(h("section", h("div.page-head", h("h1", "Vorhaben"), PMO.istPmo(db) ? h("div.head-r", h("button.btn.ghost", { type: "button", onclick: function () { PMO.ptImportStart(); ctx.rerender(); } }, "Plan-Aufwand importieren"), h("a.btn", { href: "#/b/vorhaben/neu" }, "Vorhaben anlegen")) : null),
+      PMO.ptImportOffen() ? PMO.ptImportPanel(db, ctx) : null,
       h("div.bar", h("label.sr-only", { for: "ini-q" }, "Suche"), search,
         h("div.chips", { role: "group", "aria-label": "Nach Status filtern" }, chip("Alle", ""), cfg.status.map(function (s) { return chip(s.name, s.id); }))),
       body, rahmenForm));

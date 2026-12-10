@@ -53,19 +53,21 @@
     return z || null;
   }
   function abschliessen(ctx, s, v) {
-    var db = ctx.db, vid = s.aktuellesVorhabenId, runden = [], r;
-    for (r = 1; r <= (s.runde || 1); r++) { var w = stimmenZu(db, s, vid, "score-" + r).map(function (x) { return +x.wert; }); if (w.length) runden.push(w.sort(function (a, b) { return b - a; })); }
+    var db = ctx.db, vid = s.aktuellesVorhabenId, r, alt = bewertungenVon(db, s).filter(function (b) { return b.vorhabenId === vid; })[0], runden = alt ? (alt.runden || []).slice() : [];
+    for (r = runden.length + 1; r <= (s.runde || 1); r++) { var w = stimmenZu(db, s, vid, "score-" + r).map(function (x) { return +x.wert; }); if (w.length) runden.push(w.sort(function (a, b) { return b - a; })); }
     var dt = v.demo ? demoTermin(db, s, +v.wochen || 6) : null;
-    var rec = { vorhabenId: vid, sitzungId: s.id, kategorie: s.kat, kategorieEinstimmig: !!s.einstimmig, kategorieBegruendung: s.katBegruendung || "", runden: runden,
-      durchschnitt: s.kat === "A" ? null : mittel(runden.length ? runden[runden.length - 1] : []), demoBedarf: !!v.demo, demoTerminId: dt ? dt.id : "", rangUrsprung: "", rangFinal: "", rangBegruendung: "", abgeschlossen: true };
+    var rec = Object.assign({}, alt || {}, { vorhabenId: vid, sitzungId: s.id, kategorie: s.kat, kategorieEinstimmig: !!s.einstimmig, kategorieBegruendung: s.katBegruendung || "", runden: runden,
+      durchschnitt: s.kat === "A" ? null : mittel(runden.length ? runden[runden.length - 1] : []), demoBedarf: !!v.demo, demoTerminId: dt ? dt.id : "", rangUrsprung: alt ? alt.rangUrsprung : "", rangFinal: alt ? alt.rangFinal : "", rangBegruendung: alt ? "Kategorienwechsel auf " + s.kat + ": " + s.katBegruendung : "", abgeschlossen: true });
     var alle = s.vorhabenIds || [];
     ctx.store.upsert("bewertungen", rec, ctx.user()).then(function () {
+      return alt ? dlRang(ctx, vid, "Kategorienwechsel " + alt.kategorie + " → " + s.kat, s.katBegruendung) : null;
+    }).then(function () {
       return seq(stimmenZu(db, s, vid), function (x) { return ctx.store.remove("stimmen", x.id, ctx.user()); });
     }).then(function () {
       var fertig = bewertungenVon(ctx.db, s).map(function (b) { return b.vorhabenId; }), rest = alle.filter(function (id) { return fertig.indexOf(id) < 0; });
       if (rest.length) return setS(ctx, ctx.db.sitzungen.filter(function (x) { return x.id === s.id; })[0], { aktuellesVorhabenId: "", schritt: "", runde: 1, aufgedeckt: false, kat: "", einstimmig: false, katBegruendung: "" }, "Vorhaben abgeschlossen");
       var cur = ctx.db.sitzungen.filter(function (x) { return x.id === s.id; })[0], rk = ranking(ctx.db, s);
-      return seq(rk, function (b) { var n = rk.indexOf(b) + 1; return ctx.store.upsert("bewertungen", Object.assign({}, b, { rangUrsprung: n, rangFinal: n }), ctx.user()); }).then(function () { return setS(ctx, cur, { aktuellesVorhabenId: "", schritt: "", status: "sanity-check" }, "Alle Vorhaben bewertet. Rangfolge berechnet."); });
+      return seq(rk, function (b) { var n = rk.indexOf(b) + 1; return ctx.store.upsert("bewertungen", Object.assign({}, b, { rangUrsprung: b.rangUrsprung || n, rangFinal: n }), ctx.user()); }).then(function () { return setS(ctx, cur, { aktuellesVorhabenId: "", schritt: "", status: "sanity-check" }, "Alle Vorhaben bewertet. Rangfolge berechnet."); });
     }).catch(function (e) { fail(e, ctx); });
   }
 
@@ -207,6 +209,29 @@
   }
 
   /* ---------- Rangfolge ---------- */
+  function dlRang(ctx, vid, text, begr) {
+    return ctx.store.upsert("decisionlog", { datum: PMO.heute(), quelle: "Rangänderung", terminId: "", vorhabenId: vid, themaId: "", art: "Entscheidung", entscheidung: text, begruendung: begr, umsetzendeEinheit: "", frist: "", watchlist: false, status: "offen", jiraRelevant: true }, ctx.user());
+  }
+  /* Kategorienwechsel: nach A entfällt der Score (bleibt gespeichert), sonst folgt eine neue Score-Runde */
+  function kategorieAendern(ctx, s, l, b) {
+    var f = h("form.inline-form", { novalidate: true }), ks = PMO.select("kat", ["A", "B", "C", "D"].filter(function (k) { return k !== b.kategorie; }).map(function (k) { return { value: k, label: k + " " + KAT[k] }; }), ""), bg = PMO.input("begr", "", { placeholder: "Begründung (Pflicht)", style: "min-width:22rem" });
+    f.appendChild(ks); f.appendChild(bg); f.appendChild(h("button.btn.sm", { type: "submit" }, "Kategorie ändern")); f.appendChild(h("button.btn.sm.ghost", { type: "button", onclick: function () { moveFor = null; ctx.rerender(); } }, "Abbrechen"));
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!bg.value.trim()) { PMO.toast("Bitte eine Begründung angeben.", "err"); return; }
+      var k = ks.value, begr = bg.value.trim();
+      if (k === "A") {
+        ctx.store.upsert("bewertungen", Object.assign({}, b, { kategorie: "A", kategorieEinstimmig: false, kategorieBegruendung: begr, durchschnitt: null, rangBegruendung: "Kategorienwechsel auf A: " + begr }), ctx.user())
+          .then(function () { return dlRang(ctx, b.vorhabenId, "Kategorienwechsel " + b.kategorie + " → A", begr); })
+          .then(function () { var rk = ranking(ctx.db, s); return seq(rk, function (x) { return ctx.store.upsert("bewertungen", Object.assign({}, x, { rangFinal: rk.indexOf(x) + 1 }), ctx.user()); }); })
+          .then(function () { moveFor = null; PMO.toast("Kategorie geändert, Rangfolge neu berechnet", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+      } else {
+        setS(ctx, s, { status: "laufend", aktuellesVorhabenId: b.vorhabenId, schritt: "score", runde: (b.runden || []).length + 1, kat: k, einstimmig: false, katBegruendung: begr, aufgedeckt: false }, "Neue Score-Runde gestartet. Weiter in der Sitzung.");
+        moveFor = null; location.hash = "#/a/sitzung";
+      }
+    });
+    return f;
+  }
   function verschieben(ctx, s, l, b, dir) {
     var i = l.indexOf(b), o = l[i + dir]; if (!o) return;
     var f = h("form.inline-form", { novalidate: true }), bg = PMO.input("begr", "", { placeholder: "Begründung (Pflicht)", style: "min-width:22rem" });
@@ -218,7 +243,7 @@
       ctx.store.upsert("bewertungen", Object.assign({}, b, { rangFinal: c, rangBegruendung: bg.value.trim() }), ctx.user()).then(function () {
         var fresh = ctx.db.bewertungen.filter(function (x) { return x.id === o.id; })[0];
         return ctx.store.upsert("bewertungen", Object.assign({}, fresh, { rangFinal: a, rangBegruendung: "Tausch mit " + b.vorhabenId }), ctx.user());
-      }).then(function () { moveFor = null; PMO.toast("Rangfolge geändert, im Verlauf protokolliert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+      }).then(function () { return dlRang(ctx, b.vorhabenId, "Rang " + a + " → " + c, bg.value.trim()); }).then(function () { moveFor = null; PMO.toast("Rangfolge geändert, im Decision Log protokolliert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
     });
     return f;
   }
@@ -234,8 +259,8 @@
       var ini = vh(db, b.vorhabenId);
       return [h("tr", h("td", String(b.rangFinal || i + 1)), h("td", ini ? ini.titel : b.vorhabenId), h("td", katChip(b.kategorie)), h("td", zahl(b.durchschnitt)),
         h("td", gleichstand(l, b) ? h("span.tag.warn", "Gleichstand") : "", b.rangFinal !== b.rangUrsprung ? h("span.small.muted", " vorher Rang " + b.rangUrsprung) : ""),
-        h("td", edit ? [h("button.btn.sm.ghost", { type: "button", disabled: i === 0, "aria-label": "Nach oben", onclick: function () { moveFor = [b.id, -1]; ctx.rerender(); } }, "↑"), h("button.btn.sm.ghost", { type: "button", disabled: i === l.length - 1, "aria-label": "Nach unten", onclick: function () { moveFor = [b.id, 1]; ctx.rerender(); } }, "↓")] : null)),
-        moveFor && moveFor[0] === b.id ? h("tr", h("td", { colSpan: 6 }, verschieben(ctx, s, l, b, moveFor[1]))) : null];
+        h("td", edit ? [h("button.btn.sm.ghost", { type: "button", disabled: i === 0, "aria-label": "Nach oben", onclick: function () { moveFor = [b.id, -1]; ctx.rerender(); } }, "↑"), h("button.btn.sm.ghost", { type: "button", disabled: i === l.length - 1, "aria-label": "Nach unten", onclick: function () { moveFor = [b.id, 1]; ctx.rerender(); } }, "↓"), h("button.btn.sm.ghost", { type: "button", onclick: function () { moveFor = [b.id, "kat"]; ctx.rerender(); } }, "Kategorie ändern")] : null)),
+        moveFor && moveFor[0] === b.id ? h("tr", h("td", { colSpan: 6 }, moveFor[1] === "kat" ? kategorieAendern(ctx, s, l, b) : verschieben(ctx, s, l, b, moveFor[1]))) : null];
     });
     root.appendChild(h("div.card.tablecard", h("table.tbl", h("thead", h("tr", ["Rang", "Vorhaben", "Kategorie", "Ø", "Hinweis", ""].map(function (x) { return h("th", { scope: "col" }, x); }))), h("tbody", rows))));
     if (steuern && s.status === "sanity-check") root.appendChild(h("button.btn", { type: "button", onclick: function () { setS(ctx, s, { status: "abgeschlossen" }, "Rangfolge ist final"); } }, "Rangfolge final"));

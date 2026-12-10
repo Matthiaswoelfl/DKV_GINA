@@ -148,6 +148,52 @@
     var kp = (db.kpis || []).filter(function (x) { return x.ebene === "Portfolio"; });
     root.appendChild(kp.length ? h("div.cards", kp.map(function (x) { return kpiKarte(db, ctx, x); })) : h("div.card", PMO.empty("Noch keine Portfolio-KPIs.")));
   };
+  /* ---------- Excel-Jahrespriorisierung (als CSV): Plan-Aufwand je Vorhaben, Spaltenzuordnung und Vorschau ---------- */
+  var pt = null;
+  PMO.ptImportOffen = function () { return !!pt; };
+  PMO.ptImportStart = function () { pt = { csv: null, map: { id: -1, titel: -1, pt: -1 } }; };
+  function raten(header, re, fallback) { var i = -1; header.forEach(function (c, k) { if (i < 0 && re.test(c)) i = k; }); return i < 0 ? fallback : i; }
+  function zeilen(db) {
+    var c = pt.csv, m = pt.map, vh = db.initiativen || [];
+    return c.rows.map(function (r) {
+      var id = m.id >= 0 ? String(r[m.id] || "").trim() : "", ti = m.titel >= 0 ? String(r[m.titel] || "").trim() : "", raw = m.pt >= 0 ? String(r[m.pt] || "") : "", x = num(raw), f = "";
+      var v = vh.filter(function (i) { return id && i.id.toLowerCase() === id.toLowerCase(); })[0] || vh.filter(function (i) { return ti && i.titel.trim().toLowerCase() === ti.toLowerCase(); })[0];
+      if (!v) f = "Vorhaben nicht gefunden"; else if (x === null || isNaN(x) || x < 0) f = "PT nicht lesbar";
+      return { v: v, id: id, titel: ti, pt: x, fehler: f };
+    });
+  }
+  PMO.ptImportPanel = function (db, ctx) {
+    var box = h("form.card.form", { novalidate: true, "aria-label": "Plan-Aufwand importieren" }), area = h("div");
+    box.appendChild(h("p.small.muted", "Excel-Jahrespriorisierung bitte als CSV speichern (Spalten: Vorhaben-ID, Bezeichnung, PT). Der Import ist simuliert: erst Spalten zuordnen, dann Vorschau, dann übernehmen."));
+    var file = h("input", { type: "file", accept: ".csv,.txt", "aria-label": "CSV-Datei der Jahrespriorisierung" });
+    box.appendChild(file); box.appendChild(area);
+    function zeige() {
+      area.textContent = "";
+      if (!pt || !pt.csv) return;
+      var hd = pt.csv.header, opts = [{ value: -1, label: "(keine)" }].concat(hd.map(function (c, i) { return { value: i, label: c || "Spalte " + (i + 1) }; }));
+      function sel(label, key) { var s2 = PMO.select(key, opts, pt.map[key]); s2.addEventListener("change", function () { pt.map[key] = +s2.value; zeige(); }); return h("label.small", label + " ", s2); }
+      area.appendChild(h("div.inline-form", sel("Vorhaben-ID", "id"), sel("Bezeichnung", "titel"), sel("PT", "pt")));
+      var z = zeilen(db), gut = z.filter(function (r) { return !r.fehler; });
+      area.appendChild(h("table.tbl", h("thead", h("tr", ["Vorhaben-ID", "Bezeichnung", "PT", "Vorhaben im Tool", "Prüfung"].map(function (t) { return h("th", { scope: "col" }, t); }))),
+        h("tbody", z.map(function (r) { return h("tr", h("td", r.id || "–"), h("td", r.titel || "–"), h("td", r.pt === null || isNaN(r.pt) ? "–" : String(r.pt)), h("td", r.v ? r.v.titel : "–"), h("td", r.fehler ? h("span.err-c", r.fehler) : "ok")); }))));
+      area.appendChild(h("div.actions", h("button.btn", { type: "button", disabled: !gut.length, onclick: function () {
+        gut.reduce(function (p, r) { return p.then(function () { return ctx.store.upsert("initiativen", Object.assign({}, ctx.db.initiativen.filter(function (i) { return i.id === r.v.id; })[0], { planAufwandPT: r.pt }), ctx.user()); }); }, Promise.resolve())
+          .then(function () { pt = null; PMO.toast(gut.length + " Vorhaben mit Plan-Aufwand aktualisiert", "ok"); ctx.rerender(); }).catch(function (e) { fail(e, ctx); });
+      } }, gut.length + " Zeilen übernehmen"), h("button.btn.ghost", { type: "button", onclick: function () { pt = null; ctx.rerender(); } }, "Abbrechen")));
+    }
+    file.addEventListener("change", function () {
+      var fl = file.files[0]; if (!fl) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var c = PMO.parseCsv(String(rd.result));
+        pt.csv = c; pt.map = { id: raten(c.header, /^(vorhaben-?id|id|key|schl)/i, -1), titel: raten(c.header, /(bezeichnung|titel|name|vorhaben$)/i, -1), pt: raten(c.header, /^(pt|personentage|aufwand)/i, -1) }; zeige();
+      };
+      rd.readAsText(fl);
+    });
+    zeige();
+    return box;
+  };
+
   var alt = PMO.resetKpiView;
-  PMO.resetKpiView = function () { editKpi = null; importState = null; if (alt) alt(); };
+  PMO.resetKpiView = function () { editKpi = null; importState = null; pt = null; if (alt) alt(); };
 })();

@@ -208,10 +208,8 @@
     f.addEventListener("change", function () { logFilter = f.value; ctx.rerender(); });
     root.appendChild(h("p", h("label.small", "Filter ", f)));
     var l = (db.decisionlog || []).filter(function (d) { return !logFilter || (logFilter === "watch" ? d.watchlist : d.quelle === logFilter); }).sort(function (a, b) { return a.datum < b.datum ? 1 : -1; });
-    var rl = (db.bewertungen || []).filter(function (b) { return b.rangBegruendung && b.rangFinal !== b.rangUrsprung; });
-    if (!l.length && !rl.length) { root.appendChild(h("div.card", PMO.empty("Noch keine Einträge.", "Sie entstehen aus BWR-Ergebnissen und Terminen."))); return; }
+    if (!l.length) { root.appendChild(h("div.card", PMO.empty("Noch keine Einträge.", "Sie entstehen aus BWR-Ergebnissen und Terminen."))); return; }
     if (l.length) root.appendChild(h("div.card", dlTabelle(db, ctx, l, kannC(db))));
-    if (rl.length && (!logFilter || logFilter === "Rangänderung")) root.appendChild(h("section.card", h("h3", "Rangänderungen (aus Modul A)"), h("ul.ms-list", rl.map(function (b) { return h("li", vhName(db, b.vorhabenId) + ": Rang " + b.rangUrsprung + " → " + b.rangFinal + ". " + b.rangBegruendung); }))));
   }
 
   /* ---------- Thema einreichen ---------- */
