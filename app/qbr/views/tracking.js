@@ -101,7 +101,6 @@
     }
     var kpis = (db.kpis || []).filter(function (x) { return x.ebene === "Portfolio" && x.aufUebersicht; }).slice(0, 4);
     var heute = PMO.heute(), bis = PMO.dayKey(new Date(PMO.today().getTime() + 56 * 864e5));
-    var termine = PMO.termineSortiert(db).filter(function (t) { var d = (t.ende || t.start).slice(0, 10); return d >= heute && t.start.slice(0, 10) <= bis; }).slice(0, 6);
     var sorter = h("button.btn.sm.ghost", { type: "button", onclick: function () { sortModus = sortModus === "rang" ? "status" : "rang"; ctx.rerender(); } }, "Sortierung: " + (sortModus === "rang" ? "Rangfolge" : "Status") + " (umschalten)");
 
     root.appendChild(h("section.uebersicht",
@@ -110,12 +109,46 @@
       tiles, zeile,
       h("div.sec-bar", h("h2.sec-h", "Vorhaben"), sorter),
       table,
-      h("div.zwei",
-        h("section.card", h("h3", "Portfolio-KPIs"), kpis.length ? h("div.kpi-grid", kpis.map(function (x) { return kpiKachel(db, x); })) : h("p.muted", "Keine KPI für die Übersicht markiert.")),
-        h("section.card", h("h3", "Termine der nächsten 8 Wochen"), termine.length ? h("ul.ter-list", termine.map(function (t) {
-          return h("li", h("a", { href: "#/termine/" + t.id }, h("span.ter-s", { "aria-hidden": "true" }, PMO.TERMIN_SYMBOL[t.typ] || "•"), " ", PMO.formatTermin(t.start.slice(0, 10)).slice(0, 6), " ", t.typ));
-        })) : h("p.muted", "Keine Termine in den nächsten 8 Wochen."))),
+      h("section.card.kpis-breit", h("h3", "Portfolio-KPIs"), kpis.length ? h("div.kpi-grid", kpis.map(function (x) { return kpiKachel(db, x); })) : h("p.muted", "Keine KPI für die Übersicht markiert.")),
+      PMO.terminRoadmap(db),
       db.initiativen.some(function (i) { return /^\[Dummy\]/.test(i.titel || ""); }) ? h("p.small.muted.hint-placeholder", "Inhalte der Vorhaben sind Platzhalter.") : null));
+  };
+
+  /* ---------- Termin-Roadmap (Muster: VoSi-Roadmap aus v2): Zeitachse der nächsten 8 Wochen, darunter eine Karte je Termintag ---------- */
+  PMO.terminRoadmap = function (db) {
+    var svg = PMO.svg, heute = PMO.heute(), t0 = new Date(heute + "T00:00:00"), tage = 56, bis = PMO.dayKey(new Date(t0.getTime() + tage * 864e5));
+    var list = PMO.termineSortiert(db).filter(function (t) { var d = (t.ende || t.start).slice(0, 10); return d >= heute && t.start.slice(0, 10) <= bis; });
+    var gr = {}, keys = [];
+    list.forEach(function (t) { var k = t.start.slice(0, 10); if (!gr[k]) { gr[k] = []; keys.push(k); } gr[k].push(t); });
+    var W = 1200, H = 92, L = 20, R = 20, axisY = 52;
+    function x(k) { return L + Math.max(0, Math.min(tage, (new Date(k + "T00:00:00") - t0) / 864e5)) / tage * (W - L - R); }
+    var desc = keys.length ? "Termine der nächsten 8 Wochen: " + keys.map(function (k) { return PMO.formatTermin(k) + " " + gr[k].map(function (t) { return t.typ; }).join(", "); }).join("; ") + "." : "Keine Termine in den nächsten 8 Wochen.";
+    var el = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-label": desc, "class": "rm-svg", width: "100%" });
+    for (var w = 0; w <= tage; w += 7) {
+      var d = new Date(t0.getTime() + w * 864e5), px = L + w / tage * (W - L - R);
+      el.appendChild(svg("line", { x1: px, x2: px, y1: axisY - 6, y2: axisY + 6, "class": "rm-tick" }));
+      var tl = svg("text", { x: px, y: axisY + 26, "text-anchor": "middle", "class": "rm-m" }); tl.textContent = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "."; el.appendChild(tl);
+    }
+    el.appendChild(svg("line", { x1: L, x2: W - R, y1: axisY, y2: axisY, "class": "rm-axis" }));
+    var th = svg("text", { x: L + 4, y: 14, "class": "rm-heute-t" }); th.textContent = "heute"; el.appendChild(th);
+    el.appendChild(svg("line", { x1: L, x2: L, y1: 12, y2: axisY + 8, "class": "rm-heute" }));
+    keys.forEach(function (k, i) {
+      var px = x(k), cls = "rm-raute" + (i === 0 ? " next" : "");
+      el.appendChild(svg("path", { d: "M" + px + " " + (axisY - 10) + " l9 10 l-9 10 l-9 -10 z", "class": cls }));
+      var t = svg("text", { x: px, y: axisY - 16, "text-anchor": "middle", "class": "rm-d" + (i === 0 ? " next" : "") }); t.textContent = PMO.formatTermin(k).slice(0, 6); el.appendChild(t);
+    });
+    var cards = h("div.rm-cards", { role: "list" }, keys.slice(0, 5).map(function (k, i) {
+      var tg = PMO.tageBis(k), wann = tg === 0 ? "heute" : tg === 1 ? "morgen" : "in " + tg + " Tagen";
+      return h("section.rm-card" + (i === 0 ? ".next" : ""), { role: "listitem", "aria-label": PMO.formatTermin(k) },
+        h("h3.rm-h", h("span.rm-mark", { "aria-hidden": "true" }, "◆"), " ", PMO.formatTermin(k)),
+        h("p.small.muted", wann + (i === 0 ? " (nächster Termin)" : "")),
+        h("ul.rm-themen", gr[k].map(function (t) {
+          var n = t.typ === "BWR" ? (db.themen || []).filter(function (x) { return x.terminId === t.id && x.status !== "aussortiert"; }).length : 0;
+          return h("li", h("a", { href: t.typ === "BWR" ? "#/c/bwr/" + t.id : "#/termine/" + t.id }, h("span.ter-s", { "aria-hidden": "true" }, PMO.TERMIN_SYMBOL[t.typ] || "•"), " ", h("strong", t.typ)), " ", h("span.small.muted", String(t.start).slice(11, 16) + " Uhr"), n ? h("span.pill.blue", { style: "margin-left:.4rem" }, n + (n === 1 ? " Thema" : " Themen")) : null);
+        })));
+    }));
+    return h("section.card.roadmap", { "aria-labelledby": "rm-h" }, h("div.page-head.rm-head", h("h2#rm-h", "Anstehende Termine"), h("div.head-r", h("a.btn.sm.ghost", { href: "#/termine" }, "Alle Termine"))),
+      keys.length ? [h("div.rm-chart", el), cards] : PMO.empty("Keine Termine in den nächsten 8 Wochen."));
   };
 
   /* ---------- Vorhabenliste, gruppiert nach Rahmen-Initiative ---------- */

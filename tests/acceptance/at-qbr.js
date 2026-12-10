@@ -166,7 +166,7 @@ const ok = (n, c, i) => { console.log((c ? "OK    " : "FEHLT ") + n + (i ? " –
 
   /* Feinschliff */
   await p.setViewportSize({ width: 1920, height: 1080 }); await go("#/b/uebersicht");
-  ok("F1 Übersicht passt auf 1920×1080 ohne Scrollen", (await p.evaluate(() => document.documentElement.scrollHeight)) <= 1081);
+  ok("F1 KPIs über die ganze Breite, darunter Termin-Roadmap", !!(await p.$(".kpis-breit")) && !!(await p.$(".roadmap .rm-svg")) && (await p.$$(".roadmap .rm-card")).length >= 3);
   await p.setViewportSize({ width: 1400, height: 1000 });
   await go("#/c/bwr/TER-010"); await p.click('a.subtab:has-text("Live")'); await w();
   ok("F2 Timebox-Uhr vorhanden", !!(await p.$(".uhr")) || /Keine Themen/.test(await txt()));

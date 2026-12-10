@@ -236,6 +236,6 @@ Abweichungen vom Plan: interne Schlüssel bleiben `initiativen` (Vorhaben) und `
 
 Noch offen: B5 Kategorienwechsel in der Rangfolge; Alle Bauschritte des Plans sind umgesetzt (ohne Server-Anbindung). Der FastAPI-Server kennt v3 nicht.
 
-Feinschliff (B8/B9): Übersicht passt bei 1920×1080 auf einen Bildschirm und druckt auf eine A4-Querseite; Timebox-Uhr je BWR-Thema (Countdown, Warnung bei Ablauf); Termin-Texte bereinigt; Tastatur (Alt+1/2/3, Fokus) und Druck der übrigen Seiten geprüft (je 1–3 Seiten).
+Feinschliff (B8/B9): Übersicht: Status-Kacheln, Vorhabenliste, KPIs über die volle Breite, darunter Termin-Roadmap (Zeitachse der nächsten 8 Wochen mit Karten je Termintag, Muster der VoSi-Roadmap aus v2); Druck auf einer A4-Querseite (ohne Zeitachse); Timebox-Uhr je BWR-Thema (Countdown, Warnung bei Ablauf); Termin-Texte bereinigt; Tastatur (Alt+1/2/3, Fokus) und Druck der übrigen Seiten geprüft (je 1–3 Seiten).
 
 Zusätzlich: Kategorienwechsel in der Rangfolge (nach A: Score entfällt, bleibt gespeichert; B/C/D untereinander: neue Score-Runde in der Sitzung; Begründung Pflicht, Eintrag im Decision Log, Ursprungsrang bleibt); Import der Jahrespriorisierung (CSV, Spaltenzuordnung, Vorschau, setzt Plan-Aufwand in PT je Vorhaben).
