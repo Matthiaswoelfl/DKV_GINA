@@ -37,7 +37,7 @@
       einz.length ? h("p.small", "Vorhaben, die einzahlen: ", einz.map(function (z, i) { var v = (db.initiativen || []).filter(function (x) { return x.id === z.initiativeId; })[0]; return [i ? ", " : "", h("a", { href: "#/b/vorhaben/" + z.initiativeId + "/kpis" }, v ? v.titel : z.initiativeId)]; })) : h("p.small.muted", "Noch kein Vorhaben zugeordnet."));
     if (kann(db)) {
       var monat = h("input", { type: "month", value: PMO.heute().slice(0, 7), "aria-label": "Monat" }), wert = PMO.input("wert", "", { type: "number", step: "any", placeholder: "Messwert", "aria-label": "Messwert" });
-      var f = h("form.inline-form", { novalidate: true }, monat, wert, h("button.btn.sm", { type: "submit" }, "Messwert erfassen"));
+      var f = h("form.inline-form.kpi-wert", { novalidate: true }, monat, wert, h("button.btn.sm", { type: "submit" }, "Messwert erfassen"));
       f.addEventListener("submit", function (ev) {
         ev.preventDefault();
         if (wert.value === "" || isNaN(+wert.value) || !monat.value) { PMO.toast("Bitte Monat und Zahl angeben.", "err"); return; }

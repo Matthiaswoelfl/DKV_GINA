@@ -471,3 +471,5 @@ body.pur .hdr,body.pur #prozess,body.pur #tabs-nav,body.pur .ftr{display:none}
 @media print{.rm-svg{max-height:42px!important}.rm-card>p{display:none}.rm-head{margin:0!important}.roadmap h2{font-size:10pt}.kpis-breit h3{margin:0 0 .2rem}.kpis-breit{padding:.3rem .6rem!important}.roadmap{padding:.3rem .6rem!important}}
 @media print{.rm-themen{font-size:7pt!important;gap:0!important}.rm-h{font-size:9pt!important}.kpis-breit .kpi-grid>*{padding:.15rem .4rem!important}.kpis-breit .kpi-grid .small{font-size:7pt}.sec-bar{margin:.2rem 0!important}.tiles5{margin-bottom:.2rem!important}}
 @media print{.roadmap .rm-chart{display:none!important}.roadmap{break-inside:auto!important}}
+.inline-form.kpi-wert{flex-wrap:wrap}.inline-form.kpi-wert input{min-width:0;flex:1 1 7rem;width:auto}
+.inline-form.kpi-wert input[type=month]{flex:1 1 10rem}.inline-form.kpi-wert .btn{flex:0 0 auto}

@@ -100,9 +100,9 @@ def build() -> dict:
 
     # ---------- Portfolio-KPIs ----------
     kpis = [meta({"id": "KPI-001", "titel": "[Dummy] Budgetverbrauch APKV", "art": "Budget", "ebene": "Portfolio", "einheit": "%", "richtung": "niedriger", "zielwert": 100, "zieltermin": "2027-12", "quelle": "[Dummy]", "beschreibung": "", "verantwortlicheEinheit": "Controlling", "aufUebersicht": True}),
-            meta({"id": "KPI-002", "titel": "[Dummy] Beitragseinnahmen", "art": "Finanz", "ebene": "Portfolio", "einheit": "Mio. €", "richtung": "hoeher", "zielwert": 120, "zieltermin": "2027-12", "quelle": "[Dummy]", "beschreibung": "", "verantwortlicheEinheit": "Controlling", "aufUebersicht": True}),
-            meta({"id": "KPI-003", "titel": "[Dummy] Verwaltungskostenquote", "art": "Finanz", "ebene": "Portfolio", "einheit": "%", "richtung": "niedriger", "zielwert": 9, "zieltermin": "2027-12", "quelle": "[Dummy]", "beschreibung": "", "verantwortlicheEinheit": "Controlling", "aufUebersicht": True}),
-            meta({"id": "KPI-004", "titel": "[Dummy] Kundenzufriedenheit (NPS)", "art": "Ziel", "ebene": "Portfolio", "einheit": "Punkte", "richtung": "hoeher", "zielwert": 50, "zieltermin": "2027-12", "quelle": "[Dummy]", "beschreibung": "", "verantwortlicheEinheit": "Fachbereich", "aufUebersicht": True})]
+            meta({"id": "KPI-002", "titel": "[Dummy] KPI B", "art": "Finanz", "ebene": "Portfolio", "einheit": "Mio. €", "richtung": "hoeher", "zielwert": 120, "zieltermin": "2027-12", "quelle": "[Dummy]", "beschreibung": "", "verantwortlicheEinheit": "Controlling", "aufUebersicht": True}),
+            meta({"id": "KPI-003", "titel": "[Dummy] KPI C", "art": "Finanz", "ebene": "Portfolio", "einheit": "%", "richtung": "niedriger", "zielwert": 9, "zieltermin": "2027-12", "quelle": "[Dummy]", "beschreibung": "", "verantwortlicheEinheit": "Controlling", "aufUebersicht": True}),
+            meta({"id": "KPI-004", "titel": "[Dummy] KPI D", "art": "Ziel", "ebene": "Portfolio", "einheit": "Punkte", "richtung": "hoeher", "zielwert": 50, "zieltermin": "2027-12", "quelle": "[Dummy]", "beschreibung": "", "verantwortlicheEinheit": "Fachbereich", "aufUebersicht": True})]
     basis = {1: (30, 2), 2: (100, 2), 3: (11, -0.1), 4: (35, 2)}
     kpiwerte = []
     for kid, (start, schritt) in basis.items():
