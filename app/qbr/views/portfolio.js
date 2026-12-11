@@ -83,10 +83,10 @@
   /* ---------- Budget APKV ---------- */
   function txt(x, y, anchor, t) { var e = svg("text", { x: x, y: y, "text-anchor": anchor, "font-size": 10 }); e.textContent = t; return e; }
   function kurve(ba) {
-    var m = ba.rec.monate || [], W = 520, H = 150, L = 50, R = 10, T = 10, B = 24, cp = 0, ci = 0, pl = [], is = [];
+    var m = ba.rec.monate || [], W = 520, H = 150, L = 78, R = 10, T = 10, B = 24, cp = 0, ci = 0, pl = [], is = [];
     m.forEach(function (x) { cp += +x.plan || 0; pl.push(cp); if (x.ist !== null && x.ist !== undefined && x.ist !== "") { ci += +x.ist; is.push(ci); } });
     var hi = Math.max(ba.freigegeben, cp, ci, 1), x = function (i) { return L + i * (W - L - R) / Math.max(1, m.length - 1); }, y = function (v) { return T + (1 - v / hi) * (H - T - B); };
-    var el = svg("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Kumuliertes Budget APKV: Plan " + PMO.eur(cp) + ", Ist " + PMO.eur(ci) + " von " + PMO.eur(ba.freigegeben) });
+    var el = svg("svg", { class: "budget-kurve", viewBox: "0 0 " + W + " " + H, width: "100%", role: "img", "aria-label": "Kumuliertes Budget APKV: Plan " + PMO.eur(cp) + ", Ist " + PMO.eur(ci) + " von " + PMO.eur(ba.freigegeben) });
     el.appendChild(svg("line", { x1: L, x2: W - R, y1: y(ba.freigegeben), y2: y(ba.freigegeben), stroke: "#A5201A", "stroke-dasharray": "4 3" }));
     el.appendChild(txt(L - 4, y(ba.freigegeben) + 4, "end", PMO.eur(ba.freigegeben)));
     el.appendChild(svg("path", { d: pl.map(function (v, i) { return (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); }).join(""), fill: "none", stroke: "#8A8A8A", "stroke-width": 2 }));

@@ -473,3 +473,4 @@ body.pur .hdr,body.pur #prozess,body.pur #tabs-nav,body.pur .ftr{display:none}
 @media print{.roadmap .rm-chart{display:none!important}.roadmap{break-inside:auto!important}}
 .inline-form.kpi-wert{flex-wrap:wrap}.inline-form.kpi-wert input{min-width:0;flex:1 1 7rem;width:auto}
 .inline-form.kpi-wert input[type=month]{flex:1 1 10rem}.inline-form.kpi-wert .btn{flex:0 0 auto}
+.budget-kurve{display:block;max-width:640px;height:auto}
